@@ -70,6 +70,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Prodrive Hunter Dakar simulator 2.0](Track%202.0/Prodrive%20Hunter%20Dakar%20simulator%202.0.html) — 3.33 MB
 - [Koenigsegg Jesko simulator](Track%201.0/Koenigsegg%20Jesko%20simulator.html) — 0.27 MB
 - [Koenigsegg Jesko simulator 2.0](Track%202.0/Koenigsegg%20Jesko%20simulator%202.0.html) — 0.56 MB
+- [Lexus LFA simulator](Track%201.0/Lexus%20LFA%20simulator.html) — 0.29 MB
+- [Lexus LFA simulator 2.0](Track%202.0/Lexus%20LFA%20simulator%202.0.html) — 3.26 MB
 - [BMW M5 simulator](Track%201.0/BMW%20M5%20simulator.html) — 0.29 MB
 - [BMW M5 simulator 2.0](Track%202.0/BMW%20M5%20simulator%202.0.html) — 3.24 MB
 - [McLaren F1 1993 simulator](Track%201.0/McLaren%20F1%201993%20simulator.html) — 0.31 MB
