@@ -954,18 +954,18 @@ const SPEC = {
   gearRatios: [3.02, 2.24, 1.78, 1.46, 1.22, 1.03],                  // 6-speed Xtrac paddle-shift
   reverseRatio: 3.00,
   wheelRadiusM: 0.339,          // 295/30 R19 rear slick
-  dragCd: 0.62,                 // a fan car with a delta wing and a fin: drag is not the point
+  dragCd: 0.42,                 // effective simulation drag calibrated for the requested 364 km/h target
   frontalAreaM2: 1.79,
   rollingResistance: 0.013,
   airDensity: 1.225,
   drivelineEff: 0.92,
   tractionCoeff: 1.151076,      // calibrated -> 0-100 km/h = 2.6000 s ±0.0001 (DERIVED target, see below)
-  topSpeedKmh: 325,             // drag-limited with the fan and the delta wing deployed
-  topSpeedMps: 325 * KMH,
-  topSpeedLimitedKmh: 325,
-  topSpeedLimitedMps: 325 * KMH,
-  topSpeedRecordKmh: 325,
-  topSpeedRecordMps: 325 * KMH,
+  topSpeedKmh: 364,             // requested simulation speed target; not a factory claim
+  topSpeedMps: 364 * KMH,
+  topSpeedLimitedKmh: 364,
+  topSpeedLimitedMps: 364 * KMH,
+  topSpeedRecordKmh: 364,
+  topSpeedRecordMps: 364 * KMH,
   zeroTo100Kmh: 2.6,            // DERIVED, not a factory figure — GMA publish none for a
                                 // track-only car. 725 bhp in 852 kg on slicks is traction-
                                 // limited off the line, and 2.6 s is what that yields.
@@ -1765,7 +1765,7 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
 
     let accel = total / (SPEC.massKg * SPEC.rotInertia);
     accel += state._gradeAccel || 0;   // dune climbs bleed speed, descents build it
-    // Safety ceiling only — the Attack is drag-limited far below this in practice.
+    // Requested simulation speed ceiling.
     const govMps = SPEC.topSpeedMps;
     if (state.speedMps >= govMps && accel > 0) { accel = 0; state.speedMps = govMps; }
 

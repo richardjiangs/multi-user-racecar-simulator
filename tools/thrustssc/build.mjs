@@ -2,7 +2,7 @@ import fs from 'node:fs';import {fileURLToPath,pathToFileURL} from 'node:url';im
 const dir=fileURLToPath(new URL('.',import.meta.url));
 export const definition={key:'thrustssc',label:'Thrust SSC',short:'ThrustSSC',mark:'SSC',appName:'ThrustSSCApp',body:'#16242c',stripe:'#dcb15e'};
 const description='1997 · twin Rolls-Royce Spey afterburning turbofans · rear-wheel steering · solid aluminium wheels · 1,227.985 km/h two-way record.';
-export function addThrust({bundle,cars,files,files2,snapshots,repo}){
+export function addThrust({bundle,cars,files,files2,snapshots,repo,writeFiles=true}){
  const indices=new Map(bundle.sims.lines.map((v,i)=>[v,i]));const records=[];
  for(const version of [1,2]){
   let src=fs.readFileSync(repo+'/'+(version===2?files2:files).supra,'utf8');
@@ -19,12 +19,12 @@ export function addThrust({bundle,cars,files,files2,snapshots,repo}){
   src=src.replace('app.resizeCanvas(); app.injectArt();','app.resizeCanvas(); app.injectArt(); app.selectCircuit("Black Rock Desert");');
   src=src.replace('app.setMode("race");','app.setMode("race");');
   src=withDefaults(src,'thrustssc');
-  const file='Thrust SSC simulator'+(version===2?' 2.0':'')+'.html';fs.writeFileSync(repo+'/'+file,src);
+  const file='Thrust SSC simulator'+(version===2?' 2.0':'')+'.html';if(writeFiles)fs.writeFileSync(repo+'/'+file,src);
   bundle.sims.files['thrustssc'+(version===2?'@2':'')]=src.split('\n').map(line=>{if(!indices.has(line)){indices.set(line,bundle.sims.lines.length);bundle.sims.lines.push(line);}return indices.get(line);});
   (version===2?files2:files).thrustssc=file;records.push({version,file,bytes:Buffer.byteLength(src)});
  }
  bundle.exteriors.thrustssc=art.exterior;cars.thrustssc={...definition,file:files.thrustssc};snapshots.thrustssc={svg:art.exterior,routes:['Black Rock Desert',...snapshots.supra.routes]};
- fs.writeFileSync(dir+'manifest.json',JSON.stringify(records,null,2));
+ if(writeFiles)fs.writeFileSync(dir+'manifest.json',JSON.stringify(records,null,2));
 }
 export function thrustCard(shell){if(shell.includes('data-car-card="thrustssc"'))return shell;return shell.replace(/(<section class="cars"[^>]*>)/,`$1<article class="car-card" data-car-card="thrustssc"><div class="photo"><img class="offline-exterior" data-offline-art="thrustssc" alt="Thrust SSC hand-drawn side elevation"></div><div class="car-info"><div class="car-title"><h2>Thrust SSC</h2><span>Britain · Black Rock · 1997</span></div><div class="specs"><div class="spec"><b>Twin Spey</b><small>afterburning turbofans</small></div><div class="spec"><b>1,227.985</b><small>km/h · two-way record</small></div><div class="spec"><b>Rear steer</b><small>solid alloy wheels</small></div><div class="spec"><b>15.5 m</b><small>overall length</small></div></div><p class="exterior">${description}</p><div class="actions"><button class="primary" data-practice="thrustssc">Private Practice</button><button class="secondary" data-learn="thrustssc">Learning</button></div></div></article>`);}
 

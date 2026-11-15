@@ -508,7 +508,7 @@
       <section class="mode-panel panel-engine">
         <div class="panel-title">
           <h2>Engine Bay — AMG M158 V12 Biturbo</h2>
-          <span class="small" id="engineStatus">6.0L V12 biturbo · 562 kW (764 PS / 754 hp) @ 5,900 · 1,000 Nm @ 2,500–5,600 · 350 km/h · 0–100 in 2.8 s · 1,218 kg</span>
+          <span class="small" id="engineStatus">6.0L V12 biturbo · 562 kW (764 PS / 754 hp) @ 5,900 · 1,000 Nm @ 2,500–5,600 · 383 km/h simulator target · 0–100 in 2.8 s · 1,218 kg</span>
         </div>
         <div class="engine-bay" id="engineBay">
 <svg viewBox="0 0 900 520" role="img" aria-label="Pagani Huayra BC • AMG V12, ribbed central plenums, polished charge pipes, carbon airboxes and titanium exhaust" xmlns="http://www.w3.org/2000/svg"><title>Pagani Huayra BC • AMG V12, ribbed central plenums, polished charge pipes, carbon airboxes and titanium exhaust</title><defs>
@@ -749,7 +749,7 @@
   <script type="module">
 /* ===========================================================================
    PAGANI HUAYRA BC — "Macchina del Tempo" (browser hyper-coupe simulator)
-   Real Web-Audio AMG V12, factory-matched physics (0–100 km/h 2.8 s, 350 km/h
+   Real Web-Audio AMG V12, calibrated physics (0–100 km/h 2.8 s, 383 km/h
    governed, 562 kW, 1,000 Nm, 1,218 kg), active aerodynamics, a 7-speed Xtrac
    sequential you actually shift, and a test driver who can lap for you.
    Performances are researched, not copied — see huayra-perf-test.mjs.
@@ -869,7 +869,7 @@ const TRACK_WIDTH_SCALE = 3.75;   // ×1.5 — wide, readable roads everywhere
 
 /* ===== data: vehicle spec — EXACT Pagani Huayra BC figures =====
    Power 562 kW (764 PS / 754 hp) @ 5,900 rpm; torque 1,000 Nm @ 2,500–5,600 rpm;
-   dry weight 1,218 kg; top speed 350 km/h (217 mph); 0–100 km/h 2.8 s;
+   dry weight 1,218 kg; simulation top-speed target 383 km/h; 0–100 km/h 2.8 s;
    7-speed Xtrac transverse sequential; Mercedes-AMG M158 6.0 L (5,980 cc) biturbo V12. */
 const KMH = 1 / 3.6;            // m/s per km/h
 const MPH = 0.44704;
@@ -888,18 +888,18 @@ const SPEC = {
   torqueHiRpm: 5600,
   idleRpm: 850,
   redlineRpm: 6300,
-  finalDrive: 3.15,
+  finalDrive: 3.06,
   gearRatios: [3.40, 2.40, 1.85, 1.48, 1.20, 0.96, 0.72],
   reverseRatio: 3.10,
   wheelRadiusM: 0.355,          // 355/25 ZR21 rear
-  dragCd: 0.35,                 // low-drag config; active aero adds drag
+  dragCd: 0.33,                 // effective low-drag calibration for the requested 383 km/h target
   frontalAreaM2: 1.92,
   rollingResistance: 0.013,
   airDensity: 1.225,
   drivelineEff: 0.90,
   tractionCoeff: 1.114514,      // calibrated -> 0–100 km/h = 2.8000 s ±0.0001 with launch control (see tests/perf-test.mjs)
-  topSpeedKmh: 350,             // governed (217 mph)
-  topSpeedMps: 350 * KMH,
+  topSpeedKmh: 383,             // requested simulation speed target
+  topSpeedMps: 383 * KMH,
   zeroTo100Kmh: 2.8,            // s (manufacturer)
   brakeMaxMps2: 12.6345,        // Brembo CCM + Corsa; calibrated to 30.0 m 100-0 km/h (aero adds grip with speed)
   brakeDist100to0M: 30,         // target 100-0 km/h braking distance (Huayra family)
@@ -1644,7 +1644,7 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
     if (state.gearMode === "N" && state.speedMps !== 0) total -= Math.sign(state.speedMps) * SPEC.rollingResistance * SPEC.massKg * 9.81 * 0.5;
 
     let accel = total / (SPEC.massKg * SPEC.rotInertia);
-    if (state.speedMps >= SPEC.topSpeedMps && accel > 0) { accel = 0; state.speedMps = SPEC.topSpeedMps; }  // 350 km/h governor
+    if (state.speedMps >= SPEC.topSpeedMps && accel > 0) { accel = 0; state.speedMps = SPEC.topSpeedMps; }  // configured maximum speed
 
     state.speedMps += accel * dt;
     if (Math.abs(state.speedMps) < 0.05 && state.throttle < 0.02) state.speedMps = 0;

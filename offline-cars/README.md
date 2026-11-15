@@ -133,6 +133,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Hennessey Venom F5 simulator 2.0](Track%202.0/Hennessey%20Venom%20F5%20simulator%202.0.html) — 0.59 MB
 - [Dodge Viper ACR Extreme Aero simulator](Track%201.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator.html) — 0.26 MB
 - [Dodge Viper ACR Extreme Aero simulator 2.0](Track%202.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator%202.0.html) — 0.56 MB
+- [Jaguar XJ220 simulator](Track%201.0/Jaguar%20XJ220%20simulator.html) — 0.28 MB
+- [Jaguar XJ220 simulator 2.0](Track%202.0/Jaguar%20XJ220%20simulator%202.0.html) — 3.24 MB
 - [Chevrolet Corvette ZR1 simulator](Track%201.0/Chevrolet%20Corvette%20ZR1%20simulator.html) — 0.27 MB
 - [Chevrolet Corvette ZR1 simulator 2.0](Track%202.0/Chevrolet%20Corvette%20ZR1%20simulator%202.0.html) — 0.58 MB
 

@@ -52,7 +52,7 @@
   P('M-840 116Q-625 95-448 124L-468 218Q-629 235-840 219Z','#272f34','#444e54');P('M-597 205h53v8h-53Z','#121b21','#5d696f');txt('SRS AIRBAG',-555,142,7,'#626c71');
   function dial(x,y,r,max,value,label,step,red){circle(x,y,r+5,'#10171d','#697176');circle(x,y,r+2,'#353d42');circle(x,y,r,'#0c131a','#7d878a');circle(x,y,r-3,G(y-r,y+r,['#172128','#090f16']));const a0=Math.PI*.76,span=Math.PI*1.48;
    for(let i=0;i<=max/step*5;i++){const major=i%5===0,a=a0+span*i/(max/step*5),r0=r*(major?.73:.82);ctx.strokeStyle=red!=null&&i/(max/step*5)*max>=red?'#d34b42':'#d7ded8';ctx.lineWidth=major?1.4:.65;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r*.91,y+Math.sin(a)*r*.91);ctx.stroke();if(major)txt(String(Math.round(i/5*step)),x+Math.cos(a)*r*.59,y+Math.sin(a)*r*.59+3,r*.145);}
-   txt(label,x,y+r*.36,r*.115);const a=a0+span*Math.max(0,Math.min(1,value/max));ctx.save();ctx.translate(x,y);ctx.rotate(a);P(`M-9-1.8L${r*.83}-.7L${r*.83}1L-9 2.4Z`,'#ec8151');ctx.restore();circle(x,y,5,'#202b32','#566167');ctx.strokeStyle='#dbe6eb20';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r-2,Math.PI,Math.PI*1.72);ctx.stroke();}
+   txt(label,x,y+r*.36,r*.115);const a=a0+span*Math.max(0,Math.min(1,value/max));ctx.save();ctx.translate(x,y);ctx.rotate(a);P(`M -9 -1.8 L ${r*.83} -0.7 L ${r*.83} 1 L -9 2.4 Z`,'#ec8151');ctx.restore();circle(x,y,5,'#202b32','#566167');ctx.strokeStyle='#dbe6eb20';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r-2,Math.PI,Math.PI*1.72);ctx.stroke();}
   dial(-103,39,53,300,Math.abs(s.speedMps)*3.6,'km/h',20);dial(8,29,58,8,(s.rpm||0)/1000,'x1000 r/min',1,6.8);
   // Combined fuel/water pod, the third instrument, not four invented gauges.
   circle(119,43,48,'#111920','#758086');circle(119,43,44,'#111a21');
