@@ -710,7 +710,7 @@
 try { if(parent!==window && parent.TRACK2_READY) window.TRACK2_READY=parent.TRACK2_READY; } catch(e) {}
 if(!window.TRACK2_READY) {
  window.TRACK2_READY=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='assets/tracks-2/pack.js';
+  const script=document.createElement('script');script.src='assets/tracks-2/pack-online.js';
   script.onload=()=>window.TRACK2_UNPACK.then(resolve,reject);script.onerror=()=>reject(new Error('Track 2.0 assets could not load. Open the garage or keep the assets folder beside this file.'));document.head.appendChild(script);
  });
  try{if(parent!==window)parent.TRACK2_READY=window.TRACK2_READY;}catch(e){}
@@ -1658,6 +1658,53 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
   function autopilotControls() { if(app.trackModel?.())return app.driverControls(); const target = targetSpeedMps(); const err = target - state.speedMps; let demand = clamp(err * 0.5, -1, 1); if (Math.abs(err) < 0.5) demand *= 0.7; let throttle = demand > 0 ? clamp(demand, 0, 1) : 0; let brake = demand < 0 ? clamp(-demand * 0.85, 0, 0.9) : 0; if (brake < 0.05) brake = 0; const learnTgt = () => { const la = clamp(Math.abs(state.speedMps) * 0.85, 12, 38); return clamp(raceLineOffAt(state.distanceM + la), -26, 26); };
     return { throttle, brake, steerTarget: pathSteer(1, state.learnMode ? learnTgt() : chooseLaneOffset()) }; }
 
+  function assistRecoveryControls(app,dt,manualBrake,manualSteer){
+  const s=app.state,C=app.clamp,route=app.trackModel?.();
+  let r=app.assistRecovery;
+  if(!r||r.route!==route)r=app.assistRecovery={route,phase:'idle',seen:0,wait:0,time:0};
+  const stop=()=>({throttle:0,brake:1,steerTarget:0});
+  const permitted=(s.assist||s.testDriver)&&route&&!s.inPitLane&&!s.retired&&s.ignition&&!app.anyDoorOpen?.()&&!s.airborne;
+  if(!permitted||manualBrake>.05||Math.abs(manualSteer)>.25){r.phase='idle';r.wait=0;r.seen=app.contactInfo?.().events.at(-1)?.id||r.seen;return null;}
+  if(r.phase==='idle'){
+   const hits=app.contactInfo?.().events||[],hit=hits.findLast(e=>e.type==='fence'&&e.a==='Player');
+   if(!hit||hit.id<=r.seen||s.time-hit.time>4||Math.abs(s.speedMps)>3){r.wait=0;return null;}
+   // A glancing scrape at speed is not a request to reverse.
+   if(Math.abs(s.headingRel)<.18&&Math.abs(s.laneOffset)<app.halfWidthAt(s.distanceM)-1){r.seen=hit.id;return null;}
+   r.wait+=dt;if(r.wait<.35)return null;
+   r.phase='stop';r.time=0;r.seen=hit.id;r.wait=0;
+   app.showToast?.('Assist recovery: checking behind, then reversing clear. Brake or steer to take over.','Assist');
+  }
+  r.time+=dt;s.launchArmed=false;s.launchActive=false;
+  if(r.time>14){r.phase='idle';r.seen=app.contactInfo?.().events.at(-1)?.id||r.seen;return stop();}
+  if(r.phase==='stop'){
+   if(Math.abs(s.speedMps)>.18)return stop();
+   const candidates=[0,.5,-.5,1,-1].map(steer=>{
+    const p=app.recoveryPath?.(-1,steer,6);if(!p)return null;
+    return {...p,steer,score:p.distance-4*Math.abs(p.headingRel)-Math.abs(p.laneOffset)*.08};
+   }).filter(p=>p&&p.distance>1.4).sort((a,b)=>b.score-a.score);
+   if(!candidates.length)return stop();
+   const best=candidates[0];r.steer=best.steer;r.remaining=Math.min(5.5,best.distance-.4);r.travel=0;
+   app.setGear('R');if(s.gearMode!=='R')return stop();r.phase='reverse';
+  }
+  if(r.phase==='reverse'){
+   const path=app.recoveryPath?.(-1,r.steer,Math.max(1,Math.abs(s.speedMps)*.7+1));
+   r.travel+=Math.max(0,-s.speedMps)*dt;
+   if(!path||path.distance<.65||r.travel>=r.remaining||(r.travel>2&&Math.abs(s.headingRel)<.22)){r.phase='brake';return stop();}
+   return {throttle:C((2.4+s.speedMps)*.18,0,.38),brake:C((-s.speedMps-2.8)*.7,0,1),steerTarget:r.steer};
+  }
+  if(r.phase==='brake'){
+   if(Math.abs(s.speedMps)>.18)return stop();
+   app.setGear('G',1);r.phase='forward';r.travel=0;
+  }
+  if(r.phase==='forward'){
+   const steer=app.driverSteer(),path=app.recoveryPath?.(1,steer,Math.max(1,s.speedMps*.7+1));
+   if(!path||path.distance<.65){r.phase='stop';return stop();}
+   r.travel+=Math.max(0,s.speedMps)*dt;
+   if(r.travel>5&&Math.abs(s.headingRel)<.3){r.phase='idle';r.seen=app.contactInfo?.().events.at(-1)?.id||r.seen;return null;}
+   return {throttle:C((4-s.speedMps)*.15,0,.42),brake:C((s.speedMps-4.5)*.5,0,1),steerTarget:steer};
+  }
+  return stop();
+ }
   function updateInputs(dt) {
     const keyThrottle = (state.keys.KeyW || state.keys.ArrowUp) ? 1 : 0;
     const keyBrake = ((state.keys.Space && !state.keys.KeyT) || state.keys.KeyS || state.keys.ArrowDown) ? 1 : 0;
@@ -1707,6 +1754,8 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
     }
 
     if(app.trackModel?.()&&(state.testDriver || cruiseActive)&&state.gearMode!=="R"){const safe=app.driverControls();throttleTarget=Math.min(throttleTarget,safe.throttle);brakeTarget=Math.max(brakeTarget,safe.brake);if(safe.brake>.05)state.launchActive=false;}
+    /* Assist wall recovery 2026-11 */
+    const recovery=assistRecoveryControls(app,dt,ownerBrake,steerInput);if(recovery){throttleTarget=recovery.throttle;brakeTarget=recovery.brake;steerTarget=recovery.steerTarget;}
     if (state.launchActive) {           // launch control commands full throttle instantly
       state.throttle = 1; state.brake = 0;
     } else {
@@ -1893,7 +1942,7 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
 
 window.__Track2App=window.M5App;
 (function(){const a=window.__Track2App,s=a.state;
- a.track2Reset=()=>{a.resetContacts?.();Object.assign(s,{rallyBody:null,rallyWeather:null,rallyHeave:0,rallyPitch:0,rallyRoll:0,rallyService:0,rallyServiceRequested:false,rallyAirHeight:0,airborne:false,_rallyY:0,_rallyVy:0,rallyNeutralized:false,inPitLane:false,pitStage:'',pitMenuOpen:false,pitArmed:false,pitQ:0,pitStops:0,pitAutoStart:0,pitTargetOffset:0});};
+ a.track2Reset=()=>{a.assistRecovery=null;a.resetContacts?.();Object.assign(s,{rallyBody:null,rallyWeather:null,rallyHeave:0,rallyPitch:0,rallyRoll:0,rallyService:0,rallyServiceRequested:false,rallyAirHeight:0,airborne:false,_rallyY:0,_rallyVy:0,rallyNeutralized:false,inPitLane:false,pitStage:'',pitMenuOpen:false,pitArmed:false,pitQ:0,pitStops:0,pitAutoStart:0,pitTargetOffset:0});};
  a.track2Reset();
  a.TEAM ||= {slot:1,name:'Service crew',pitCrew:3};
  const title=document.querySelector('h1')?.textContent||document.title;
@@ -2327,7 +2376,21 @@ window.__Track2App=window.M5App;
   if(s.realMode&&off&&over>.9&&s.tlCool<=0){s.tlCool=2.5;s.lapInvalid=true;if(s.route.env!=='street'){s.tlWarnings++;if(s.tlWarnings>=4){s.penaltyS+=5;app.showToast('+5 s penalty — repeated track limits.','Race Control');}else if(s.tlWarnings===3)app.showToast('Black-and-white flag — final track-limits warning.','Race Control');else app.showToast("Track limits — this lap won't count (warning "+s.tlWarnings+'/3).','Race Control');}}
  }
  function pose(r){const b=r?bodies.get(r):player;if(!b)return null;const rel=A(b.yaw-b.pathPsi),grade=b.pathGrade||0,bank=b.pathBank||0;return{...origin(b),grade:grade*Math.cos(rel)+bank*Math.sin(rel),bank:bank*Math.cos(rel)-grade*Math.sin(rel),contact:true};}
- Object.assign(app,{contactSparks:()=>sparks,limitContactSpeed:limitSpeed,holdContactPlayer:holdPlayer,trackLimitsStep,contactBegin:begin,contactStep:step,resetContacts:reset,contactPose:pose,contactActive:r=>r?bodies.has(r):!!player,contactInfo:()=>({sparks:{live:sparks.length,total:sparkTotal},events:events.slice(),player:player?{...origin(player),vx:player.vx,vz:player.vz,omega:player.omega,steerYaw:player.steerYaw||0,age:player.age,freeMotion:player.freeMotion}:null,rivals:[...bodies.values()].map(b=>({name:b.actor.name,...origin(b),vx:b.vx,vz:b.vz,omega:b.omega}))}),contactMath:{makeBody,manifold,fenceManifold,resolve,corners,basis}});
+ // Sweep the actual vehicle footprint through candidate low-speed recovery arcs.
+ // Existing shallow wall overlap may decrease while reversing out; new overlap
+ // or an approaching rival stops the manoeuvre before contact.
+ function recoveryPath(direction,steer,distance){
+  const b=fromActor(null),p=pose();if(p){b.x=p.x+Math.sin(p.psi)*centerOffset;b.z=p.z+Math.cos(p.psi)*centerOffset;b.y=p.y;b.yaw=p.psi;}
+  b.prev={x:b.x,z:b.z};const depth=new Map();for(const w of wallsNear(b)){const m=fenceManifold(b,w);if(m)depth.set(w,m.depth);}
+  let travelled=0;const step=.20,k=Math.tan(steer*app.STEERING.maxAngle)/app.STEERING.wheelbase;
+  for(let d=step;d<=distance+1e-6;d+=step){const yaw=b.yaw+direction*step*k*.5;b.x+=Math.sin(yaw)*direction*step;b.z+=Math.cos(yaw)*direction*step;b.yaw+=direction*step*k;
+   let blocked=false;for(const w of wallsNear(b)){const m=fenceManifold(b,w),before=depth.get(w)||0;if(m&&m.depth>before+.006){blocked=true;break;}if(m)depth.set(w,m.depth);else depth.delete(w);}
+   for(const r of (s.raceGrid?s.rivals:[])){if(r.gone||r.dns)continue;const o=fromActor(r);o.hl+=.7;o.hw+=.25;const time=d/2.4;o.x+=Math.sin(o.yaw)*Math.max(0,r.speedMps)*Math.min(time,.6);o.z+=Math.cos(o.yaw)*Math.max(0,r.speedMps)*Math.min(time,.6);if(manifold(b,o)){blocked=true;break;}}
+   if(blocked)break;travelled=d;
+  }
+  const near=app.roadNearest(origin(b));return {distance:travelled,headingRel:A(b.yaw-(near.p?.psi??app.trackAt(s.distanceM).psi)),laneOffset:near.n??s.laneOffset};
+ }
+ Object.assign(app,{recoveryPath,contactSparks:()=>sparks,limitContactSpeed:limitSpeed,holdContactPlayer:holdPlayer,trackLimitsStep,contactBegin:begin,contactStep:step,resetContacts:reset,contactPose:pose,contactActive:r=>r?bodies.has(r):!!player,contactInfo:()=>({sparks:{live:sparks.length,total:sparkTotal},events:events.slice(),player:player?{...origin(player),vx:player.vx,vz:player.vz,omega:player.omega,steerYaw:player.steerYaw||0,age:player.age,freeMotion:player.freeMotion}:null,rivals:[...bodies.values()].map(b=>({name:b.actor.name,...origin(b),vx:b.vx,vz:b.vz,omega:b.omega}))}),contactMath:{makeBody,manifold,fenceManifold,resolve,corners,basis}});
 })();
 
 /* A geometric driving line, with exit-biased hairpin apexes and a braking envelope.
@@ -2367,6 +2430,12 @@ window.__Track2App=window.M5App;
  }
  function interpolate(arr,d){const t=a.trackModel(),open=t.closed===false,f=a.trackPhase(t,d)/t.L*(open?arr.length-1:arr.length),i=open?Math.min(arr.length-2,Math.floor(f)):Math.floor(f);return arr[i]+(arr[(i+1)%arr.length]-arr[i])*(f-i);}
  function offset(d){return interpolate(line().offsets,d);}
+ function safeOffset(d,n){
+  if(!(s.assist||s.testDriver))return n;
+  // Keep the full footprint on the main circuit where the pit branches overlap.
+  for(let j=0;j<6;j++){if(![-1.3,0,1.3].some(side=>a.pitEntry(d,n+side)))return n;n*=.5;}
+  return 0;
+ }
  function laneSpeed(d){return interpolate(line().speeds,d);}
  function descriptor(r){const player=!r,pit=player?s.inPitLane:!!r.pitState,d=player?s.distanceM:r.distM,n=player?s.laneOffset:r.lane,v=player?s.speedMps:r.speedMps,q=player?s.pitQ:r.pitQ;
   const p=a.contactPose?.(r)|| (pit?a.trackLateral(a.pitAt(q||0),n):a.surfacePoint(d,n));return {r,player,pit,d,n,v:Math.max(0,v),q:q||0,p};}
@@ -2399,15 +2468,15 @@ window.__Track2App=window.M5App;
  function begin(dt){serial++;plan=null;if(!a.trackModel())return;const self=descriptor(null),v=self.v;let target,cap;
   if(self.pit){target=s.pitTargetOffset||0;cap=a.pitModel().limit/3.6;for(let d=3;d<80;d+=4)cap=Math.min(cap,Math.sqrt(16/Math.max(.001,Math.abs(a.pitCurvature(self.q+d)))+2*8*d));if(s.pitStage==='enter')cap=Math.min(cap,Math.sqrt(2*7*Math.max(0,a.pitBox(a.TEAM.slot)-self.q-.5)));if(a.pitHeld())cap=0;}
   else {target=offset(self.d+C(v*.33+2,6,24));const t=a.trackModel();cap=laneSpeed(t.closed===false?Math.min(self.d+v*.55+4,t.L-2):self.d+v*.55+4);if(t.closed===false)cap=self.d>=t.L-.3||s.route.arrived?0:Math.min(cap,Math.max(.7,Math.sqrt(10*Math.max(0,t.L-self.d))));if(s.adaptiveCruise&&!s.testDriver)cap=Math.min(cap,s.cruiseSetKmh/3.6);if(s.pitLimiter)cap=Math.min(cap,60/3.6);if(s.safetyCar)cap=Math.min(cap,130/3.6);
-   if(s.pitArmed&&a.pitModel()){const p=a.pitModel(),gap=wrap(p.entry-self.d,a.trackModel().L);if(gap<150||wrap(self.d-p.entry,a.trackModel().L)<p.span*.5)cap=Math.min(cap,Math.sqrt((p.limit/3.6)**2+16*Math.max(0,gap-30)));}
+   if(s.pitArmed&&!s.assist&&!s.testDriver&&a.pitModel()){const p=a.pitModel(),gap=wrap(p.entry-self.d,a.trackModel().L);if(gap<150||wrap(self.d-p.entry,a.trackModel().L)<p.span*.5)cap=Math.min(cap,Math.sqrt((p.limit/3.6)**2+16*Math.max(0,gap-30)));}
   }
-  plan={...traffic(self,target,cap),serial,dt,self};
+  plan={...traffic(self,target,cap),serial,dt,self};if(!self.pit)plan.n=safeOffset(self.d+C(v*.33+2,6,24),plan.n);
  }
  function get(){if(!plan)begin(1/120);return plan;}
  function steer(){const p=get(),v=s.speedMps,look=C(Math.abs(v)*.30+2,5,25),self=p.self;let q;
   if(self.pit)q=a.trackLateral(a.pitAt(self.q+look),p.n);
-  else {const target=offset(self.d+look),n=p.blocked||Math.abs(p.n-offset(self.d+C(Math.abs(v)*.33+2,6,24)))>.1?p.n:target;q=a.trackLateral(a.trackAt(self.d+look),n);
-   if(s.pitArmed&&a.pitModel()){const pit=a.pitModel(),past=wrap(self.d-pit.entry+a.trackModel().L/2,a.trackModel().L)-a.trackModel().L/2;if(past> -look&&past<pit.span*.5)q=a.pitAt(Math.max(0,past+look));}}
+  else {const target=offset(self.d+look),n=p.blocked||Math.abs(p.n-offset(self.d+C(Math.abs(v)*.33+2,6,24)))>.1?p.n:target;q=a.trackLateral(a.trackAt(self.d+look),safeOffset(self.d+look,n));
+   if(s.pitArmed&&!s.assist&&!s.testDriver&&a.pitModel()){const pit=a.pitModel(),past=wrap(self.d-pit.entry+a.trackModel().L/2,a.trackModel().L)-a.trackModel().L/2;if(past> -look&&past<pit.span*.5)q=a.pitAt(Math.max(0,past+look));}}
   const yaw=(a.contactPose?.()?.psi)??((self.pit?a.pitAt(self.q):a.trackAt(self.d)).psi+s.headingRel),dx=q.x-self.p.x,dz=q.z-self.p.z,right=dx*Math.cos(yaw)-dz*Math.sin(yaw),k=2*right/Math.max(9,dx*dx+dz*dz),factor=C(1.15-Math.abs(v)*.013,.44,1);
   return C(Math.atan(k*a.STEERING.wheelbase)/(a.STEERING.maxAngle*factor),-1,1);
  }

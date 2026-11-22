@@ -946,20 +946,20 @@ const SPEC = {
   peakPowerKw: 541,
   peakPowerRpm: 11500,
   peakTorqueNm: 485,
-  torqueLoRpm: 6500,
-  torqueHiRpm: 11000,
+  torqueLoRpm: 9000,
+  torqueHiRpm: 9000,
   idleRpm: 1100,
   redlineRpm: 12100,            // GMA — the highest-revving road-derived V12 there is
   finalDrive: 3.70,
   gearRatios: [3.02, 2.24, 1.78, 1.46, 1.22, 1.03],                  // 6-speed Xtrac paddle-shift
   reverseRatio: 3.00,
   wheelRadiusM: 0.339,          // 295/30 R19 rear slick
-  dragCd: 0.42,                 // effective simulation drag calibrated for the requested 364 km/h target
+  dragCd: 0.412145087729, // effective simulation coefficient; force-balanced 364 km/h setup
   frontalAreaM2: 1.79,
   rollingResistance: 0.013,
   airDensity: 1.225,
   drivelineEff: 0.92,
-  tractionCoeff: 1.151076,      // calibrated -> 0-100 km/h = 2.6000 s ±0.0001 (DERIVED target, see below)
+  tractionCoeff: 1.151076,      // Existing launch grip retained; elapsed acceleration is measured, never imposed.
   topSpeedKmh: 364,             // requested simulation speed target; not a factory claim
   topSpeedMps: 364 * KMH,
   topSpeedLimitedKmh: 364,
@@ -1281,14 +1281,12 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
 
   /* --- engine torque (identical curve to the verification test) --- */
   function engineTorque(rpm) {
-    const omega = rpm * Math.PI * 2 / 60;
-    const plateau = rpm <= SPEC.torqueLoRpm
-      ? 520 + (SPEC.peakTorqueNm - 520) * clamp((rpm - SPEC.idleRpm) / (SPEC.torqueLoRpm - SPEC.idleRpm), 0, 1)
-      : SPEC.peakTorqueNm;
-    const powerCap = SPEC.peakPowerW / Math.max(omega, 1);     // caps power at the engine peak (537 kW)
-    return Math.max(0, Math.min(plateau, powerCap));
+    // Manufacturer peak anchors; intervening points are a smooth simulation estimate.
+    const points=[[0,0],[1100,115],[2500,230],[4000,305],[6000,395],[7500,453],[9000,485],[10500,474],[11500,449.2],[12100,415]];
+    let i=1;while(i<points.length-1&&rpm>points[i][0])i++;
+    const a=points[i-1],b=points[i],t=clamp((rpm-a[0])/(b[0]-a[0]),0,1);
+    return Math.max(0,Math.min(a[1]+(b[1]-a[1])*t,SPEC.peakPowerW/Math.max(1,rpm*Math.PI/30)));
   }
-
   function gearedRpm(gear) {
     const wheelRps = Math.abs(state.speedMps) / (2 * Math.PI * SPEC.wheelRadiusM);
     return wheelRps * SPEC.gearRatios[gear - 1] * SPEC.finalDrive * 60;
@@ -1733,17 +1731,17 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
     state.rpm = approach(state.rpm, clamp(rawRpm, state.ignition ? SPEC.idleRpm : 0, SPEC.redlineRpm), 0.0005, dt);
 
     // turbo boost lag/spool (cosmetic + audio + tiny torque shaping)
-    const boostTarget = state.ignition ? clamp(state.throttle * (0.5 + clamp(state.rpm / 4200, 0, 1)) * 1.35, 0, 1.35) : 0;
-    state.boostBar = approach(state.boostBar, boostTarget, state.antiLag ? 0.002 : 0.02, dt);
+    const boostTarget = 0; // Naturally aspirated Cosworth V12: no turbo spool.
+    state.boostBar = approach(state.boostBar, 0, state.antiLag ? 0.002 : 0.02, dt);
 
     const shiftCut = state.shiftTimer > 0 ? 0.12 : 1;
     const canMove = driven && state.ignition && !anyDoorOpen();
     const harnessLimiter = state.harness ? 1 : 0.32;
-    const boostFactor = 0.78 + 0.22 * clamp(state.boostBar / 1.2, 0, 1);   // torque follows boost
+    const boostFactor = 1; // Naturally aspirated torque is directly throttle controlled.
     const torqueAvail = engineTorque(state.rpm) * boostFactor;
     state.torqueNm = canMove ? engineTorque(state.rpm) * state.throttle * shiftCut : 0;  // display = crank torque
 
-    const rawForce = torqueAvail * state.throttle * harnessLimiter * shiftCut * ratio * SPEC.finalDrive * SPEC.drivelineEff / SPEC.wheelRadiusM;
+    const rawForce = canMove ? torqueAvail * state.throttle * harnessLimiter * shiftCut * ratio * SPEC.finalDrive * SPEC.drivelineEff / SPEC.wheelRadiusM : 0;
     terrainStep(dt);
     const cap = tractionCapN();
     // ESC/TC cut wheelspin; with TC off you can exceed grip but lose efficiency
@@ -1765,9 +1763,6 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
 
     let accel = total / (SPEC.massKg * SPEC.rotInertia);
     accel += state._gradeAccel || 0;   // dune climbs bleed speed, descents build it
-    // Requested simulation speed ceiling.
-    const govMps = SPEC.topSpeedMps;
-    if (state.speedMps >= govMps && accel > 0) { accel = 0; state.speedMps = govMps; }
 
     state.speedMps += accel * dt;
     if (Math.abs(state.speedMps) < 0.05 && state.throttle < 0.02) state.speedMps = 0;

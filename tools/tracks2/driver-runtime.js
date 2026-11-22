@@ -35,6 +35,12 @@
  }
  function interpolate(arr,d){const t=a.trackModel(),open=t.closed===false,f=a.trackPhase(t,d)/t.L*(open?arr.length-1:arr.length),i=open?Math.min(arr.length-2,Math.floor(f)):Math.floor(f);return arr[i]+(arr[(i+1)%arr.length]-arr[i])*(f-i);}
  function offset(d){return interpolate(line().offsets,d);}
+ function safeOffset(d,n){
+  if(!(s.assist||s.testDriver))return n;
+  // Keep the full footprint on the main circuit where the pit branches overlap.
+  for(let j=0;j<6;j++){if(![-1.3,0,1.3].some(side=>a.pitEntry(d,n+side)))return n;n*=.5;}
+  return 0;
+ }
  function laneSpeed(d){return interpolate(line().speeds,d);}
  function descriptor(r){const player=!r,pit=player?s.inPitLane:!!r.pitState,d=player?s.distanceM:r.distM,n=player?s.laneOffset:r.lane,v=player?s.speedMps:r.speedMps,q=player?s.pitQ:r.pitQ;
   const p=a.contactPose?.(r)|| (pit?a.trackLateral(a.pitAt(q||0),n):a.surfacePoint(d,n));return {r,player,pit,d,n,v:Math.max(0,v),q:q||0,p};}
@@ -67,15 +73,15 @@
  function begin(dt){serial++;plan=null;if(!a.trackModel())return;const self=descriptor(null),v=self.v;let target,cap;
   if(self.pit){target=s.pitTargetOffset||0;cap=a.pitModel().limit/3.6;for(let d=3;d<80;d+=4)cap=Math.min(cap,Math.sqrt(16/Math.max(.001,Math.abs(a.pitCurvature(self.q+d)))+2*8*d));if(s.pitStage==='enter')cap=Math.min(cap,Math.sqrt(2*7*Math.max(0,a.pitBox(a.TEAM.slot)-self.q-.5)));if(a.pitHeld())cap=0;}
   else {target=offset(self.d+C(v*.33+2,6,24));const t=a.trackModel();cap=laneSpeed(t.closed===false?Math.min(self.d+v*.55+4,t.L-2):self.d+v*.55+4);if(t.closed===false)cap=self.d>=t.L-.3||s.route.arrived?0:Math.min(cap,Math.max(.7,Math.sqrt(10*Math.max(0,t.L-self.d))));if(s.adaptiveCruise&&!s.testDriver)cap=Math.min(cap,s.cruiseSetKmh/3.6);if(s.pitLimiter)cap=Math.min(cap,60/3.6);if(s.safetyCar)cap=Math.min(cap,130/3.6);
-   if(s.pitArmed&&a.pitModel()){const p=a.pitModel(),gap=wrap(p.entry-self.d,a.trackModel().L);if(gap<150||wrap(self.d-p.entry,a.trackModel().L)<p.span*.5)cap=Math.min(cap,Math.sqrt((p.limit/3.6)**2+16*Math.max(0,gap-30)));}
+   if(s.pitArmed&&!s.assist&&!s.testDriver&&a.pitModel()){const p=a.pitModel(),gap=wrap(p.entry-self.d,a.trackModel().L);if(gap<150||wrap(self.d-p.entry,a.trackModel().L)<p.span*.5)cap=Math.min(cap,Math.sqrt((p.limit/3.6)**2+16*Math.max(0,gap-30)));}
   }
-  plan={...traffic(self,target,cap),serial,dt,self};
+  plan={...traffic(self,target,cap),serial,dt,self};if(!self.pit)plan.n=safeOffset(self.d+C(v*.33+2,6,24),plan.n);
  }
  function get(){if(!plan)begin(1/120);return plan;}
  function steer(){const p=get(),v=s.speedMps,look=C(Math.abs(v)*.30+2,5,25),self=p.self;let q;
   if(self.pit)q=a.trackLateral(a.pitAt(self.q+look),p.n);
-  else {const target=offset(self.d+look),n=p.blocked||Math.abs(p.n-offset(self.d+C(Math.abs(v)*.33+2,6,24)))>.1?p.n:target;q=a.trackLateral(a.trackAt(self.d+look),n);
-   if(s.pitArmed&&a.pitModel()){const pit=a.pitModel(),past=wrap(self.d-pit.entry+a.trackModel().L/2,a.trackModel().L)-a.trackModel().L/2;if(past> -look&&past<pit.span*.5)q=a.pitAt(Math.max(0,past+look));}}
+  else {const target=offset(self.d+look),n=p.blocked||Math.abs(p.n-offset(self.d+C(Math.abs(v)*.33+2,6,24)))>.1?p.n:target;q=a.trackLateral(a.trackAt(self.d+look),safeOffset(self.d+look,n));
+   if(s.pitArmed&&!s.assist&&!s.testDriver&&a.pitModel()){const pit=a.pitModel(),past=wrap(self.d-pit.entry+a.trackModel().L/2,a.trackModel().L)-a.trackModel().L/2;if(past> -look&&past<pit.span*.5)q=a.pitAt(Math.max(0,past+look));}}
   const yaw=(a.contactPose?.()?.psi)??((self.pit?a.pitAt(self.q):a.trackAt(self.d)).psi+s.headingRel),dx=q.x-self.p.x,dz=q.z-self.p.z,right=dx*Math.cos(yaw)-dz*Math.sin(yaw),k=2*right/Math.max(9,dx*dx+dz*dz),factor=C(1.15-Math.abs(v)*.013,.44,1);
   return C(Math.atan(k*a.STEERING.wheelbase)/(a.STEERING.maxAngle*factor),-1,1);
  }

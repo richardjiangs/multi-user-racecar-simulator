@@ -882,17 +882,17 @@ const SPEC = {
   peakPowerW: 562000,           // 562 kW = 764 PS = 754 hp @ 5,900 rpm
   peakPowerPS: 764,
   peakPowerHp: 754,
-  peakPowerRpm: 5900,
+  peakPowerRpm: 6200,
   peakTorqueNm: 1000,           // @ 2,500–5,600 rpm
   torqueLoRpm: 2500,
   torqueHiRpm: 5600,
   idleRpm: 850,
   redlineRpm: 6300,
-  finalDrive: 3.06,
+  finalDrive: 3.05,
   gearRatios: [3.40, 2.40, 1.85, 1.48, 1.20, 0.96, 0.72],
   reverseRatio: 3.10,
   wheelRadiusM: 0.355,          // 355/25 ZR21 rear
-  dragCd: 0.33,                 // effective low-drag calibration for the requested 383 km/h target
+  dragCd: 0.329766827552, // effective simulation coefficient; force-balanced 383 km/h setup
   frontalAreaM2: 1.92,
   rollingResistance: 0.013,
   airDensity: 1.225,
@@ -1197,14 +1197,12 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
 
   /* --- engine torque (identical curve to the verification test) --- */
   function engineTorque(rpm) {
-    const omega = rpm * Math.PI * 2 / 60;
-    const plateau = rpm <= SPEC.torqueLoRpm
-      ? 600 + 400 * clamp((rpm - SPEC.idleRpm) / (SPEC.torqueLoRpm - SPEC.idleRpm), 0, 1)
-      : SPEC.peakTorqueNm;
-    const powerCap = SPEC.peakPowerW / Math.max(omega, 1);     // caps power at exactly 562 kW
-    return Math.max(0, Math.min(plateau, powerCap));
+    // Manufacturer peak anchors; intervening points are a smooth simulation estimate.
+    const points=[[0,0],[850,430],[1600,680],[2500,920],[4000,1000],[5200,1000],[6200,865.6],[6300,842]];
+    let i=1;while(i<points.length-1&&rpm>points[i][0])i++;
+    const a=points[i-1],b=points[i],t=clamp((rpm-a[0])/(b[0]-a[0]),0,1);
+    return Math.max(0,Math.min(a[1]+(b[1]-a[1])*t,SPEC.peakPowerW/Math.max(1,rpm*Math.PI/30)));
   }
-
   function gearedRpm(gear) {
     const wheelRps = Math.abs(state.speedMps) / (2 * Math.PI * SPEC.wheelRadiusM);
     return wheelRps * SPEC.gearRatios[gear - 1] * SPEC.finalDrive * 60;
@@ -1626,7 +1624,7 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
     const torqueAvail = engineTorque(state.rpm) * boostFactor;
     state.torqueNm = canMove ? engineTorque(state.rpm) * state.throttle * shiftCut : 0;  // display = crank torque
 
-    const rawForce = torqueAvail * state.throttle * harnessLimiter * shiftCut * ratio * SPEC.finalDrive * SPEC.drivelineEff / SPEC.wheelRadiusM;
+    const rawForce = canMove ? torqueAvail * state.throttle * harnessLimiter * shiftCut * ratio * SPEC.finalDrive * SPEC.drivelineEff / SPEC.wheelRadiusM : 0;
     const cap = tractionCapN();
     // ESC/TC cut wheelspin; with TC off you can exceed grip but lose efficiency
     let usable;
@@ -1644,7 +1642,6 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
     if (state.gearMode === "N" && state.speedMps !== 0) total -= Math.sign(state.speedMps) * SPEC.rollingResistance * SPEC.massKg * 9.81 * 0.5;
 
     let accel = total / (SPEC.massKg * SPEC.rotInertia);
-    if (state.speedMps >= SPEC.topSpeedMps && accel > 0) { accel = 0; state.speedMps = SPEC.topSpeedMps; }  // configured maximum speed
 
     state.speedMps += accel * dt;
     if (Math.abs(state.speedMps) < 0.05 && state.throttle < 0.02) state.speedMps = 0;

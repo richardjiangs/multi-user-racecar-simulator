@@ -154,5 +154,19 @@
   if(s.realMode&&off&&over>.9&&s.tlCool<=0){s.tlCool=2.5;s.lapInvalid=true;if(s.route.env!=='street'){s.tlWarnings++;if(s.tlWarnings>=4){s.penaltyS+=5;app.showToast('+5 s penalty — repeated track limits.','Race Control');}else if(s.tlWarnings===3)app.showToast('Black-and-white flag — final track-limits warning.','Race Control');else app.showToast("Track limits — this lap won't count (warning "+s.tlWarnings+'/3).','Race Control');}}
  }
  function pose(r){const b=r?bodies.get(r):player;if(!b)return null;const rel=A(b.yaw-b.pathPsi),grade=b.pathGrade||0,bank=b.pathBank||0;return{...origin(b),grade:grade*Math.cos(rel)+bank*Math.sin(rel),bank:bank*Math.cos(rel)-grade*Math.sin(rel),contact:true};}
- Object.assign(app,{contactSparks:()=>sparks,limitContactSpeed:limitSpeed,holdContactPlayer:holdPlayer,trackLimitsStep,contactBegin:begin,contactStep:step,resetContacts:reset,contactPose:pose,contactActive:r=>r?bodies.has(r):!!player,contactInfo:()=>({sparks:{live:sparks.length,total:sparkTotal},events:events.slice(),player:player?{...origin(player),vx:player.vx,vz:player.vz,omega:player.omega,steerYaw:player.steerYaw||0,age:player.age,freeMotion:player.freeMotion}:null,rivals:[...bodies.values()].map(b=>({name:b.actor.name,...origin(b),vx:b.vx,vz:b.vz,omega:b.omega}))}),contactMath:{makeBody,manifold,fenceManifold,resolve,corners,basis}});
+ // Sweep the actual vehicle footprint through candidate low-speed recovery arcs.
+ // Existing shallow wall overlap may decrease while reversing out; new overlap
+ // or an approaching rival stops the manoeuvre before contact.
+ function recoveryPath(direction,steer,distance){
+  const b=fromActor(null),p=pose();if(p){b.x=p.x+Math.sin(p.psi)*centerOffset;b.z=p.z+Math.cos(p.psi)*centerOffset;b.y=p.y;b.yaw=p.psi;}
+  b.prev={x:b.x,z:b.z};const depth=new Map();for(const w of wallsNear(b)){const m=fenceManifold(b,w);if(m)depth.set(w,m.depth);}
+  let travelled=0;const step=.20,k=Math.tan(steer*app.STEERING.maxAngle)/app.STEERING.wheelbase;
+  for(let d=step;d<=distance+1e-6;d+=step){const yaw=b.yaw+direction*step*k*.5;b.x+=Math.sin(yaw)*direction*step;b.z+=Math.cos(yaw)*direction*step;b.yaw+=direction*step*k;
+   let blocked=false;for(const w of wallsNear(b)){const m=fenceManifold(b,w),before=depth.get(w)||0;if(m&&m.depth>before+.006){blocked=true;break;}if(m)depth.set(w,m.depth);else depth.delete(w);}
+   for(const r of (s.raceGrid?s.rivals:[])){if(r.gone||r.dns)continue;const o=fromActor(r);o.hl+=.7;o.hw+=.25;const time=d/2.4;o.x+=Math.sin(o.yaw)*Math.max(0,r.speedMps)*Math.min(time,.6);o.z+=Math.cos(o.yaw)*Math.max(0,r.speedMps)*Math.min(time,.6);if(manifold(b,o)){blocked=true;break;}}
+   if(blocked)break;travelled=d;
+  }
+  const near=app.roadNearest(origin(b));return {distance:travelled,headingRel:A(b.yaw-(near.p?.psi??app.trackAt(s.distanceM).psi)),laneOffset:near.n??s.laneOffset};
+ }
+ Object.assign(app,{recoveryPath,contactSparks:()=>sparks,limitContactSpeed:limitSpeed,holdContactPlayer:holdPlayer,trackLimitsStep,contactBegin:begin,contactStep:step,resetContacts:reset,contactPose:pose,contactActive:r=>r?bodies.has(r):!!player,contactInfo:()=>({sparks:{live:sparks.length,total:sparkTotal},events:events.slice(),player:player?{...origin(player),vx:player.vx,vz:player.vz,omega:player.omega,steerYaw:player.steerYaw||0,age:player.age,freeMotion:player.freeMotion}:null,rivals:[...bodies.values()].map(b=>({name:b.actor.name,...origin(b),vx:b.vx,vz:b.vz,omega:b.omega}))}),contactMath:{makeBody,manifold,fenceManifold,resolve,corners,basis}});
 })();

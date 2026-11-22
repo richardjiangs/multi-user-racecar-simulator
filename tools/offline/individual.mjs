@@ -12,7 +12,7 @@ const files=json('tools/tracks2/sim-files.json'),files2=json('tools/tracks2/mani
 const catalog=JSON.parse(read('assets/tracks-2/pack.js').match(/^window.TRACK2_CATALOG=(.*);$/m)[1]),gps=json('assets/gps/context.json');
 const proof=json('tools/offline/recipe-proof.json'),corrections=json('tools/offline/recipe-corrections.json');
 if(recipeFingerprint(catalog)!==proof.fingerprint||corrections.fingerprint!==proof.fingerprint)throw Error('World recipe integrity proof is stale.');
-const driving=['runtime','traffic-art','db5-art','profile-art','road-art','city-network','london-data','london-map','london-sedans','prepare'].map(n=>read('tools/vehicle-refinements/'+n+'.js')).join('\n')+'\n'+read('tools/driving/controls.js');
+const driving=['runtime','traffic-art','db5-art','profile-art','road-art','city-network','london-data','london-map','london-sedans','prepare'].map(n=>read('tools/vehicle-refinements/'+n+'.js')).join('\n')+'\n'+read('tools/driving/recovery.js')+'\n'+read('tools/driving/controls.js');
 const navigation=read('tools/gps/navigation.js'),context={window:{}};vm.runInNewContext(driving+'\n'+navigation,context);
 const runtime=read('tools/offline/recipe-runtime.js'),recipe=recipeSource(),museum=json('tools/tracks2/museum-cars.json');
 const decoder=gzipSync(Buffer.from(JSON.stringify({js:read('vendor/brotli-dec-wasm/pkg/brotli_dec_wasm.js'),wasm:fs.readFileSync('vendor/brotli-dec-wasm/pkg/brotli_dec_wasm_bg.wasm').toString('base64')})),{level:9}).toString('base64');

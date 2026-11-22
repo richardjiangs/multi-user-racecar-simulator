@@ -1,0 +1,13 @@
+# Huayra BC and T.50s acceleration audit (local review)
+
+User speed settings retained: Huayra BC 383 km/h; T.50s 364 km/h. These are simulation settings, not claimed manufacturer top-speed certifications.
+
+The previous release did change final gearing/drag as well as a speed clamp, but it still had two T.50s errors: a turbo-spool torque multiplier on a naturally aspirated engine and a low-rpm torque value above its own stated peak. Both are corrected. Torque now follows interpolated engine curves anchored to published peak output, followed by the existing gear ratios, shift interruptions, tyre traction, resistance and mass. No elapsed-time acceleration shortcut is used. Both speed clamps are removed; effective drag is calibrated so full-throttle wheel force balances road load at the requested terminal speed. The Huayra final drive is 3.05 so 383 km/h falls below its existing 6,300 rpm limit.
+
+The T.50s retains this simulator's original 2021 launch specification (852 kg, 725 bhp maximum with ram air, 485 Nm at 9,000 rpm), not the later 772 PS specification. Manufacturer primary source: https://www.gordonmurray.com/press/t50s-niki-lauda-revealed . GMA does not give a 0–100 figure here; the simulator's acceleration times are measured outputs, not certified real-car test results.
+
+Huayra BC manufacturer anchors: 764 CV at 6,200 rpm and 1,000 Nm at 4,000 rpm, https://www.pagani.com/huayra-bc/ . Full dyno curves, exact geared reductions and aerodynamic drag data are not published there. Intermediate torque points and effective drag are therefore explicitly simulation estimates. Existing tyre/launch grip, mass, controls and audio functions remain unchanged. Engine-off/door-open force is now explicitly gated by the existing canMove condition.
+
+No source files from this directory are published or installed into the generator until the review is approved. corrected.json records acceleration output; baseline.json retains the original runs. Ignore baseline.json's old `uncapped` field: its first diagnostic changed the speed used by the aero taper and was not a valid governor-isolation test. The corrected model has no speed-clamp branch.
+
+Validation: both Track 1.0 and 2.0 cores, controlled straight-line/free-run test, 120 Hz and 240 Hz steps. Launch 0–100 measured ~2.80 s for Huayra, ~2.61 s for T.50s. Natural terminal speeds converge to 383/364 km/h without clipping. Neutral, engine-off and open-door propulsion gates all pass. Coast and short Real Mode acceleration pass. This is a simulation consistency check, not validation against instrumented real-car acceleration traces.

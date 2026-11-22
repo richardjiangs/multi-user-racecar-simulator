@@ -15,6 +15,7 @@ import { createHash } from "node:crypto";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import './tracks2/pack-online.mjs';
 import {embedded,offlinePage,LITE_KEYS,prepareCompression} from "./offline/build.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -106,7 +107,7 @@ for (const [key, file] of Object.entries({...FILES,...Object.fromEntries(Object.
 // a sim actually changes, so it does not defeat caching, it just ends staleness.
 const gpsContext = readFileSync(resolve(ROOT,"assets/gps/context.json"),"utf8").replace(/</g,"\\u003c");
 const gpsContextJs = "window.MUCS_GPS_CONTEXT="+gpsContext+";\n";
-const drivingSource = ["tools/vehicle-refinements/runtime.js","tools/vehicle-refinements/traffic-art.js","tools/vehicle-refinements/db5-art.js","tools/vehicle-refinements/profile-art.js","tools/vehicle-refinements/road-art.js","tools/vehicle-refinements/city-network.js","tools/vehicle-refinements/london-data.js","tools/vehicle-refinements/london-map.js","tools/vehicle-refinements/london-sedans.js","tools/vehicle-refinements/prepare.js","tools/driving/controls.js"].map(f=>readFileSync(resolve(ROOT,f),"utf8")).join("\n");
+const drivingSource = ["tools/vehicle-refinements/runtime.js","tools/vehicle-refinements/traffic-art.js","tools/vehicle-refinements/db5-art.js","tools/vehicle-refinements/profile-art.js","tools/vehicle-refinements/road-art.js","tools/vehicle-refinements/city-network.js","tools/vehicle-refinements/london-data.js","tools/vehicle-refinements/london-map.js","tools/vehicle-refinements/london-sedans.js","tools/vehicle-refinements/prepare.js","tools/driving/recovery.js","tools/driving/controls.js"].map(f=>readFileSync(resolve(ROOT,f),"utf8")).join("\n");
 const gpsSource = readFileSync(resolve(ROOT,"tools/gps/navigation.js"),"utf8");
 const SIM_BUILD = createHash("sha1")
   .update(readFileSync(resolve(ROOT,"tools/offline/build.mjs"))).update(readFileSync(resolve(ROOT,"tools/offline/recipes.mjs"))).update(readFileSync(resolve(ROOT,"tools/offline/recipe-runtime.js"))).update(readFileSync(resolve(ROOT,"tools/offline/recipe-proof.json"))).update(readFileSync(resolve(ROOT,"tools/offline/recipe-corrections.json"))).update(readFileSync(resolve(ROOT,"tools/offline/exteriors.json")))

@@ -29,6 +29,7 @@
   }
   function prepare(html,key){
     html=root.MUCSVehicleRefinements.prepare(html,key);
+    html=root.MUCSAssistRecovery.prepare(html);
     if(html.includes('/* MUCS controls 2026-10 */'))return html;
     const start=html.indexOf('function bindTrackpadSteering()');
     if(start<0)throw Error('Trackpad binding missing: '+key);
