@@ -24,8 +24,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Dacia Sandrider Dakar simulator 2.0](Track%202.0/Dacia%20Sandrider%20Dakar%20simulator%202.0.html) — 3.45 MB
 - [Aston Martin DB5 simulator](Track%201.0/Aston%20Martin%20DB5%20simulator.html) — 0.46 MB
 - [Aston Martin DB5 simulator 2.0](Track%202.0/Aston%20Martin%20DB5%20simulator%202.0.html) — 0.92 MB
-- [Lotus Evija simulator](Track%201.0/Lotus%20Evija%20simulator.html) — 0.26 MB
-- [Lotus Evija simulator 2.0](Track%202.0/Lotus%20Evija%20simulator%202.0.html) — 3.20 MB
+- [Lotus Evija simulator](Track%201.0/Lotus%20Evija%20simulator.html) — 0.29 MB
+- [Lotus Evija simulator 2.0](Track%202.0/Lotus%20Evija%20simulator%202.0.html) — 3.24 MB
 - [Mitsubishi Lancer Evo X FQ-440 simulator](Track%201.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator.html) — 0.30 MB
 - [Mitsubishi Lancer Evo X FQ-440 simulator 2.0](Track%202.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator%202.0.html) — 3.24 MB
 - [Ferrari F12tdf simulator](Track%201.0/Ferrari%20F12tdf%20simulator.html) — 0.28 MB
@@ -82,8 +82,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Maserati MCXtrema simulator 2.0](Track%202.0/Maserati%20MCXtrema%20simulator%202.0.html) — 0.55 MB
 - [Ford Mustang GTD simulator](Track%201.0/Ford%20Mustang%20GTD%20simulator.html) — 0.26 MB
 - [Ford Mustang GTD simulator 2.0](Track%202.0/Ford%20Mustang%20GTD%20simulator%202.0.html) — 0.57 MB
-- [Rimac Nevera simulator](Track%201.0/Rimac%20Nevera%20simulator.html) — 0.26 MB
-- [Rimac Nevera simulator 2.0](Track%202.0/Rimac%20Nevera%20simulator%202.0.html) — 3.20 MB
+- [Rimac Nevera simulator](Track%201.0/Rimac%20Nevera%20simulator.html) — 0.29 MB
+- [Rimac Nevera simulator 2.0](Track%202.0/Rimac%20Nevera%20simulator%202.0.html) — 3.25 MB
 - [McLaren P1 simulator](Track%201.0/McLaren%20P1%20simulator.html) — 0.29 MB
 - [McLaren P1 simulator 2.0](Track%202.0/McLaren%20P1%20simulator%202.0.html) — 0.60 MB
 - [Porsche 917 simulator](Track%201.0/Porsche%20917%20simulator.html) — 0.29 MB
@@ -121,8 +121,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Gordon Murray T.33 simulator 2.0](Track%202.0/Gordon%20Murray%20T.33%20simulator%202.0.html) — 3.22 MB
 - [Gordon Murray T50s Niki Lauda simulator](Track%201.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator.html) — 0.26 MB
 - [Gordon Murray T50s Niki Lauda simulator 2.0](Track%202.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator%202.0.html) — 3.21 MB
-- [Porsche Taycan Turbo GT simulator](Track%201.0/Porsche%20Taycan%20Turbo%20GT%20simulator.html) — 0.32 MB
-- [Porsche Taycan Turbo GT simulator 2.0](Track%202.0/Porsche%20Taycan%20Turbo%20GT%20simulator%202.0.html) — 3.28 MB
+- [Porsche Taycan Turbo GT simulator](Track%201.0/Porsche%20Taycan%20Turbo%20GT%20simulator.html) — 0.34 MB
+- [Porsche Taycan Turbo GT simulator 2.0](Track%202.0/Porsche%20Taycan%20Turbo%20GT%20simulator%202.0.html) — 3.27 MB
 - [Tesla Model S Plaid simulator](Track%201.0/Tesla%20Model%20S%20Plaid%20simulator.html) — 0.31 MB
 - [Tesla Model S Plaid simulator 2.0](Track%202.0/Tesla%20Model%20S%20Plaid%20simulator%202.0.html) — 3.26 MB
 - [Thrust SSC simulator](Track%201.0/Thrust%20SSC%20simulator.html) — 0.37 MB
@@ -137,6 +137,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Dodge Viper ACR Extreme Aero simulator 2.0](Track%202.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator%202.0.html) — 0.57 MB
 - [Jaguar XJ220 simulator](Track%201.0/Jaguar%20XJ220%20simulator.html) — 0.28 MB
 - [Jaguar XJ220 simulator 2.0](Track%202.0/Jaguar%20XJ220%20simulator%202.0.html) — 3.24 MB
+- [BMW Z4 M40i simulator](Track%201.0/BMW%20Z4%20M40i%20simulator.html) — 0.29 MB
+- [BMW Z4 M40i simulator 2.0](Track%202.0/BMW%20Z4%20M40i%20simulator%202.0.html) — 3.23 MB
 - [Chevrolet Corvette ZR1 simulator](Track%201.0/Chevrolet%20Corvette%20ZR1%20simulator.html) — 0.27 MB
 - [Chevrolet Corvette ZR1 simulator 2.0](Track%202.0/Chevrolet%20Corvette%20ZR1%20simulator%202.0.html) — 0.58 MB
 

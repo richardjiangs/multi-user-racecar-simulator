@@ -20,6 +20,7 @@ import {embedded,offlinePage,LITE_KEYS,prepareCompression} from "./offline/build
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FILES = {
+ z4: "BMW Z4 M40i simulator.html",
  lfa: "Lexus LFA simulator.html",
  xj220: "Jaguar XJ220 simulator.html",
   pagani: "Pagani Huayra BC Simulator.html",

@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 const root=path.resolve(import.meta.dirname,'../..');
-const cars={aston:{name:'Aston Martin Valkyrie simulator',app:'AstonApp',install:'installValkyrieReview'},revuelto:{name:'Lamborghini Revuelto simulator',app:'RevueltoApp',install:'installRevueltoReview'},porsche918:{name:'Porsche 918 Spyder simulator',app:'Porsche918App',install:'install918Review'}};
+const cars={aston:{name:'Aston Martin Valkyrie simulator',app:'AstonApp',install:'installValkyrieReview'},revuelto:{name:'Lamborghini Revuelto simulator',app:'RevueltoApp',install:'installRevueltoReview',prefix:'rv'},porsche918:{name:'Porsche 918 Spyder simulator',app:'Porsche918App',install:'install918Review',prefix:'p9'},taycan:{name:'Porsche Taycan Turbo GT simulator',app:'TaycanApp',install:'installTaycanReview',prefix:'tc'},evija:{name:'Lotus Evija simulator',app:'EvijaApp',install:'installEvijaReview',prefix:'ev'},nevera:{name:'Rimac Nevera simulator',app:'NeveraApp',install:'installNeveraReview',prefix:'nv'}};
 const snapshots=JSON.parse(fs.readFileSync(root+'/tools/offline/exteriors.json'));
 for(const[key,c]of Object.entries(cars)){
  const dir=import.meta.dirname+'/'+key,read=f=>fs.readFileSync(dir+'/'+f,'utf8');
  let art=null;
- if(fs.existsSync(dir+'/art.mjs')){const m=await import('./'+key+'/art.mjs');art={exterior:m.exterior(),engine:m.engine().replaceAll(key==='revuelto'?'rv':'p9',key==='revuelto'?'rve':'p9e')};snapshots[key].svg=art.exterior;}
+ if(fs.existsSync(dir+'/art.mjs')){const m=await import('./'+key+'/art.mjs');art={exterior:m.exterior(),engine:m.engine().replaceAll(c.prefix,c.prefix+'e')};snapshots[key].svg=art.exterior;}
  const parts=['cockpit.js','dashboard.js','runtime.js'].filter(f=>fs.existsSync(dir+'/'+f)).map(read);
  const code=parts.join('\n')+`\nif(window.TRACK2_READY)await window.TRACK2_READY;while(!window.${c.app}?.updateUi)await new Promise(r=>setTimeout(r,20));${c.install}(window.${c.app}${art?','+JSON.stringify(art):''});`;
  for(const v of[1,2]){
@@ -21,4 +21,4 @@ for(const[key,c]of Object.entries(cars)){
  }
 }
 fs.writeFileSync(root+'/tools/offline/exteriors.json',JSON.stringify(snapshots));
-console.log('Installed the three approved, car-specific drawing sets.');
+console.log('Installed '+Object.keys(cars).length+' approved, car-specific drawing sets.');
