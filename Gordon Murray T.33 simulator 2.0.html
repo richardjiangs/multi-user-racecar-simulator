@@ -3539,124 +3539,7 @@ function drawDetailedRoadCar(mesh,info={}){
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.18, 0); ctx.lineTo(w * 0.08, h * 0.62); ctx.lineTo(0, h * 0.66); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w * 0.82, 0); ctx.lineTo(w * 0.92, h * 0.62); ctx.lineTo(w, h * 0.66); ctx.closePath(); ctx.fill();
     ctx.fillStyle = pal.night ? "#08090c" : "#0d0f12"; ctx.fillRect(0, 0, w, h * 0.05);
-    // carbon dash cowl
-    const dashY = h * 0.66 + sway * 0.2;
-    const dg = ctx.createLinearGradient(0, dashY, 0, h);
-    dg.addColorStop(0, "#15181d"); dg.addColorStop(0.5, "#0c0e12"); dg.addColorStop(1, "#080a0d");
-    ctx.fillStyle = dg; ctx.beginPath(); ctx.moveTo(w * 0.02 + sway, dashY); ctx.lineTo(w * 0.98 + sway, dashY); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-    // carbon weave hint on the dash
-    ctx.save(); ctx.globalAlpha = 0.10; ctx.strokeStyle = "#9fb0bd"; ctx.lineWidth = 1;
-    for (let x = -20; x < w + 20; x += 10) { ctx.beginPath(); ctx.moveTo(x + sway, dashY); ctx.lineTo(x + 40 + sway, h); ctx.stroke(); }
-    ctx.restore();
-    // ---- F1 digital cluster: the A90's dominant central round tachometer (GR-red
-    // rev sweep, digital speed in the hub) with turbo BOOST + TEMP readouts either side ----
-    drawCluster(w, h, dashY, sway);
-    // GR wheel in front of the cluster
-    drawWheel(w, h);
-  }
-  // instantaneous output (PS) for the left-hand pod — reads to 387 at peak
-  function powerPS() {
-    const p = app.engineTorque(state.rpm) * (state.rpm * Math.PI * 2 / 60) * clamp(state.throttle, 0, 1);
-    return clamp(p / 735.5, 0, app.SPEC.peakPowerPS);
-  }
-  // ---- Gordon Murray T.33: Murray's minimalism made literal — three small machined-bezel
-  // analogue dials in a row on a slim magnesium binnacle, the centre one a 12,000 rpm
-  // tachometer with the last thousand in red. No screen, no clutter, nothing extra. ----
-  function drawCluster(w, h, dashY, sway) {
-    const R = Math.min(w, h) * 0.12;
-    const cx = w / 2 + sway, cy = dashY + R * 0.34;
-    const BW = R * 3.9, BH = R * 1.34, bx = cx - BW / 2, by = cy - BH / 2;
-    ctx.save();
-    const pg = ctx.createLinearGradient(0, by, 0, by + BH); pg.addColorStop(0, "#2a2f36"); pg.addColorStop(1, "#12151a");
-    ctx.fillStyle = pg; roundRect(ctx, bx, by, BW, BH, R * 0.22); ctx.fill();
-    ctx.strokeStyle = "rgba(159,184,200,0.5)"; ctx.lineWidth = 1.4; roundRect(ctx, bx, by, BW, BH, R * 0.22); ctx.stroke();
-    ctx.restore();
-    t33Dial(cx - R * 1.2, cy, R * 0.5, clamp(Math.abs(app.kmh(state.speedMps)) / 340, 0, 1), "km/h", 340, 60, null, false);
-    t33Dial(cx, cy, R * 0.62, clamp(state.rpm / 12000, 0, 1), "rpm x1000", 12, 2, (SPEC.redlineRpm || 11100) / 12000, true);
-    t33Dial(cx + R * 1.2, cy, R * 0.5, clamp(0.3 + state.rpm / 14000, 0, 1), "oil", 10, 2, null, false);
-    ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "#9fb8c8"; ctx.font = `800 ${Math.round(R * 0.2)}px ui-sans-serif`;
-    ctx.fillText(state.gearMode === "G" ? String(state.curGear) : state.gearMode, cx, by + BH + R * 0.2);
-    if (state.raceAero) { ctx.fillStyle = "#ffd24a"; ctx.font = `700 ${Math.round(R * 0.09)}px ui-sans-serif`; ctx.fillText("SPORT MAP", cx, by - R * 0.14); }
-    ctx.restore();
-  }
-  // a machined-bezel dial: brushed ring, matte black face, fine white numerals, red tip needle
-  function t33Dial(cx, cy, R, frac, label, maxN, step, redFrac, big) {
-    const a0 = Math.PI * 0.8, a1 = Math.PI * 2.2;
-    ctx.save(); ctx.translate(cx, cy);
-    const bz = ctx.createRadialGradient(-R * 0.34, -R * 0.34, R * 0.15, 0, 0, R * 1.14);
-    bz.addColorStop(0, "#e6ecf1"); bz.addColorStop(0.55, "#8c959d"); bz.addColorStop(0.8, "#c3cbd2"); bz.addColorStop(1, "#4a5158");
-    ctx.fillStyle = bz; ctx.beginPath(); ctx.arc(0, 0, R * 1.12, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#0a0c0e"; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    const N = Math.round(maxN / step);
-    for (let i = 0; i <= N * 2; i++) {
-      const f = i / (N * 2), a = lerp(a0, a1, f), major = i % 2 === 0, red = redFrac != null && f >= redFrac;
-      ctx.strokeStyle = red ? "#e8322c" : "rgba(242,246,250,0.92)"; ctx.lineWidth = major ? 1.9 : 0.9;
-      const r1 = R * (major ? 0.72 : 0.82), r2 = R * 0.93;
-      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
-      if (major && (big || i % 4 === 0)) { ctx.fillStyle = red ? "#ff8078" : "#f2f6fa";
-        ctx.font = `600 ${Math.round(R * (big ? 0.17 : 0.2))}px ui-sans-serif`;
-        ctx.fillText(String(Math.round(i / 2 * step)), Math.cos(a) * R * 0.56, Math.sin(a) * R * 0.56); }
-    }
-    ctx.fillStyle = "rgba(180,198,212,0.8)"; ctx.font = `600 ${Math.round(R * (big ? 0.12 : 0.15))}px ui-sans-serif`;
-    ctx.fillText(label, 0, R * 0.64);
-    const na = lerp(a0, a1, clamp(frac, 0, 1));
-    ctx.strokeStyle = "#f2f6fa"; ctx.lineWidth = R * 0.045; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(-Math.cos(na) * R * 0.14, -Math.sin(na) * R * 0.14); ctx.lineTo(Math.cos(na) * R * 0.72, Math.sin(na) * R * 0.72); ctx.stroke();
-    ctx.strokeStyle = "#e8322c"; ctx.beginPath(); ctx.moveTo(Math.cos(na) * R * 0.72, Math.sin(na) * R * 0.72); ctx.lineTo(Math.cos(na) * R * 0.86, Math.sin(na) * R * 0.86); ctx.stroke();
-    ctx.fillStyle = "#cdd4da"; ctx.beginPath(); ctx.arc(0, 0, R * 0.085, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-  // the S-AWC centre display: drive map + live front/rear torque split
-  function evoSawc(cx, cy, R) {
-    const tarmac = !!state.raceAero;
-    const w2 = R * 1.28, h2 = R * 1.42, x = cx - w2 / 2, y = cy - h2 / 2;
-    ctx.save();
-    ctx.fillStyle = "rgba(4,6,9,0.95)"; roundRect(ctx, x, y, w2, h2, R * 0.08); ctx.fill();
-    ctx.strokeStyle = "rgba(200,16,46,0.45)"; ctx.lineWidth = 1.2; roundRect(ctx, x, y, w2, h2, R * 0.08); ctx.stroke();
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = tarmac ? "#ff5a49" : "rgba(170,182,194,0.85)"; ctx.font = `800 ${Math.round(R * 0.115)}px ui-sans-serif`;
-    ctx.fillText("S-AWC", cx, y + R * 0.17);
-    ctx.fillStyle = tarmac ? "#ffd24a" : "rgba(150,162,176,0.8)"; ctx.font = `700 ${Math.round(R * 0.1)}px ui-sans-serif`;
-    ctx.fillText(tarmac ? "TARMAC" : "NORMAL", cx, y + R * 0.36);
-    // live torque split — weight shifts rearward on power, forward on the brakes
-    const rear = clamp(0.5 + clamp(state.throttle, 0, 1) * 0.28 - clamp(state.brake, 0, 1) * 0.2, 0.2, 0.85);
-    const bx2 = cx - R * 0.42, bw = R * 0.84, byy = y + R * 0.56, bh = R * 0.1;
-    ctx.fillStyle = "rgba(255,255,255,0.1)"; ctx.fillRect(bx2, byy, bw, bh);
-    ctx.fillStyle = "#4aa3ff"; ctx.fillRect(bx2, byy, bw * (1 - rear), bh);
-    ctx.fillStyle = "#ff5a49"; ctx.fillRect(bx2 + bw * (1 - rear), byy, bw * rear, bh);
-    ctx.fillStyle = "rgba(170,182,194,0.85)"; ctx.font = `600 ${Math.round(R * 0.082)}px ui-sans-serif`;
-    ctx.fillText(Math.round((1 - rear) * 100) + " : " + Math.round(rear * 100), cx, byy + R * 0.24);
-    ctx.fillText("F : R", cx, byy + R * 0.4);
-    // gear
-    ctx.fillStyle = "#ff5a49"; ctx.font = `800 ${Math.round(R * 0.22)}px ui-sans-serif`;
-    ctx.fillText(state.gearMode === "G" ? String(state.curGear) : state.gearMode, cx, y + h2 - R * 0.18);
-    ctx.restore();
-  }
-  function drawWheel(w, h) {
-    const cx = w / 2 + state.shake.x * 0.3, cy = h * 1.2; const R = Math.min(w, h) * 0.33;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(state.steer * 0.9);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    // a small perfectly round rim — Murray put nothing on it
-    ctx.lineWidth = R * 0.085; ctx.strokeStyle = "#1a1d22"; ctx.beginPath(); ctx.arc(0, 0, R * 0.86, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = R * 0.018; ctx.strokeStyle = "rgba(159,184,200,0.6)"; ctx.beginPath(); ctx.arc(0, 0, R * 0.822, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = R * 0.032; ctx.strokeStyle = "#9fb8c8"; ctx.beginPath(); ctx.arc(0, 0, R * 0.86, Math.PI * 1.48, Math.PI * 1.52); ctx.stroke();
-    // three machined-aluminium spokes, milled out
-    const sg = ctx.createLinearGradient(-R * 0.4, -R * 0.4, R * 0.4, R * 0.4);
-    sg.addColorStop(0, "#e6ecf1"); sg.addColorStop(0.5, "#8c959d"); sg.addColorStop(1, "#4a5158");
-    ctx.strokeStyle = sg; ctx.lineWidth = R * 0.055;
-    [-1, 1].forEach(s => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * R * 0.78, R * 0.32); ctx.stroke(); });
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -R * 0.8); ctx.stroke();
-    ctx.fillStyle = "#0a0c0e"; [-1, 1].forEach(s => { [0.4, 0.62].forEach(t => {
-      ctx.beginPath(); ctx.arc(s * R * 0.78 * t, R * 0.32 * t, R * 0.03, 0, Math.PI * 2); ctx.fill(); }); });
-    ctx.beginPath(); ctx.arc(0, -R * 0.42, R * 0.03, 0, Math.PI * 2); ctx.fill();
-    // machined hub, no buttons, no badge clutter
-    const hg = ctx.createRadialGradient(-R * 0.05, -R * 0.05, R * 0.02, 0, 0, R * 0.18);
-    hg.addColorStop(0, "#dfe6eb"); hg.addColorStop(1, "#5a626a");
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, R * 0.17, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#0a0c0e"; ctx.font = `700 ${Math.round(R * 0.07)}px ui-sans-serif`; ctx.fillText("GMA", 0, 0);
-    ctx.restore();
+    app.drawt33Review?.(ctx,w,h);
   }
   function drawHeadlights(w, h) { const g = ctx.createRadialGradient(w / 2, horizonY, 20, w / 2, h, h * 0.9); g.addColorStop(0, "rgba(220,235,255,0.14)"); g.addColorStop(0.4, "rgba(200,220,245,0.06)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.fillStyle = g; ctx.fillRect(0, horizonY - 30, w, h); ctx.restore(); }
   function drawTelemetry(w, h) {
@@ -4603,5 +4486,95 @@ function startingDefaults(){
 }
 startingDefaults();
 </script><!-- END MUCS starting defaults -->
+<script type="module" id="approved-art-t33">// Shared drawing primitives only. Each car has its own authored geometry.
+function reviewPaint(ctx,app,key){
+ const P=(d,f,s,lw=1)=>{const p=new Path2D(d);if(f){ctx.fillStyle=f;ctx.fill(p);}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke(p);}};
+ const C=(x,y,r,f,s,lw=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke();}};
+ const R=(x,y,w,h,r,f,s,lw=1)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke();}};
+ const T=(v,x,y,n=9,c='#d8e3e4',align='center',weight='400')=>{ctx.font=`${weight} ${n}px Arial`;ctx.textAlign=align;ctx.fillStyle=c;ctx.fillText(String(v),x,y);};
+ const G=(x1,y1,x2,y2,cs)=>{const g=ctx.createLinearGradient(x1,y1,x2,y2);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g;};
+ const bolt=(x,y,r=2.4)=>{C(x,y,r,'#95a0a1','#18242b',.5);P(`M${x-r*.5} ${y}h${r}`,null,'#29363e',.75);};
+ const weave=()=>{const k=key+'Carbon';if(!app[k]){const a=document.createElement('canvas');a.width=a.height=8;const q=a.getContext('2d');q.fillStyle='#141b20';q.fillRect(0,0,8,8);for(let i=-8;i<16;i+=4){q.strokeStyle='#2a343b';q.lineWidth=2;q.beginPath();q.moveTo(i,0);q.lineTo(i+8,8);q.stroke();q.strokeStyle='#344047';q.lineWidth=.35;q.stroke();}app[k]=ctx.createPattern(a,'repeat');}return app[k];};
+ return{P,C,R,T,G,bolt,carbon:weave()};
+}
+
+// T.33 road coupe: central white analogue tachometer, two recessed LCDs,
+// machined rotary banks and a manual transmission tunnel. Individually authored.
+function drawT33Review(ctx,w,h,s,app,overview=false){
+ const {P,C,R,T,G,bolt,carbon}=reviewPaint(ctx,app,'t33'),u=Math.min(w/1440,h/(overview?850:900))*.91,ox=w*(overview?.33:.43),oy=overview?198*u:h*.80,wy=94,angle=(s.steer||0)*.94,hot=[];
+ const hit=(key,x,y,ww,hh,label,wheel=false)=>hot.push({key,x,y,w:ww,h:hh,label,wheel});ctx.save();ctx.translate(ox,oy);ctx.scale(u,u);
+ const leather=G(0,-165,0,510,['#424a4d','#19232a','#101b23','#3a454a','#0d171f']),metal=G(0,-150,0,410,['#e1e5df','#8e9c9f','#dfe6e3','#6e7e85','#cbd2ce']),rimMetal=G(-70,-140,85,70,['#6f818b','#f1eee3','#a4b2b5','#e6e9e1','#647880']),blue=G(0,200,0,600,['#314860','#123e70','#346a9b','#142f47']);
+ const stitch=d=>{ctx.save();ctx.setLineDash([2,3.5]);P(d,null,'#738b97',.75);ctx.restore();};
+ // Soft continuous fascia; the instrument binnacle is a small separate hood.
+ const dash='M-1050-84Q-498-151-252-119Q-60-163 122-121L322-103Q592-126 1090-70V640H-1050Z';P(dash,leather,'#73818b',.8);P('M-950-61Q-511-112-263-80L-228 34Q0 57 251 24L288-62Q600-91 1050-41',null,'#050d13',3);stitch('M-950-56Q-511-107-269-74L-235 42Q0 65 258 32L295-55Q600-84 1050-34');
+ if(!app.t33Grain){const a=document.createElement('canvas');a.width=a.height=64;const q=a.getContext('2d');for(let i=0;i<750;i++){q.fillStyle=i%2?'#d5dee612':'#00000025';q.fillRect(i*17%64,(i*31+Math.floor(i/64)*9)%64,.6,1);}app.t33Grain=ctx.createPattern(a,'repeat');}P(dash,app.t33Grain);
+ P('M-247 40L-256-68Q-232-120-115-135Q3-156 138-122L235-82 244 37Q0 76-247 40Z',leather,'#626f76',1.2);stitch('M-240 31L-247-65Q-227-113-111-127Q3-148 134-114L226-75 235 29');P('M-221 28L-230-58Q-210-94-115-110L116-107 218-65 224 27Q0 54-221 28Z','#050e15','#293b48',2);
+ // Flanking LCDs have separate thick machined, rounded rectangular bezels.
+ function screen(x,y,ww,hh){R(x,y,ww,hh,14,rimMetal,'#07151e',2);R(x+4,y+4,ww-8,hh-8,11,'#080f15','#b1bfc4',.7);R(x+7,y+7,ww-14,hh-14,9,G(x,y,x+ww,y+hh,['#1a2d38','#030b11','#172633']),'#132d3c',1);P(`M${x+14} ${y+9}h${ww-28}`,null,'#5c7686',.5);}
+ screen(-218,-94,131,115);screen(88,-94,131,115);
+ const speed=Math.round(Math.abs(s.speedMps||0)*3.6);T(speed,-154,-40,33,'#eef2e9');T('km/h',-154,-25,6.5,'#9ab5c3');T((s.distanceM/1000||0).toFixed(1)+' km',-154,4,7,'#b9c7cc');T(s.lights?'◖':'',-197,-74,8,'#9dc9a6');
+ T(s.gearMode==='G'?s.curGear:s.gearMode,122,-53,25,'#dce4dc');T((s.driveMode||'sport').toUpperCase(),176,-58,6.2,'#b1c0c9');T(s.t33Page?((s.distanceM||0)/1000).toFixed(1)+' km':Math.round(s.oilTempC||22)+'°C',158,-27,12,'#dfdccc');T(s.t33Page?'TRIP DISTANCE':'OIL TEMPERATURE',158,-17,4.9,'#90a8b4');P('M104-5H202',null,'#344958',.8);T(Math.round(s.waterTempC||22)+'°C  COOLANT',153,6,6);
+ // 120 mm white-faced tachometer; engraved aluminium radial markings, live needle.
+ C(0,-53,83,'#13222a','#5b717e',1.8);C(0,-53,79,rimMetal,'#b1bcbf',1.5);C(0,-53,71,'#dfe4dd','#80979e',.8);C(0,-53,67,G(0,-124,0,15,['#f4f1e7','#d8e2df','#c0d1d4']),'#f5f2e7',.7);
+ for(let i=0;i<96;i++){const a=i*Math.PI/48;P(`M${Math.cos(a)*76} ${-53+Math.sin(a)*76}L${Math.cos(a)*79} ${-53+Math.sin(a)*79}`,null,'#7e929a',.65);}
+ for(let i=0;i<=55;i++){const a=(135+i/55*270)*Math.PI/180,r=i%5?61:64,len=i%5?3.5:8;P(`M${Math.cos(a)*r} ${-53+Math.sin(a)*r}L${Math.cos(a)*(r-len)} ${-53+Math.sin(a)*(r-len)}`,null,i>=53?'#9f3c34':'#485f6d',i%5?.7:1.3);if(i%5===0)T(i/5,Math.cos(a)*48,-50+Math.sin(a)*48,8.5,'#3e5563');}
+ T('GMA',0,-84,7,'#365060','center','700');T('V12',0,-71,13,'#365060','center','700');T('T.33',0,-31,7,'#4e6673');T('× 1000',0,-22,5,'#586e7a');const a=(135+Math.max(0,Math.min(1,(s.rpm||0)/11000))*270)*Math.PI/180;ctx.save();ctx.translate(0,-53);ctx.rotate(a);P('M-16-2L56-.7 61 0 56 1-16 2Z','#2b4d63','#95b2bd',.5);ctx.restore();C(0,-53,5.5,'#dce4df','#3b596c',1);C(0,-53,2,'#718f9d');
+ if((s.t33Indicator==='left'||s.t33Hazard)&&Math.sin(s.time*7)>0)T('◀',-40,-134,9,'#84dcad');if((s.t33Indicator==='right'||s.t33Hazard)&&Math.sin(s.time*7)>0)T('▶',40,-134,9,'#84dcad');
+ // Three scalloped rotary knobs on each solid aluminium strip.
+ const icon=(key,x,y)=>{const d={mode:'M-6-3L-4-7H4L6-3V2H-6ZM-3 4q-4 2 0 4M3 4q4 2 0 4',lights:'M-1-5Q6-4 6 0T-1 5ZM-9-4h5M-10 0h6M-9 4h5',wiper:'M-8 2Q0-9 8 2L5 7H-5ZM0 4L-3-3',fan:'M0 0Q-12-8-5-10Q2-10 0 0Q11-7 11 0Q9 6 0 0Q1 12-6 8Q-11 3 0 0',temp:'M-2-6a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0ZM0-3v8',heat:'M-6 5q4-3 0-6t0-5M0 5q4-3 0-6t0-5M6 5q4-3 0-6t0-5'}[key];ctx.save();ctx.translate(x,y);P(d,null,'#d7e5e6',.9);ctx.restore();};
+ function knob(key,x,y,label){C(x,y,24,'#2b3e4b','#aab9bd',1);C(x,y,21,G(x-20,y-20,x+20,y+20,['#d6dcd8','#647c89','#c7d3d2']),'#1c3343',.8);for(let i=0;i<28;i++){const a=i*Math.PI/14;P(`M${x+Math.cos(a)*18} ${y+Math.sin(a)*18}l${Math.cos(a)*4} ${Math.sin(a)*4}`,null,'#334d5e',1.1);}C(x,y,16,'#111f2a','#b4c7cd',.8);C(x,y-11,1.3,'#e2f0e9');icon(key,x,y+1);T(label,x,y-30,5.5,'#b6c9d0');hit(key,x-25,y-25,50,50,label);}
+ P('M-282-112Q-305-115-311-91L-300 55Q-292 74-268 69L-245 61-256-95Z',metal,'#c5d0d0',1);P('M268-111Q291-115 301-90L291 54Q283 74 259 68L240 62 250-95Z',metal,'#c5d0d0',1);
+ knob('mode',-280,-77,'GT   S');knob('lights',-278,-17,'AUTO');knob('wiper',-274,43,'AUTO   HI');knob('fan',271,-77,'AUTO');knob('temp',269,-17,(s.t33Temp||22)+'°C');knob('heat',265,43,'SCREEN');
+ // Slit vents, with slim horizontal vane and polished thumb tabs.
+ for(const[x,y,ww]of[[-441,-57,96],[381,-52,245]]){P(`M${x} ${y}q${ww*.5} -13 ${ww} 0l-3 26q-${ww*.5} 9-${ww-6} 0Z`,'#030b11','#384d59',1.2);P(`M${x+7} ${y+12}h${ww-14}`,null,'#72838b',2);R(x+ww/2-7,y+8,14,7,2,metal,'#182f3c',.6);hit('fan',x,y,ww,26,'Ventilation fan');}
+ P('M357 27Q539 67 742 21',null,'#070f16',2);stitch('M355 34Q538 74 743 28');T('GORDON MURRAY',560,18,7,'#7b939f');T('AUTOMOTIVE',560,30,5,'#6f8796');
+ // Narrow, exposed manual shifter tunnel. A polished stalk rises from a metal plate.
+ P('M314 122Q360 83 426 120L488 608H271Z',leather,'#627783',1.1);stitch('M322 126Q360 93 419 126L478 601');
+ P('M329 155Q367 138 415 158L425 266Q377 285 320 263Z',metal,'#9aabb2',1.2);for(const[x,y]of[[335,163],[410,169],[327,253],[419,255]])bolt(x,y,3);
+ P('M359 184h34l2 57h-38Z','#081c29','#728896',.6);for(const[i,n]of['R','2','4','6','1','3','5'].entries())T(n,i<4?349:407,188+(i<4?i:i-4)*16,5.5,'#354e60');
+ P('M371 227L368 146Q366 138 374 136H382L386 227Z',G(366,140,387,140,['#2f4756','#e3e4d9','#7e96a1','#213a4b']),'#516b7b',.6);
+ C(377,129,29,'#09131c','#526c7e',1);C(373,123,24,G(351,107,391,151,['#697982','#172b3a','#000810']));P('M360 117q6-9 13-9',null,'#dbe6e8',3);T('1 3 5',378,122,5.5);T('├┼┤',378,130,5);T('2 4 6',378,137,5.5);hit('up',346,98,62,41,'Shift up');hit('down',347,139,60,35,'Shift down');
+ C(343,236,12,'#c73334','#862835',1);P('M335 237l3-12 15-2 1 9',null,'#ff5b53',4);hit('reverse',328,220,31,30,'Reverse / forward');
+ P('M322 294L428 295 454 514Q381 535 296 511Z',metal,'#9eacb1',1);C(376,316,16,'#b52b30','#e0786b',1);P('M367 321v-8h19v8',null,'#f24b40',4);hit('power',357,298,38,36,'Engine start stop');
+ C(378,374,30,'#2d414d','#80949e',1);for(let i=0;i<40;i++){const a=i*Math.PI/20;P(`M${378+Math.cos(a)*26} ${374+Math.sin(a)*26}l${Math.cos(a)*4} ${Math.sin(a)*4}`,null,'#b8c7cc',.7);}C(378,374,25,'#142735','#647f91',.8);T('MENU',378,377,6,'#9db7c6');hit('page',347,343,62,62,'Instrument information');
+ for(const[k,x,y,label]of[['map',337,348,'MAP'],['radio',419,348,'♪'],['hazard',418,421,'△'],['cool',335,421,'A/C'],['driverDoor',332,472,'L'],['passengerDoor',421,472,'R']]){C(x,y,12,'#102837','#6a8494',.7);T(label,x,y+3,6);hit(k,x-13,y-13,26,26,{map:'GPS mode',radio:'Audio power',hazard:'Hazard lights',cool:'Air conditioning',driverDoor:'Driver door',passengerDoor:'Passenger door'}[k]);}
+ for(const[x,y]of[[328,304],[425,306],[305,501],[444,503]])bolt(x,y,2.8);
+ // Slim four-spoke carbon wheel: rounded leather rim and separate horn/flash tabs.
+ ctx.save();ctx.translate(0,wy);ctx.rotate(angle);C(0,0,149,null,'#02090f',24);C(0,0,149,null,G(0,-160,0,160,['#7f8a8e','#2e3942','#151f27','#5d6c75']),21);C(0,0,148,null,'#29353e',17);ctx.save();ctx.setLineDash([2,3]);C(0,0,138,null,'#93a4ab',.7);ctx.restore();
+ for(const side of[-1,1]){ctx.save();ctx.scale(side,1);P('M25-17L137-18 140 12 28 18Z',carbon,'#687e8d',.8);P('M29 31L90 119 80 126 15 40Z',carbon,'#718697',1);P('M65-31h16v-18h-16Z',metal,'#7f909b',.7);T(side===1?'H':'◖',73,-37,7,'#2b4556');P('M68-14H126Q136-11 133 3L68 9Z',G(70,-16,70,11,['#aebdc4','#243a4b']),'#8ba1ae',.7);R(82,-7,7,12,1,'#101e2a','#c1cbd0',.5);T(side===1?'⇨':'⇦',117,3,11,'#c4d6de');ctx.restore();}
+ hit('left',-135,-17,61,29,'Left indicator',true);hit('right',74,-17,61,29,'Right indicator',true);hit('lights',-87,-54,30,25,'Headlamps',true);hit('horn',57,-54,30,25,'Horn',true);
+ C(0,0,68,G(-42,-50,50,67,['#626e76','#1a2935','#0e1b27','#526574']),'#172c3c',1);C(0,0,57,null,'#293f4d',2);C(0,0,31,'#102331','#8299a6',.8);T('GMA',0,-6,9,'#cbdde5','center','700');T('V12',0,15,21,'#dce9ed','center','700');T('AIRBAG',0,50,4.5,'#7d94a3');hit('horn',-51,-51,102,102,'Horn',true);
+ ctx.restore();
+ if(overview){for(const x of[-52,701]){P(`M${x-113} 302Q${x-145} 277 ${x-109} 246Q${x} 223 ${x+109} 246Q${x+145} 277 ${x+113} 302L${x+140} 577Q${x} 622 ${x-140} 577Z`,carbon,'#7b919e',1.2);P(`M${x-92} 267Q${x} 246 ${x+92} 267L${x+99} 525Q${x} 553 ${x-99} 525Z`,leather,'#5d788b',1);P(`M${x-64} 279Q${x} 267 ${x+64} 279L${x+68} 499Q${x} 519 ${x-68} 499Z`,blue,'#4b7897',.8);for(let i=0;i<8;i++)P(`M${x-61} ${320+i*22}Q${x} ${331+i*22} ${x+61} ${320+i*22}`,null,'#0d304b',1);R(x-47,266,94,34,12,leather,'#7a95a8',1);P(`M${x-113} 535Q${x} 506 ${x+113} 535L${x+111} 585Q${x} 607 ${x-111} 585Z`,blue,'#7198b4',1);T('GMA',x,289,9,'#b5cad7');}}
+ ctx.restore();app.t33ReviewLayout={ox,oy,scale:u,angle,wheelY:wy,hot,topY:oy-140*u,overview};
+}
+
+
+function installReviewDrawing(app,key,art,draw,act){
+ const s=app.state;if(key!=='gtr')document.getElementById('startBtn')?.addEventListener('click',()=>app.showToast('Cosworth V12 ready. Select first gear to drive.'));const style=document.createElement('style');style.textContent=`.panel-exterior,.panel-cockpit{width:min(600px,calc(100vw - 24px))!important}#exteriorArt{height:262px!important}#exteriorArt svg{width:100%;height:100%;display:block}${art.engine?'#engineBay{height:auto!important;aspect-ratio:1200/700;background:#0b1721}':''}${art.engine?'#engineBay::before,#engineBay::after{display:none!important}#engineBay> :not(svg){display:none}':''}#engineBay>svg{width:100%;height:100%;display:block}${art.keepCabin?'':'#cabinArt>svg{display:none}'}#reviewCabin{width:100%;aspect-ratio:1380/850;display:block}#reviewButtons{position:fixed;inset:0;pointer-events:none;z-index:5}#reviewButtons button{position:absolute;pointer-events:auto;border:0;background:transparent;padding:0;color:transparent;cursor:pointer}#reviewButtons button:hover{background:#9fdaee20;border-radius:5px}#reviewButtons button:focus-visible{outline:2px solid #f3d297}body:not(.view-drive) #reviewButtons{display:none}
+@media(min-width:760px) and (max-width:1100px){.topbar{grid-template-columns:210px 1fr!important;gap:5px;padding:6px 90px 6px 6px}.brand{padding:8px;min-height:0}.brand p{display:none}.brand .mark{height:30px;width:28px;margin-right:7px}.brand h1{font-size:15px}.tabs{padding:5px;gap:4px}.tabs button{flex-basis:65px;font-size:11px;padding:5px}.quick{grid-column:1/-1;padding:4px;gap:4px}.quick button{font-size:11px;padding:4px 8px}.hud{top:5px!important;width:235px;padding:8px}.hud .speed{font-size:46px}.bottombar{grid-template-columns:1.05fr 1fr .85fr!important;gap:4px;padding:0 6px 6px}.console,.gearbox,.telepad{padding:5px;gap:4px}.console{grid-template-columns:repeat(3,1fr)}.console button{font-size:10px;padding:5px 3px;min-width:0}.gearbox .cluster{grid-template-columns:repeat(2,30px);gap:3px}.pedals{grid-template-columns:1fr;gap:3px}.pedal{padding:3px;min-height:25px}.pedal i{display:none}.gforce{height:55px}.telepad button{font-size:10px;padding:4px}.readout-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mode-panel{left:auto;right:8px;max-height:65vh}.toast{bottom:125px}}`;document.head.append(style);
+ if(art.exterior)app.el.exteriorArt.innerHTML=art.exterior;if(art.engine)app.el.engineBay.innerHTML=art.engine;
+ const canvas=document.createElement('canvas');canvas.id='reviewCabin';canvas.setAttribute('aria-label',app.SPEC.name+' cockpit details and working controls');if(!art.keepCabin)app.el.cabinArt.prepend(canvas);
+ const layer=document.createElement('div');layer.id='reviewButtons';document.body.append(layer);let buttons=[],stamp='';
+ app[key+'Action']=act;
+ canvas.onclick=e=>{const d=app[key+'CabinLayout'];if(!d)return;const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left-d.ox)/d.scale,y=(e.clientY-b.top-d.oy)/d.scale;for(const hit of[...d.hot].reverse()){let xx=x,yy=y;if(hit.wheel){yy-=(d.wheelY||0);const tx=xx;xx=xx*Math.cos(d.angle)+yy*Math.sin(d.angle);yy=-tx*Math.sin(d.angle)+yy*Math.cos(d.angle);}if(xx>=hit.x&&xx<=hit.x+hit.w&&yy>=hit.y&&yy<=hit.y+hit.h){act(hit.key);break;}}};
+ const bar=document.createElement('div');bar.className='control-grid';for(const[k,label]of[['mode','Drive mode'],['power','Ignition'],['belt','Harness'],['driverDoor','Driver door'],['lights','Lights'],['up','Shift up'],['down','Shift down']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>act(k);bar.append(b);}if(!art.keepCabin)app.el.cabinArt.append(bar);
+ app['draw'+key+'Review']=(ctx,w,h)=>{draw(ctx,w,h,s,app);app[key+'DriveLayout']={...app[key+'ReviewLayout']};};
+ const old=app.updateUi;app.updateUi=function(...args){old.apply(app,args);const d=app[key+'DriveLayout'];if(d){const next=d.hot.map(h=>h.key+':'+h.x+':'+h.y).join('|');if(stamp!==next){stamp=next;layer.replaceChildren();buttons=d.hot.map(hit=>{const b=document.createElement('button');b.setAttribute('aria-label',hit.label);b.title=hit.label;b.onclick=()=>act(hit.key);layer.append(b);return{hit,b};});}const footer=document.querySelector('.bottombar')?.getBoundingClientRect();layer.style.clipPath=footer?'inset(0 0 '+Math.max(0,innerHeight-footer.top)+'px 0)':'';for(const{hit,b}of buttons){let x=hit.x,y=hit.y;if(hit.wheel){const cx=x+hit.w/2,cy=y+hit.h/2;x=cx*Math.cos(d.angle)-cy*Math.sin(d.angle)-hit.w/2;y=cx*Math.sin(d.angle)+cy*Math.cos(d.angle)-hit.h/2+(d.wheelY||0);}Object.assign(b.style,{left:d.ox+x*d.scale+'px',top:d.oy+y*d.scale+'px',width:hit.w*d.scale+'px',height:hit.h*d.scale+'px',transform:hit.wheel?'rotate('+d.angle+'rad)':''});}}
+ if(!art.keepCabin&&document.body.classList.contains('view-cockpit')){const w=canvas.clientWidth||600,h=w*850/1380,r=Math.min(2,devicePixelRatio);if(canvas.width!==Math.round(w*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);}const q=canvas.getContext('2d');q.setTransform(r,0,0,r,0,0);q.fillStyle='#152735';q.fillRect(0,0,w,h);draw(q,w,h,s,app,true);app[key+'CabinLayout']={...app[key+'ReviewLayout']};}
+ for(const el of app.el.exteriorArt.querySelectorAll('[data-review-wheel]'))el.setAttribute('transform','rotate('+((s.distanceM||0)/(app.SPEC.wheelRadiusM||.34)*180/Math.PI%360)+')');
+ const door=app.el.exteriorArt.querySelector('[data-review-door]');if(door){door.style.transformOrigin='45% 48%';door.style.transform=s.doors.driver?'translateY(-35px) rotate(-13deg)':'';}
+ const wing=app.el.exteriorArt.querySelector('#rearWing');if(wing&&art.exterior){wing.style.transformOrigin='1036px 136px';wing.style.transform='rotate('+(-5*(s.aeroDeploy||0))+'deg)';}
+ const cover=app.el.engineBay.querySelector('#reviewEngineCover');if(cover)cover.style.opacity=s.engineCoverOpen?'0':'1';
+ };app.reviewArtwork={key,version:'individual-20261208',ready:true};
+}
+
+function installT33Review(app,art){const s=app.state;s.t33Temp=22;s.t33Fan=2;s.t33Page=0;
+ const act=k=>{if(k==='power')app.setIgnition(!s.ignition);else if(k==='mode')app.cycleMode();else if(k==='lights')app.toggleLights();else if(k==='up')app.paddleUp();else if(k==='down')app.paddleDown();else if(k==='reverse')app.setGear(s.gearMode==='R'?'G':'R',1);else if(k==='belt')app.latchHarness();else if(k==='driverDoor'||k==='passengerDoor')app.toggleDoor(k==='driverDoor'?'driver':'passenger');else if(k==='cool'||k==='heat')app.setToggle(k);else if(k==='fan'){s.t33Fan=(s.t33Fan+1)%5;app.setToggle('cool',s.t33Fan>0);app.showToast('Fan '+s.t33Fan);}else if(k==='temp'){s.t33Temp=s.t33Temp>=28?16:s.t33Temp+1;app.setToggle('cool',true);}else if(k==='radio')app.setToggle('audioCabin');else if(k==='page'){s.t33Page=(s.t33Page+1)%2;app.showToast(s.t33Page?'Trip information':'Engine information');}else if(k==='map'){const modes=['off','line','dashboard','mirror','ar'];app.gps?.setMode(modes[(modes.indexOf(app.gps.mode)+1)%modes.length]);}else if(k==='wiper'){s.t33Wiper=!s.t33Wiper;}else if(k==='left'||k==='right'){s.t33Indicator=s.t33Indicator===k?'':k;}else if(k==='hazard'){s.t33Hazard=!s.t33Hazard;app.showToast(s.t33Hazard?'Hazard lights on':'Hazard lights off');}else if(k==='horn'){app.hornOn();setTimeout(()=>app.hornOff(),160);}};
+ const draw=(ctx,w,h,s,a,overview)=>{if(!overview&&s.t33Wiper){ctx.save();ctx.lineWidth=4;ctx.strokeStyle='#112431';ctx.beginPath();ctx.moveTo(w*.59,h*.72);ctx.lineTo(w*.59-Math.cos(s.time*2)*w*.25,h*.31);ctx.stroke();ctx.restore();}drawT33Review(ctx,w,h,s,a,overview);};
+ installReviewDrawing(app,'t33',art,draw,act);app.el.cockpitStatus.textContent='White analogue tachometer · machined rotary banks · manual gear lever · leather and carbon';
+}
+
+if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.T33App?.updateUi)await new Promise(r=>setTimeout(r,20));installT33Review(window.T33App,{"keepCabin":false});</script>
 </body>
 </html>

@@ -20,5 +20,35 @@ for(const[key,c]of Object.entries(cars)){
   fs.writeFileSync(file,s);if(v===1)snapshots[key].sourceHash=createHash('sha256').update(s).digest('hex');
  }
 }
+// The third accepted batch uses a common control layer and car-specific artwork.
+const coachwork = {
+ t50s: {name:'Gordon Murray T50s Niki Lauda simulator', app:'T50sApp', install:'installT50sReview'},
+ t33: {name:'Gordon Murray T.33 simulator', app:'T33App', install:'installT33Review'},
+ gtr: {name:'Nissan GT-R Nismo simulator', app:'GtrApp', install:'installGTRReview'},
+};
+const common = name => fs.readFileSync(import.meta.dirname+'/coachwork-'+name+'.js','utf8');
+for (const [key,car] of Object.entries(coachwork)) {
+ const dir=import.meta.dirname+'/'+key;
+ const read=name=>fs.readFileSync(dir+'/'+name+'.js','utf8');
+ const art=await import('./'+key+'/art.mjs');
+ const exterior=art.exterior?.();
+ const engine=art.engine?.().replace(/id="([^"]+)"/g,'id="engine-$1"').replace(/url\(#([^)]*)\)/g,'url(#engine-$1)').replace('engine-reviewEngineCover','reviewEngineCover');
+ if(exterior)snapshots[key].svg=exterior;
+ const artSource={keepCabin:!!art.keepCabin,exterior,engine};
+ const optionalCabin=fs.existsSync(dir+'/cabin.js')?read('cabin'):'';
+ const boot='if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.'+car.app+'?.updateUi)await new Promise(r=>setTimeout(r,20));'+car.install+'(window.'+car.app+','+JSON.stringify(artSource)+');';
+ const source=[common('canvas'),read('dashboard'),optionalCabin,common('runtime'),read('runtime'),boot].join('\n');
+ for(const version of [1,2]){
+  const file=root+'/'+car.name+(version===2?' 2.0':'')+'.html';
+  const script=new RegExp('<script type="module" id="approved-art-'+key+'">[\\s\\S]*?</script>\\s*');
+  let html=fs.readFileSync(file,'utf8').replace(script,'');
+  const start=html.indexOf('  function drawCabinFrame('),end=html.indexOf('function drawHeadlights(',start);
+  if(start<0||end<start)throw Error(key+' drawing boundary');
+  html=html.slice(0,start)+read('drive-hook')+html.slice(end);
+  html=html.replace('</body>','<script type="module" id="approved-art-'+key+'">'+source.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');
+  fs.writeFileSync(file,html);
+  if(version===1)snapshots[key].sourceHash=createHash('sha256').update(html).digest('hex');
+ }
+}
 fs.writeFileSync(root+'/tools/offline/exteriors.json',JSON.stringify(snapshots));
-console.log('Installed '+Object.keys(cars).length+' approved, car-specific drawing sets.');
+console.log('Installed '+(Object.keys(cars).length+Object.keys(coachwork).length)+' approved, car-specific drawing sets.');

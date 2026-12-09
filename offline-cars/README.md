@@ -64,8 +64,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Toyota GR DKR Hilux simulator 2.0](Track%202.0/Toyota%20GR%20DKR%20Hilux%20simulator%202.0.html) — 3.39 MB
 - [Ferrari 250 GTO simulator](Track%201.0/Ferrari%20250%20GTO%20simulator.html) — 0.42 MB
 - [Ferrari 250 GTO simulator 2.0](Track%202.0/Ferrari%20250%20GTO%20simulator%202.0.html) — 0.83 MB
-- [Nissan GT-R Nismo simulator](Track%201.0/Nissan%20GT-R%20Nismo%20simulator.html) — 0.26 MB
-- [Nissan GT-R Nismo simulator 2.0](Track%202.0/Nissan%20GT-R%20Nismo%20simulator%202.0.html) — 3.22 MB
+- [Nissan GT-R Nismo simulator](Track%201.0/Nissan%20GT-R%20Nismo%20simulator.html) — 0.28 MB
+- [Nissan GT-R Nismo simulator 2.0](Track%202.0/Nissan%20GT-R%20Nismo%20simulator%202.0.html) — 3.23 MB
 - [Prodrive Hunter Dakar simulator](Track%201.0/Prodrive%20Hunter%20Dakar%20simulator.html) — 0.15 MB
 - [Prodrive Hunter Dakar simulator 2.0](Track%202.0/Prodrive%20Hunter%20Dakar%20simulator%202.0.html) — 3.35 MB
 - [Koenigsegg Jesko simulator](Track%201.0/Koenigsegg%20Jesko%20simulator.html) — 0.27 MB
@@ -117,10 +117,10 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Rolls-Royce Spectre Black Badge simulator 2.0](Track%202.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator%202.0.html) — 0.66 MB
 - [Toyota Supra MK4 simulator](Track%201.0/Toyota%20Supra%20MK4%20simulator.html) — 0.29 MB
 - [Toyota Supra MK4 simulator 2.0](Track%202.0/Toyota%20Supra%20MK4%20simulator%202.0.html) — 3.24 MB
-- [Gordon Murray T.33 simulator](Track%201.0/Gordon%20Murray%20T.33%20simulator.html) — 0.27 MB
-- [Gordon Murray T.33 simulator 2.0](Track%202.0/Gordon%20Murray%20T.33%20simulator%202.0.html) — 3.22 MB
-- [Gordon Murray T50s Niki Lauda simulator](Track%201.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator.html) — 0.26 MB
-- [Gordon Murray T50s Niki Lauda simulator 2.0](Track%202.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator%202.0.html) — 3.21 MB
+- [Gordon Murray T.33 simulator](Track%201.0/Gordon%20Murray%20T.33%20simulator.html) — 0.28 MB
+- [Gordon Murray T.33 simulator 2.0](Track%202.0/Gordon%20Murray%20T.33%20simulator%202.0.html) — 3.23 MB
+- [Gordon Murray T50s Niki Lauda simulator](Track%201.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator.html) — 0.28 MB
+- [Gordon Murray T50s Niki Lauda simulator 2.0](Track%202.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator%202.0.html) — 3.23 MB
 - [Porsche Taycan Turbo GT simulator](Track%201.0/Porsche%20Taycan%20Turbo%20GT%20simulator.html) — 0.34 MB
 - [Porsche Taycan Turbo GT simulator 2.0](Track%202.0/Porsche%20Taycan%20Turbo%20GT%20simulator%202.0.html) — 3.27 MB
 - [Tesla Model S Plaid simulator](Track%201.0/Tesla%20Model%20S%20Plaid%20simulator.html) — 0.31 MB

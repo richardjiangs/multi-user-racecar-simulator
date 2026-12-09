@@ -3539,154 +3539,7 @@ function drawDetailedRoadCar(mesh,info={}){
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.18, 0); ctx.lineTo(w * 0.08, h * 0.62); ctx.lineTo(0, h * 0.66); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w * 0.82, 0); ctx.lineTo(w * 0.92, h * 0.62); ctx.lineTo(w, h * 0.66); ctx.closePath(); ctx.fill();
     ctx.fillStyle = pal.night ? "#08090c" : "#0d0f12"; ctx.fillRect(0, 0, w, h * 0.05);
-    // carbon dash cowl
-    const dashY = h * 0.66 + sway * 0.2;
-    const dg = ctx.createLinearGradient(0, dashY, 0, h);
-    dg.addColorStop(0, "#15181d"); dg.addColorStop(0.5, "#0c0e12"); dg.addColorStop(1, "#080a0d");
-    ctx.fillStyle = dg; ctx.beginPath(); ctx.moveTo(w * 0.02 + sway, dashY); ctx.lineTo(w * 0.98 + sway, dashY); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-    // carbon weave hint on the dash
-    ctx.save(); ctx.globalAlpha = 0.10; ctx.strokeStyle = "#9fb0bd"; ctx.lineWidth = 1;
-    for (let x = -20; x < w + 20; x += 10) { ctx.beginPath(); ctx.moveTo(x + sway, dashY); ctx.lineTo(x + 40 + sway, h); ctx.stroke(); }
-    ctx.restore();
-    // ---- GT-R Nismo digital cluster: the A90's dominant central round tachometer (GR-red
-    // rev sweep, digital speed in the hub) with turbo BOOST + TEMP readouts either side ----
-    drawCluster(w, h, dashY, sway);
-    // GR wheel in front of the cluster
-    drawWheel(w, h);
-  }
-  // instantaneous output (PS) for the left-hand pod — reads to 387 at peak
-  function powerPS() {
-    const p = app.engineTorque(state.rpm) * (state.rpm * Math.PI * 2 / 60) * clamp(state.throttle, 0, 1);
-    return clamp(p / 735.5, 0, app.SPEC.peakPowerPS);
-  }
-  // ---- Nissan GT-R (R35): the dominant central TACHOMETER with the digital speed read
-  // inside it, and to its right the multi-function display Polyphony Digital designed for
-  // the car — boost, g-meter and temps, the GT-R's signature screen. ----
-  function drawCluster(w, h, dashY, sway) {
-    const R = Math.min(w, h) * 0.125;
-    const cx = w / 2 + sway, cy = dashY + R * 0.26;
-    const BW = R * 4.4, BH = R * 1.94, bx = cx - BW * 0.42, by = cy - BH / 2;
-    ctx.save();
-    ctx.fillStyle = "#08090c";
-    ctx.beginPath(); ctx.moveTo(bx - R * 0.18, by + R * 0.12); ctx.quadraticCurveTo(cx, by - R * 0.36, bx + BW + R * 0.18, by + R * 0.12);
-    ctx.lineTo(bx + BW + R * 0.18, by + R * 0.32); ctx.lineTo(bx - R * 0.18, by + R * 0.32); ctx.closePath(); ctx.fill();
-    const pg = ctx.createLinearGradient(0, by, 0, by + BH); pg.addColorStop(0, "#111419"); pg.addColorStop(1, "#05070a");
-    ctx.fillStyle = pg; roundRect(ctx, bx, by, BW, BH, R * 0.11); ctx.fill();
-    ctx.strokeStyle = "rgba(216,31,42,0.42)"; ctx.lineWidth = 1.4; roundRect(ctx, bx, by, BW, BH, R * 0.11); ctx.stroke();
-    ctx.restore();
-    gtrTach(bx + BH * 0.5, cy, BH * 0.43);
-    gtrMfd(bx + BH * 1.02, by + R * 0.2, BW - BH * 1.1, BH - R * 0.4, R);
-  }
-  // the central tach: white numerals to 8, red from 7.1, digital km/h in the middle
-  function gtrTach(cx, cy, R) {
-    const rpm = state.rpm, MAX = 8000, kmh = Math.abs(app.kmh(state.speedMps)), redAt = (SPEC.redlineRpm || 7100);
-    const startA = Math.PI * 0.74, endA = Math.PI * 2.26;
-    ctx.save(); ctx.translate(cx, cy);
-    ctx.fillStyle = "#1b1e24"; ctx.beginPath(); ctx.arc(0, 0, R * 1.08, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "rgba(216,31,42,0.5)"; ctx.lineWidth = R * 0.045; ctx.beginPath(); ctx.arc(0, 0, R * 1.05, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = "#05070a"; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (let v = 0; v <= MAX; v += 250) {
-      const f = v / MAX, a = lerp(startA, endA, f), major = v % 1000 === 0, red = v >= redAt, on = rpm >= v;
-      ctx.strokeStyle = red ? "#ff3b30" : (on ? "#ffffff" : "rgba(226,232,240,0.62)");
-      ctx.lineWidth = major ? 2.3 : 1; const r1 = R * (major ? 0.7 : 0.8), r2 = R * 0.93;
-      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
-      if (major) { ctx.fillStyle = red ? "#ff7a72" : "#eef2f7"; ctx.font = `600 ${Math.round(R * 0.155)}px ui-sans-serif`;
-        ctx.fillText(String(v / 1000), Math.cos(a) * R * 0.56, Math.sin(a) * R * 0.56); }
-    }
-    ctx.fillStyle = "rgba(180,190,200,0.8)"; ctx.font = `600 ${Math.round(R * 0.1)}px ui-sans-serif`; ctx.fillText("r/min x1000", 0, -R * 0.44);
-    // digital speed in the dial face — the R35 way
-    ctx.fillStyle = "#f2f5f8"; ctx.font = `800 ${Math.round(R * 0.34)}px ui-sans-serif`; ctx.fillText(String(Math.round(kmh)), 0, R * 0.36);
-    ctx.fillStyle = "rgba(150,162,176,0.85)"; ctx.font = `600 ${Math.round(R * 0.095)}px ui-sans-serif`; ctx.fillText("km/h", 0, R * 0.56);
-    const na = lerp(startA, endA, clamp(rpm / MAX, 0, 1));
-    ctx.strokeStyle = "#ff2a20"; ctx.lineWidth = R * 0.05; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(-Math.cos(na) * R * 0.14, -Math.sin(na) * R * 0.14); ctx.lineTo(Math.cos(na) * R * 0.86, Math.sin(na) * R * 0.86); ctx.stroke();
-    ctx.fillStyle = "#22262c"; ctx.beginPath(); ctx.arc(0, 0, R * 0.1, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-  // the Polyphony Digital multi-function display: R-Mode row, boost, g-meter, temps
-  function gtrMfd(x, y, w2, h2, R) {
-    const rmode = !!state.raceAero;
-    ctx.save();
-    ctx.fillStyle = "rgba(4,6,9,0.95)"; roundRect(ctx, x, y, w2, h2, R * 0.07); ctx.fill();
-    ctx.strokeStyle = "rgba(216,31,42,0.45)"; ctx.lineWidth = 1.2; roundRect(ctx, x, y, w2, h2, R * 0.07); ctx.stroke();
-    ctx.textBaseline = "middle";
-    // the three R switches
-    ctx.textAlign = "left"; ctx.font = `700 ${Math.round(R * 0.088)}px ui-sans-serif`;
-    ["TRANS", "SUSP", "VDC"].forEach((t, i) => {
-      const tx = x + R * 0.16 + i * (w2 - R * 0.3) / 3;
-      ctx.fillStyle = rmode ? "#ff5a49" : "rgba(150,162,176,0.8)";
-      ctx.fillText(t, tx, y + R * 0.18);
-      ctx.fillStyle = rmode ? "#ffd24a" : "rgba(120,132,146,0.8)";
-      ctx.fillText(rmode ? "R" : "NORM", tx, y + R * 0.36);
-    });
-    // boost bar (the VR38 runs about 1.2 bar)
-    const bst = clamp(state.boostBar / 1.3, 0, 1);
-    ctx.textAlign = "left"; ctx.fillStyle = "rgba(150,162,176,0.85)"; ctx.font = `600 ${Math.round(R * 0.082)}px ui-sans-serif`;
-    ctx.fillText("BOOST", x + R * 0.16, y + h2 * 0.52);
-    ctx.fillStyle = "rgba(255,255,255,0.09)"; ctx.fillRect(x + R * 0.62, y + h2 * 0.52 - R * 0.05, w2 - R * 0.78, R * 0.1);
-    ctx.fillStyle = "#ff5a49"; ctx.fillRect(x + R * 0.62, y + h2 * 0.52 - R * 0.05, (w2 - R * 0.78) * bst, R * 0.1);
-    ctx.textAlign = "right"; ctx.fillStyle = "#eef2f7"; ctx.font = `700 ${Math.round(R * 0.09)}px ui-sans-serif`;
-    ctx.fillText(state.boostBar.toFixed(2) + " bar", x + w2 - R * 0.16, y + h2 * 0.68);
-    // the g-meter — the MFD's signature readout
-    const gx = x + w2 * 0.5, gy = y + h2 * 0.86, gr = R * 0.3;
-    ctx.strokeStyle = "rgba(150,162,176,0.32)"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(gx - gr, gy); ctx.lineTo(gx + gr, gy); ctx.moveTo(gx, gy - gr); ctx.lineTo(gx, gy + gr); ctx.stroke();
-    const ox = clamp((state.lateralG || 0) / 2, -1, 1) * gr * 0.85;
-    const oy = clamp((state.brake > 0.05 ? state.brake : -clamp(state.throttle, 0, 1)), -1, 1) * gr * 0.85;
-    ctx.fillStyle = "#ffd24a"; ctx.beginPath(); ctx.arc(gx + ox, gy + oy, R * 0.055, 0, Math.PI * 2); ctx.fill();
-    ctx.textAlign = "left"; ctx.fillStyle = "rgba(150,162,176,0.85)"; ctx.font = `600 ${Math.round(R * 0.08)}px ui-sans-serif`;
-    ctx.fillText(Math.abs(state.lateralG || 0).toFixed(1) + " g", x + R * 0.16, gy);
-    ctx.textAlign = "right"; ctx.fillStyle = "#ff5a49"; ctx.font = `800 ${Math.round(R * 0.17)}px ui-sans-serif`;
-    ctx.fillText(state.gearMode === "G" ? String(state.curGear) : state.gearMode, x + w2 - R * 0.16, gy);
-    ctx.restore();
-  }
-  // the S-AWC centre display: drive map + live front/rear torque split
-  function evoSawc(cx, cy, R) {
-    const tarmac = !!state.raceAero;
-    const w2 = R * 1.28, h2 = R * 1.42, x = cx - w2 / 2, y = cy - h2 / 2;
-    ctx.save();
-    ctx.fillStyle = "rgba(4,6,9,0.95)"; roundRect(ctx, x, y, w2, h2, R * 0.08); ctx.fill();
-    ctx.strokeStyle = "rgba(200,16,46,0.45)"; ctx.lineWidth = 1.2; roundRect(ctx, x, y, w2, h2, R * 0.08); ctx.stroke();
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = tarmac ? "#ff5a49" : "rgba(170,182,194,0.85)"; ctx.font = `800 ${Math.round(R * 0.115)}px ui-sans-serif`;
-    ctx.fillText("S-AWC", cx, y + R * 0.17);
-    ctx.fillStyle = tarmac ? "#ffd24a" : "rgba(150,162,176,0.8)"; ctx.font = `700 ${Math.round(R * 0.1)}px ui-sans-serif`;
-    ctx.fillText(tarmac ? "TARMAC" : "NORMAL", cx, y + R * 0.36);
-    // live torque split — weight shifts rearward on power, forward on the brakes
-    const rear = clamp(0.5 + clamp(state.throttle, 0, 1) * 0.28 - clamp(state.brake, 0, 1) * 0.2, 0.2, 0.85);
-    const bx2 = cx - R * 0.42, bw = R * 0.84, byy = y + R * 0.56, bh = R * 0.1;
-    ctx.fillStyle = "rgba(255,255,255,0.1)"; ctx.fillRect(bx2, byy, bw, bh);
-    ctx.fillStyle = "#4aa3ff"; ctx.fillRect(bx2, byy, bw * (1 - rear), bh);
-    ctx.fillStyle = "#ff5a49"; ctx.fillRect(bx2 + bw * (1 - rear), byy, bw * rear, bh);
-    ctx.fillStyle = "rgba(170,182,194,0.85)"; ctx.font = `600 ${Math.round(R * 0.082)}px ui-sans-serif`;
-    ctx.fillText(Math.round((1 - rear) * 100) + " : " + Math.round(rear * 100), cx, byy + R * 0.24);
-    ctx.fillText("F : R", cx, byy + R * 0.4);
-    // gear
-    ctx.fillStyle = "#ff5a49"; ctx.font = `800 ${Math.round(R * 0.22)}px ui-sans-serif`;
-    ctx.fillText(state.gearMode === "G" ? String(state.curGear) : state.gearMode, cx, y + h2 - R * 0.18);
-    ctx.restore();
-  }
-  function drawWheel(w, h) {
-    const cx = w / 2 + state.shake.x * 0.3, cy = h * 1.2; const R = Math.min(w, h) * 0.33;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(state.steer * 0.9);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    // Alcantara rim with the Nismo red centre stripe
-    ctx.lineWidth = R * 0.12; ctx.strokeStyle = "#191c21"; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = R * 0.055; ctx.strokeStyle = "#d81f2a"; ctx.beginPath(); ctx.arc(0, 0, R, Math.PI * 1.44, Math.PI * 1.56); ctx.stroke();
-    ctx.lineWidth = R * 0.02; ctx.strokeStyle = "rgba(140,150,162,0.5)"; ctx.beginPath(); ctx.arc(0, 0, R * 0.94, 0, Math.PI * 2); ctx.stroke();
-    // magnesium paddles behind the rim
-    ctx.fillStyle = "#8d949c"; [-1, 1].forEach(s => { ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(s * R * 0.62 - R * 0.05, -R * 0.62, R * 0.1, R * 0.34, R * 0.03) : ctx.rect(s * R * 0.62 - R * 0.05, -R * 0.62, R * 0.1, R * 0.34); ctx.fill(); });
-    // three thick spokes
-    ctx.strokeStyle = "#15181d"; ctx.lineWidth = R * 0.12;
-    [-1, 1].forEach(s => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * R * 0.9, R * 0.1); ctx.stroke(); });
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, R * 0.9); ctx.stroke();
-    ctx.fillStyle = "#0c0f13"; ctx.beginPath(); ctx.arc(0, 0, R * 0.23, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#3a4046"; ctx.lineWidth = R * 0.02; ctx.stroke();
-    ctx.fillStyle = "#d81f2a"; ctx.font = `800 ${Math.round(R * 0.1)}px ui-sans-serif`; ctx.fillText("NISMO", 0, 0);
-    ctx.restore();
+    app.drawgtrReview?.(ctx,w,h);
   }
   function drawHeadlights(w, h) { const g = ctx.createRadialGradient(w / 2, horizonY, 20, w / 2, h, h * 0.9); g.addColorStop(0, "rgba(220,235,255,0.14)"); g.addColorStop(0.4, "rgba(200,220,245,0.06)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.fillStyle = g; ctx.fillRect(0, horizonY - 30, w, h); ctx.restore(); }
   function drawTelemetry(w, h) {
@@ -4642,5 +4495,241 @@ function startingDefaults(){
 }
 startingDefaults();
 </script><!-- END MUCS starting defaults -->
+<script type="module" id="approved-art-gtr">// Shared drawing primitives only. Each car has its own authored geometry.
+function reviewPaint(ctx,app,key){
+ const P=(d,f,s,lw=1)=>{const p=new Path2D(d);if(f){ctx.fillStyle=f;ctx.fill(p);}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke(p);}};
+ const C=(x,y,r,f,s,lw=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke();}};
+ const R=(x,y,w,h,r,f,s,lw=1)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke();}};
+ const T=(v,x,y,n=9,c='#d8e3e4',align='center',weight='400')=>{ctx.font=`${weight} ${n}px Arial`;ctx.textAlign=align;ctx.fillStyle=c;ctx.fillText(String(v),x,y);};
+ const G=(x1,y1,x2,y2,cs)=>{const g=ctx.createLinearGradient(x1,y1,x2,y2);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g;};
+ const bolt=(x,y,r=2.4)=>{C(x,y,r,'#95a0a1','#18242b',.5);P(`M${x-r*.5} ${y}h${r}`,null,'#29363e',.75);};
+ const weave=()=>{const k=key+'Carbon';if(!app[k]){const a=document.createElement('canvas');a.width=a.height=8;const q=a.getContext('2d');q.fillStyle='#141b20';q.fillRect(0,0,8,8);for(let i=-8;i<16;i+=4){q.strokeStyle='#2a343b';q.lineWidth=2;q.beginPath();q.moveTo(i,0);q.lineTo(i+8,8);q.stroke();q.strokeStyle='#344047';q.lineWidth=.35;q.stroke();}app[k]=ctx.createPattern(a,'repeat');}return app[k];};
+ return{P,C,R,T,G,bolt,carbon:weave()};
+}
+
+// Nissan R35 NISMO: asymmetric analogue binnacle, three R selectors and MFD.
+// Geometry follows the Nissan 2024 brochure; no Supra gauge or wheel geometry.
+function drawGTRReview(ctx,w,h,s,app,overview=false){
+ const {P,C,R,T,G,bolt,carbon}=reviewPaint(ctx,app,'gtr'),u=Math.min(w/1440,h/(overview?850:900))*.88,ox=w*(overview?.31:.42),oy=overview?210*u:h*.78,hot=[],angle=(s.steer||0)*.92,wy=83;
+ const hit=(key,x,y,ww,hh,label,wheel=false)=>hot.push({key,x,y,w:ww,h:hh,label,wheel});
+ ctx.save();ctx.translate(ox,oy);ctx.scale(u,u);
+ const metal=G(0,-160,0,270,['#c2c9cd','#4c555d','#d7dedf','#717b82','#242e36']),leather=G(0,-180,0,490,['#353a3e','#12191e','#22282e','#080d12']),red=G(0,-115,0,110,['#bc2935','#6c0d21','#ef5260']),black=G(0,-90,0,200,['#20272c','#050a0e','#172129']);
+ const stitch=d=>{ctx.save();ctx.setLineDash([2,3]);P(d,null,'#b8494d',.85);ctx.restore();};
+ if(!app.gtrGrain){const a=document.createElement('canvas');a.width=a.height=64;const q=a.getContext('2d');for(let i=0;i<700;i++){q.fillStyle=i%3?'#ecedef09':'#00000025';q.fillRect(i*17%64,(i*31+Math.floor(i/64)*9)%64,.6,1);}app.gtrGrain=ctx.createPattern(a,'repeat');}const grain=d=>P(d,app.gtrGrain);
+ const dash='M-940-88Q-425-135-200-120Q0-200 228-115Q412-145 575-91L1090-75V640H-940Z';P(dash,leather,'#49525a',1);grain(dash);
+ P('M-800-77Q-399-111-231-94L-209 34Q-16 86 201 32L223-92Q381-119 510-74L948-42',null,'#626970',1.1);
+ stitch('M-800-70Q-399-104-237-86L-217 40Q-16 95 209 40L232-84Q380-110 509-65L948-33');
+ P('M-294 59Q-388 15-531 15L-656 212-548 370-318 273Z',black,'#424b52',1);P('M-478 71L-537 113-522 183-441 144Z',metal,'#6e7c81',1);P('M-475 82l-43 32 8 38 46-26Z','#071117');hit('driverDoor',-538,73,104,112,'Driver door');
+ // Driver's instrument hood and inset silver-edged gauge carrier.
+ P('M-241 28L-242-65Q-224-126-111-140Q42-167 169-119Q221-92 232-44L217 44Q0 78-241 28Z',leather,'#696e72',1.6);
+ stitch('M-232 19L-232-62Q-213-117-110-131Q41-158 163-110Q210-84 222-42L208 36');
+ P('M-218 13L-217-57Q-201-107-106-118Q40-142 158-101Q198-79 210-38L197 24Q0 54-218 13Z','#01070b','#303a43',3);
+ function dial(x,y,r,max,step,value,label,face='#10171d',needle=true){
+  C(x,y,r+3,'#0b1117','#68747c',1.5);C(x,y,r,metal);C(x,y,r-2.6,face,'#02080d',1.5);C(x,y,r-7,null,'#d1dde0',.55);if(label==='RPM')C(x,y,r*.60,'#101820','#5b303b',.8);
+  for(let i=0;i<=max*2/step;i++){const a=(140+i/(max*2/step)*260)*Math.PI/180,major=i%2===0,l=major?8:4,rr=r-9;P(`M${x+Math.cos(a)*rr} ${y+Math.sin(a)*rr}L${x+Math.cos(a)*(rr-l)} ${y+Math.sin(a)*(rr-l)}`,null,i*step/2>=max*.8&&label==='RPM'?'#fc7b7b':'#dce4e8',major?1.25:.6);if(major)T(i*step/2,x+Math.cos(a)*(r-24),y+Math.sin(a)*(r-24)+3,r>70?9:7,'#e8edf1');}
+  T(label==='RPM'?'nismo':label,x,y-15,label==='RPM'?11:6,'#e8e4e3','center',label==='RPM'?'700':'400');if(label==='RPM')T('x1000 r/min',x,y-4,5.7);
+  if(needle){const a=(140+Math.min(max,Math.max(0,value))/max*260)*Math.PI/180;ctx.save();ctx.translate(x,y);ctx.rotate(a);P(`M-12-2L${r-16}-.9 ${r-12} 0 ${r-16} 1.2-12 2Z`,'#f74a4b','#ff8a77',.4);ctx.restore();C(x,y,4.5,'#17232d','#87959d',.8);C(x,y,2,'#2b3840');}
+ }
+ dial(-103,-46,64,340,40,Math.abs(s.speedMps||0)*3.6,'km/h');
+ dial(29,-48,80,9,1,(s.rpm||0)/1000,'RPM',red);
+ R(-4,-19,66,24,2,'#95aec4','#627f95',.8);T(Math.round(Math.abs(s.speedMps||0)*3.6),28,0,19,'#081322','center','700');T('km/h',53,0,5,'#1b3546');T('ODO '+Math.floor(Math.abs(s.distanceM||0)/1000),-103,-10,5.5,'#b7cddd');
+ C(136,-79,22,'#6a87b1','#a7b6c9',2);C(136,-79,18,'#243f68','#dce8ee',.6);T(s.gearMode==='G'?s.curGear:s.gearMode,136,-71,20,'#e5edee');hit('drive',113,-102,47,47,'Select Drive from gear display');
+ for(const[x,y,title,val]of[[164,-24,'H',Math.min(1,(s.waterTempC||22)/130)],[134,24,'F',Math.max(.1,1-(s.distanceM||0)/500000)]]){C(x,y,27,'#081117','#a9b6bf',1.4);for(let i=0;i<5;i++){const a=(155+i*50)*Math.PI/180;P(`M${x+Math.cos(a)*23} ${y+Math.sin(a)*23}L${x+Math.cos(a)*19} ${y+Math.sin(a)*19}`,null,'#dce7eb',1);}const a=(160+val*200)*Math.PI/180;P(`M${x} ${y}L${x+Math.cos(a)*20} ${y+Math.sin(a)*20}`,null,'#ec6967',1.6);C(x,y,2.7,'#84929a');T(title,x+11,y-7,5.5);T(title==='H'?'C':'E',x-12,y+12,5.5);}
+ T(s.tractionControl?'VDC':'VDC OFF',-76,33,5,s.tractionControl?'#6eb49a':'#f0b359');T(s.lights?'◖ LIGHT':'',-19,36,5,'#80caa3');T(s.gtrIndicator==='left'?'◀':'',-38,-126,8,'#6ee7a8');T(s.gtrIndicator==='right'?'▶':'',78,-123,8,'#6ee7a8');
+ // Round side vents with independently modelled vanes, turbine core and adjusting tab.
+ function vent(x,y,r){C(x,y,r+6,'#050a0d','#48535b',2);C(x,y,r+2,metal,'#abb8bf',1);C(x,y,r,'#02090d','#1c2b34',2);for(let i=0;i<8;i++){ctx.save();ctx.translate(x,y);ctx.rotate(i*Math.PI/4);P(`M4-4L${r-6}-${r*.2}Q${r-8} 0 8 7Z`,G(0,-r,0,r,['#71808c','#151e27']),'#40505b',.5);ctx.restore();}C(x,y,9,'#7d8b93','#c2cbce',1);P(`M${x-4} ${y-5}v10h8v-10Z`,'#1c2a33','#85969e',.6);hit('fan',x-r,y-r,r*2,r*2,'Ventilation fan');}
+ vent(-316,-19,37);vent(812,-29,42);
+ P('M538-62Q658-99 764-62L758 48Q622 78 527 52Z',black,'#3e4a52',1);stitch('M541-52Q651-88 752-53');P('M551 83L767 76 741 178 557 184Z',leather,'#4e575d',1);R(630,90,60,8,3,metal);hit('passengerDoor',782,60,105,110,'Passenger door');
+ // Faceted centre stack and live Polyphony-designed style multi-function telemetry screen.
+ P('M267-111Q372-139 478-109L507-77 510 186 466 325 282 320 244 186 246-77Z',leather,'#70767b',1.3);stitch('M272-103Q372-130 473-102L497-73 500 183 458 314');
+ P('M265-86L279-103H465L483-86V38H265Z',black,'#717b82',1.5);R(299,-83,151,98,3,'#040c12','#54616c',.9);
+ T('PERFORMANCE',306,-72,5.5,'#b5c7d7','left');T(new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false}),444,-72,5.5,'#d8c9a1','right');P('M304-68H446',null,'#546773',.6);
+ if((s.gtrPage||0)%3===0){dial(348,-25,32,2,1,Math.max(0,s.boostBar||0),'BOOST');T('BOOST',348,13,4.8);T(Math.round(s.oilTempC||22)+'°C',416,-47,8);T('OIL TEMP',416,-39,4.5);T(Math.round(s.waterTempC||22)+'°C',416,-21,8);T('COOLANT',416,-13,4.5);T((s.lateralG||0).toFixed(2)+' g',416,3,8);}
+ else if(s.gtrPage%3===1){for(const[title,value,y]of[['BOOST',(s.boostBar||0).toFixed(2)+' bar',-47],['ENGINE',Math.round(s.rpm||0)+' rpm',-25],['OIL',Math.round(s.oilTempC||22)+'°C',-3]]){T(title,308,y,5,'#9cb4c7','left');T(value,443,y,8,'#e3eef1','right');P(`M308 ${y+5}H443`,null,'#263845',.6);}}
+ else{C(373,-24,31,null,'#7f9caf',.7);C(373,-24,17,null,'#405c70',.7);P('M339-24h68M373-58V10',null,'#59798c',.6);C(373+Math.max(-1,Math.min(1,s.lateralG||0))*23,-24-(s.throttle-s.brake)*20,3,'#ea5b56');T('G FORCE',373,13,5.5);}
+ hit('page',299,-83,151,98,'Multi-function display page');
+ for(const side of[0,1]){const x=side?467:283;for(const[i,txt]of(side?['STATUS','APPS','BACK']:['MENU','MAP','AUDIO']).entries()){R(x-11,-78+i*23,22,16,2,'#1b252f','#4b5863',.5);T(txt,x,-67+i*23,4.8);hit(txt==='MAP'?'map':txt==='AUDIO'?'radio':'page',x-11,-78+i*23,22,16,txt);}C(x,10,12,metal,'#0a141e',1);C(x,10,9,'#17242d','#89979e',.6);T(side?'TUNE':'VOL',x,29,4.5);hit(side?'page':'radio',x-12,-1,24,25,side?'Display commander':'Audio power');}
+ // Paired centre vents, dual-zone climate and the three distinct R-mode rockers.
+ R(272,50,204,48,6,'#050b10',metal,2);P('M374 52V96',null,'#52616b',3);for(let i=1;i<5;i++)P(`M280 ${51+i*8}H468`,null,'#45565f',1.8);R(319,69,14,6,2,metal);R(411,69,14,6,2,metal);hit('fan',275,52,198,45,'Ventilation fan');
+ R(273,112,201,58,4,'#0c1821','#3f505c',1);R(309,117,129,19,2,'#1b2c36','#475c67',.5);T((s.gtrTemp||22)+'°',325,131,10);T('AUTO  FAN '+(s.gtrFan??2),371,129,5.5);T((s.gtrTemp||22)+'°',422,131,10);
+ for(const x of[291,455]){C(x,139,17,metal,'#101b25',2);C(x,139,13,'#1b2933','#80929b',.7);T(x===291?'AUTO':'DUAL',x,142,4.5);P(`M${x-8} 126h8`,null,'#5aa5de',1.5);P(`M${x} 126h8`,null,'#d16b68',1.5);hit(x===291?'tempDown':'tempUp',x-17,121,34,36,x===291?'Lower temperature':'Raise temperature');}
+ for(const[i,k]of['cool','fan','heat'].entries()){R(317+i*37,144,33,17,2,'#263640','#425965',.5);T(['A/C','FAN','DEFOG'][i],333+i*37,155,4.7);hit(k,317+i*37,144,33,17,['Air conditioning','Ventilation fan','Heated screen'][i]);}
+ R(290,182,169,63,4,'#202a31','#616e77',1);for(const[i,k]of['mode','suspension','tc'].entries()){const x=318+i*53;T(['TRANS','SUSP','VDC'][i],x,194,5.5);T('R',x,207,9,(i===0?s.driveMode==='race':i===1?s.driveMode==='race':!s.tractionControl)?'#ff604d':'#a6423d','center','700');R(x-15,211,30,13,2,metal,'#0e1e29',1);P(`M${x-11} 216h22`,null,'#f4f2e5',.8);T(['SAVE','COMF','OFF'][i],x,237,4.8);hit(k,x-20,186,40,57,['Transmission mode','DampTronic setting','Vehicle dynamic control'][i]);}
+ // Textured console, gated selector and physical start button.
+ P('M288 252L465 252 504 551 260 551Z',carbon,'#5c6971',1);P('M306 263L449 266 463 357 293 351Z',metal,'#293d4b',1);P('M349 278h48l12 60h-58Z','#040c12','#1f333f',2);
+ for(const[i,label]of['P','R','N','D'].entries())T(label,321,283+i*17,6,(label==='D'&&s.gearMode==='G')||label===s.gearMode?'#f96a63':'#acbdc7');
+ C(296,274,14,'#9c202c','#d6a19a',1.5);T('START',296,272,4.5);T('STOP',296,279,4.5);hit('power',281,259,30,30,'Engine start stop');
+ P('M365 335L363 284Q341 265 347 246Q357 230 379 239L396 256 389 280 382 335Z',black,metal,2);P('M354 245Q362 237 370 245L381 269 376 284 366 281Z',red,'#8b3639',.8);hit('up',349,238,47,55,'Shift up');hit('down',353,295,36,40,'Shift down');
+ C(382,398,26,metal,'#081521',2);C(382,398,21,'#10212c','#b4c6cf',.7);C(382,398,12,null,'#829aa9',.7);T('ENTER',382,400,5);hit('page',356,372,52,52,'Display commander');for(const[i,label]of['BACK','MAP','MENU'].entries()){R(333+i*36,433,31,17,3,'#253640','#6c7f88',.5);T(label,348+i*36,444,5);hit(i===1?'map':'page',333+i*36,433,31,17,label);}
+ // Recessed paddle blades and a NISMO Alcantara wheel, with a true flat lower arc.
+ ctx.save();ctx.translate(0,wy);ctx.rotate(angle);
+ for(const side of[-1,1]){ctx.save();ctx.scale(side,1);P('M105-76Q122-84 126-70L125 32 111 43 108-48Z',metal,'#b4c2ca',1);T(side===1?'+':'−',117,-59,11,'#122531');ctx.restore();}hit('down',-131,-76,27,116,'Shift down',true);hit('up',105,-76,27,116,'Shift up',true);
+ const rim='M-81-122Q0-159 81-122C152-78 160 42 96 112Q0 148-96 112C-160 42-152-78-81-122Z';P(rim,null,'#02070b',28);P(rim,null,G(0,-146,0,140,['#697075','#22282e','#111b22','#555b60']),24);P(rim,null,'#22282e',20);ctx.save();ctx.setLineDash([1,3]);P(rim,null,'#758086',.8);ctx.restore();
+ P('M-7-139L-6-117H6L7-139Z','#b92032','#e36969',.8);for(const side of[-1,1]){ctx.save();ctx.scale(side,1);P('M111-70Q145-26 128 25',null,'#080f15',21);P('M114-69Q142-26 127 22',null,'#3e464c',1.2);ctx.restore();}
+ P('M-132-24L-49-39H48L132-24 125 12 49 22 24 118H-24L-49 22-125 12Z',metal,'#222f3a',1.5);P('M-120-20L-45-29-48 10-115 4Z',black,'#8698a3',.6);P('M120-20L45-29 48 10 115 4Z',black,'#8698a3',.6);P('M-35 31L-13 37V100L-24 101Z','#050e15');P('M35 31L13 37V100L24 101Z','#050e15');
+ for(const side of[-1,1])for(let i=0;i<3;i++){const x=side*(69+i*17);R(x-7,-18,14,11,2,'#283743','#60717a',.35);T(side===-1?['◀','+','▶'][i]:['SET','○','RES'][i],x,-10,4.5);hit(side===-1?'radio':'cruise',x-7,-18,14,11,side===-1?'Audio control':'Cruise control',true);}
+ P('M-45-50Q0-75 45-50L56-14Q54 42 0 61Q-54 42-56-14Z',leather,'#84939b',.9);stitch('M-40-43Q0-65 40-43L49-11Q47 35 0 53Q-47 35-49-11Z');
+ T('GT',0,-13,21,'#e3e9e8','center','700');T('R',0,12,31,'#d73340','center','900');P('M-15 14H16',null,'#dce2df',.7);T('SRS AIRBAG',0,37,4.8,'#63737d');hit('horn',-43,-43,86,87,'Horn',true);T('nismo',0,116,8,'#d5d9d7','center','700');
+ ctx.restore();
+ if(overview){for(const x of[-74,638]){P(`M${x-120} 315Q${x-144} 248 ${x-100} 236L${x+93} 236Q${x+148} 256 ${x+123} 328L${x+149} 517 101 592H-38L${x-151} 517Z`,carbon,'#627681',1);R(x-96,267,192,267,34,leather,'#75404c',1);P(`M${x-76} 287Q${x} 268 ${x+76} 287L${x+60} 493H${x-60}Z`,red,'#6a1f32',1);for(let i=0;i<8;i++)P(`M${x-66} ${313+i*22}Q${x} ${324+i*22} ${x+66} ${313+i*22}`,null,'#441b2e',1);T('RECARO',x,285,10,'#e6e5df','center','700');T('nismo',x,306,8,'#ead8d4');R(x-59,244,118,26,12,'#030b12','#647984',1);P(`M${x-92} 528Q${x} 500 ${x+92} 528L${x+96} 586H${x-96}Z`,red,'#453240',1);}}
+ ctx.restore();app.gtrReviewLayout={ox,oy,scale:u,angle,wheelY:wy,hot,topY:oy-140*u,overview};
+}
+
+
+function installReviewDrawing(app,key,art,draw,act){
+ const s=app.state;if(key!=='gtr')document.getElementById('startBtn')?.addEventListener('click',()=>app.showToast('Cosworth V12 ready. Select first gear to drive.'));const style=document.createElement('style');style.textContent=`.panel-exterior,.panel-cockpit{width:min(600px,calc(100vw - 24px))!important}#exteriorArt{height:262px!important}#exteriorArt svg{width:100%;height:100%;display:block}${art.engine?'#engineBay{height:auto!important;aspect-ratio:1200/700;background:#0b1721}':''}${art.engine?'#engineBay::before,#engineBay::after{display:none!important}#engineBay> :not(svg){display:none}':''}#engineBay>svg{width:100%;height:100%;display:block}${art.keepCabin?'':'#cabinArt>svg{display:none}'}#reviewCabin{width:100%;aspect-ratio:1380/850;display:block}#reviewButtons{position:fixed;inset:0;pointer-events:none;z-index:5}#reviewButtons button{position:absolute;pointer-events:auto;border:0;background:transparent;padding:0;color:transparent;cursor:pointer}#reviewButtons button:hover{background:#9fdaee20;border-radius:5px}#reviewButtons button:focus-visible{outline:2px solid #f3d297}body:not(.view-drive) #reviewButtons{display:none}
+@media(min-width:760px) and (max-width:1100px){.topbar{grid-template-columns:210px 1fr!important;gap:5px;padding:6px 90px 6px 6px}.brand{padding:8px;min-height:0}.brand p{display:none}.brand .mark{height:30px;width:28px;margin-right:7px}.brand h1{font-size:15px}.tabs{padding:5px;gap:4px}.tabs button{flex-basis:65px;font-size:11px;padding:5px}.quick{grid-column:1/-1;padding:4px;gap:4px}.quick button{font-size:11px;padding:4px 8px}.hud{top:5px!important;width:235px;padding:8px}.hud .speed{font-size:46px}.bottombar{grid-template-columns:1.05fr 1fr .85fr!important;gap:4px;padding:0 6px 6px}.console,.gearbox,.telepad{padding:5px;gap:4px}.console{grid-template-columns:repeat(3,1fr)}.console button{font-size:10px;padding:5px 3px;min-width:0}.gearbox .cluster{grid-template-columns:repeat(2,30px);gap:3px}.pedals{grid-template-columns:1fr;gap:3px}.pedal{padding:3px;min-height:25px}.pedal i{display:none}.gforce{height:55px}.telepad button{font-size:10px;padding:4px}.readout-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mode-panel{left:auto;right:8px;max-height:65vh}.toast{bottom:125px}}`;document.head.append(style);
+ if(art.exterior)app.el.exteriorArt.innerHTML=art.exterior;if(art.engine)app.el.engineBay.innerHTML=art.engine;
+ const canvas=document.createElement('canvas');canvas.id='reviewCabin';canvas.setAttribute('aria-label',app.SPEC.name+' cockpit details and working controls');if(!art.keepCabin)app.el.cabinArt.prepend(canvas);
+ const layer=document.createElement('div');layer.id='reviewButtons';document.body.append(layer);let buttons=[],stamp='';
+ app[key+'Action']=act;
+ canvas.onclick=e=>{const d=app[key+'CabinLayout'];if(!d)return;const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left-d.ox)/d.scale,y=(e.clientY-b.top-d.oy)/d.scale;for(const hit of[...d.hot].reverse()){let xx=x,yy=y;if(hit.wheel){yy-=(d.wheelY||0);const tx=xx;xx=xx*Math.cos(d.angle)+yy*Math.sin(d.angle);yy=-tx*Math.sin(d.angle)+yy*Math.cos(d.angle);}if(xx>=hit.x&&xx<=hit.x+hit.w&&yy>=hit.y&&yy<=hit.y+hit.h){act(hit.key);break;}}};
+ const bar=document.createElement('div');bar.className='control-grid';for(const[k,label]of[['mode','Drive mode'],['power','Ignition'],['belt','Harness'],['driverDoor','Driver door'],['lights','Lights'],['up','Shift up'],['down','Shift down']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>act(k);bar.append(b);}if(!art.keepCabin)app.el.cabinArt.append(bar);
+ app['draw'+key+'Review']=(ctx,w,h)=>{draw(ctx,w,h,s,app);app[key+'DriveLayout']={...app[key+'ReviewLayout']};};
+ const old=app.updateUi;app.updateUi=function(...args){old.apply(app,args);const d=app[key+'DriveLayout'];if(d){const next=d.hot.map(h=>h.key+':'+h.x+':'+h.y).join('|');if(stamp!==next){stamp=next;layer.replaceChildren();buttons=d.hot.map(hit=>{const b=document.createElement('button');b.setAttribute('aria-label',hit.label);b.title=hit.label;b.onclick=()=>act(hit.key);layer.append(b);return{hit,b};});}const footer=document.querySelector('.bottombar')?.getBoundingClientRect();layer.style.clipPath=footer?'inset(0 0 '+Math.max(0,innerHeight-footer.top)+'px 0)':'';for(const{hit,b}of buttons){let x=hit.x,y=hit.y;if(hit.wheel){const cx=x+hit.w/2,cy=y+hit.h/2;x=cx*Math.cos(d.angle)-cy*Math.sin(d.angle)-hit.w/2;y=cx*Math.sin(d.angle)+cy*Math.cos(d.angle)-hit.h/2+(d.wheelY||0);}Object.assign(b.style,{left:d.ox+x*d.scale+'px',top:d.oy+y*d.scale+'px',width:hit.w*d.scale+'px',height:hit.h*d.scale+'px',transform:hit.wheel?'rotate('+d.angle+'rad)':''});}}
+ if(!art.keepCabin&&document.body.classList.contains('view-cockpit')){const w=canvas.clientWidth||600,h=w*850/1380,r=Math.min(2,devicePixelRatio);if(canvas.width!==Math.round(w*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);}const q=canvas.getContext('2d');q.setTransform(r,0,0,r,0,0);q.fillStyle='#152735';q.fillRect(0,0,w,h);draw(q,w,h,s,app,true);app[key+'CabinLayout']={...app[key+'ReviewLayout']};}
+ for(const el of app.el.exteriorArt.querySelectorAll('[data-review-wheel]'))el.setAttribute('transform','rotate('+((s.distanceM||0)/(app.SPEC.wheelRadiusM||.34)*180/Math.PI%360)+')');
+ const door=app.el.exteriorArt.querySelector('[data-review-door]');if(door){door.style.transformOrigin='45% 48%';door.style.transform=s.doors.driver?'translateY(-35px) rotate(-13deg)':'';}
+ const wing=app.el.exteriorArt.querySelector('#rearWing');if(wing&&art.exterior){wing.style.transformOrigin='1036px 136px';wing.style.transform='rotate('+(-5*(s.aeroDeploy||0))+'deg)';}
+ const cover=app.el.engineBay.querySelector('#reviewEngineCover');if(cover)cover.style.opacity=s.engineCoverOpen?'0':'1';
+ };app.reviewArtwork={key,version:'individual-20261208',ready:true};
+}
+
+function installGTRReview(app, art) {
+  const state = app.state;
+  state.gtrPage = 0;
+  state.gtrTemp = 22;
+  state.gtrFan = 2;
+
+  function selectDrive() {
+    if (!state.started || state.gearMode === 'G') return;
+    if (state.speedMps < -0.7) {
+      app.showToast('Stop before shifting from Reverse to Drive.', 'GT-R');
+      return;
+    }
+    app.setGear('G', 1);
+  }
+
+  function changeMap() {
+    if (!app.gps) return;
+    const modes = ['off', 'line', 'dashboard', 'mirror', 'ar'];
+    app.gps.setMode(modes[(modes.indexOf(app.gps.mode) + 1) % modes.length]);
+  }
+
+  const actions = {
+    power: () => app.setIgnition(!state.ignition),
+    drive: selectDrive,
+    mode: () => app.cycleMode(),
+    tc: () => app.toggleEsc(),
+    up: () => app.paddleUp(),
+    down: () => app.paddleDown(),
+    lights: () => app.toggleLights(),
+    driverDoor: () => app.toggleDoor('driver'),
+    passengerDoor: () => app.toggleDoor('passenger'),
+    belt: () => app.latchHarness(),
+    page: () => { state.gtrPage = (state.gtrPage + 1) % 3; },
+    map: changeMap,
+    tempUp: () => setTemperature(1),
+    tempDown: () => setTemperature(-1),
+    fan: () => {
+      state.gtrFan = (state.gtrFan + 1) % 5;
+      app.setToggle('cool', state.gtrFan > 0);
+    },
+    cool: () => app.setToggle('cool'),
+    heat: () => app.setToggle('heat'),
+    suspension: () => app.cycleMode(),
+    radio: () => app.setToggle('audioCabin'),
+    cruise: () => app.toggleCruise(),
+    horn: () => {
+      app.hornOn();
+      setTimeout(() => app.hornOff(), 160);
+    },
+  };
+
+  function setTemperature(change) {
+    state.gtrTemp = Math.max(16, Math.min(28, state.gtrTemp + change));
+    app.setToggle('cool', true);
+  }
+
+  installReviewDrawing(app, 'gtr', art, drawGTRReview, key => actions[key]?.());
+
+  const gears = document.querySelector('.gearbox .cluster');
+  gears.classList.add('gtr-gears');
+  const drive = document.createElement('button');
+  drive.id = 'gtrDriveBtn';
+  drive.dataset.gear = 'G';
+  drive.textContent = 'D';
+  drive.title = 'Drive';
+  drive.setAttribute('aria-label', 'Select Drive');
+  drive.addEventListener('click', selectDrive);
+  document.getElementById('downPaddle').before(drive);
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .gearbox .cluster.gtr-gears { grid-template-columns: repeat(3, minmax(29px, 38px)); }
+    .gtr-gears > button { min-width: 0; padding-inline: 4px; }
+    .gtr-gears > #downPaddle { grid-column: 1; }
+    .gtr-gears > #upPaddle { grid-column: 3; }
+    @media (min-width: 1101px) {
+      .topbar { padding-right: 92px; }
+    }
+    @media (max-width: 1100px) {
+      .gearbox .cluster.gtr-gears { grid-template-columns: repeat(3, minmax(25px, 30px)); }
+    }
+  `;
+  document.head.append(style);
+
+  const start = document.getElementById('startBtn');
+  start.textContent = 'Start and select Drive';
+  start.addEventListener('click', () => {
+    selectDrive();
+    app.showToast('Twin-turbo V6 ready. W or ↑ to accelerate.', 'GT-R');
+  });
+
+  app.el.paintStatus.textContent = 'Stealth Gray · dry carbon · red-accented RAYS wheels';
+  const artRoot = app.el.exteriorArt;
+  const wheels = artRoot.querySelectorAll('[data-r35-wheel]');
+  const body = artRoot.querySelector('#r35Body');
+  const wing = artRoot.querySelector('#r35Wing');
+  const door = artRoot.querySelector('#r35Door');
+  const doorOpening = artRoot.querySelector('#r35DoorOpening');
+  const headlight = artRoot.querySelector('#r35Headlight');
+  const daylight = artRoot.querySelector('#r35Daylight');
+  const tail = artRoot.querySelector('#r35Tail');
+  const reverse = artRoot.querySelector('#r35Reverse');
+
+  let exteriorState = '';
+  function updateExterior() {
+    const spin = -(state.wheelRotation || 0);
+    const trim = Math.round((state.aeroDeploy || 0) * 80) / 10;
+    const doorSide = state.doors.driver ? 1 : state.doors.passenger ? -1 : 0;
+    const braking = state.brake > .05;
+    const reversing = state.gearMode === 'R';
+    const stamp = [spin, trim, doorSide, state.lights, braking, reversing, state.rideHeight].join('|');
+    if (stamp === exteriorState) return;
+    exteriorState = stamp;
+
+    for (const wheel of wheels) wheel.setAttribute('transform', `rotate(${spin})`);
+    body.setAttribute('transform', state.rideHeight === 1 ? 'rotate(.65 944 290)' : '');
+    wing.setAttribute('transform', `rotate(${-trim} 1057 83)`);
+    // A door opening toward the camera presents a foreshortened side surface.
+    doorOpening.setAttribute('opacity', doorSide ? '1' : '0');
+    door.setAttribute('transform', doorSide === 1 ? 'translate(108 -6) scale(.76 1.025)' :
+      doorSide === -1 ? 'translate(46 -3) scale(.90 1.015)' : '');
+    headlight.setAttribute('opacity', state.lights ? '1' : '.1');
+    daylight.setAttribute('opacity', state.lights ? '1' : '.5');
+    tail.setAttribute('opacity', braking ? '1' : state.lights ? '.62' : '.24');
+    reverse.setAttribute('opacity', reversing ? '1' : '0');
+  }
+
+  const updateUi = app.updateUi;
+  app.updateUi = function (...args) {
+    updateUi.apply(this, args);
+    if (document.body.classList.contains('view-exterior')) updateExterior();
+  };
+  app.reviewArtwork.version = 'gtr-side-and-drive-v2';
+}
+
+if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.GtrApp?.updateUi)await new Promise(r=>setTimeout(r,20));installGTRReview(window.GtrApp,{"keepCabin":true,"exterior":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 430\" role=\"img\" aria-label=\"2024 Nissan GT-R Nismo in Stealth Gray, left side profile\">\n  <defs>\n    <linearGradient id=\"r35Paint\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"45\" y2=\"380\"><stop stop-color=\"#c6cdd0\"/><stop offset=\".31\" stop-color=\"#8d9da8\"/><stop offset=\".49\" stop-color=\"#62717b\"/><stop offset=\".66\" stop-color=\"#485761\"/><stop offset=\".84\" stop-color=\"#3e4b55\"/><stop offset=\".94\" stop-color=\"#778995\"/><stop offset=\"1\" stop-color=\"#3b464e\"/></linearGradient>\n    <linearGradient id=\"r35Shoulder\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#d5dde0\" stop-opacity=\".68\"/><stop offset=\".24\" stop-color=\"#a8b9c5\" stop-opacity=\".13\"/><stop offset=\".58\" stop-color=\"#bac9d1\" stop-opacity=\".19\"/><stop offset=\"1\" stop-color=\"#4c626e\" stop-opacity=\"0\"/></linearGradient>\n    <linearGradient id=\"r35Glass\" x1=\".2\" y1=\"0\" x2=\".75\" y2=\"1\"><stop stop-color=\"#69787d\"/><stop offset=\".24\" stop-color=\"#1a272d\"/><stop offset=\".53\" stop-color=\"#344550\"/><stop offset=\".66\" stop-color=\"#465660\"/><stop offset=\"1\" stop-color=\"#142027\"/></linearGradient>\n    <linearGradient id=\"r35Trim\" x2=\"0\" y2=\"1\"><stop stop-color=\"#5a6975\"/><stop offset=\".28\" stop-color=\"#303940\"/><stop offset=\".58\" stop-color=\"#12191e\"/><stop offset=\".9\" stop-color=\"#242e35\"/><stop offset=\"1\" stop-color=\"#070c11\"/></linearGradient>\n    <linearGradient id=\"r35Metal\" x2=\"0\" y2=\"1\"><stop stop-color=\"#edf1ee\"/><stop offset=\".32\" stop-color=\"#bcc6cc\"/><stop offset=\".52\" stop-color=\"#f2f2e8\"/><stop offset=\"1\" stop-color=\"#617c89\"/></linearGradient>\n    <linearGradient id=\"r35Lamp\" x2=\".2\" y2=\"1\"><stop stop-color=\"#eff4f4\"/><stop offset=\".38\" stop-color=\"#8da4b2\"/><stop offset=\".63\" stop-color=\"#243e50\"/><stop offset=\".85\" stop-color=\"#c4d7de\"/><stop offset=\"1\" stop-color=\"#4b6573\"/></linearGradient>\n    <radialGradient id=\"r35Tyre\"><stop offset=\".66\" stop-color=\"#070a0e\"/><stop offset=\".83\" stop-color=\"#2a3137\"/><stop offset=\".91\" stop-color=\"#181e23\"/><stop offset=\".98\" stop-color=\"#111519\"/><stop offset=\"1\" stop-color=\"#050709\"/></radialGradient>\n    <linearGradient id=\"r35Rim\" x2=\".83\" y2=\"1\"><stop stop-color=\"#777f85\"/><stop offset=\".3\" stop-color=\"#242b32\"/><stop offset=\".55\" stop-color=\"#4b555e\"/><stop offset=\"1\" stop-color=\"#090f16\"/></linearGradient>\n    <radialGradient id=\"r35Rotor\"><stop stop-color=\"#6b747b\"/><stop offset=\".57\" stop-color=\"#424b50\"/><stop offset=\".87\" stop-color=\"#747a7b\"/><stop offset=\"1\" stop-color=\"#333b3f\"/></radialGradient>\n    <linearGradient id=\"r35Caliper\" x2=\"1\" y2=\".35\"><stop stop-color=\"#9a7218\"/><stop offset=\".55\" stop-color=\"#fbd954\"/><stop offset=\"1\" stop-color=\"#9f7d26\"/></linearGradient>\n    <radialGradient id=\"r35Shadow\"><stop stop-color=\"#04070a\" stop-opacity=\".72\"/><stop offset=\".71\" stop-color=\"#030709\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#030709\" stop-opacity=\"0\"/></radialGradient>\n    <pattern id=\"r35Weave\" width=\"7\" height=\"7\" patternUnits=\"userSpaceOnUse\">\n      <rect width=\"7\" height=\"7\" fill=\"#121b23\"/><path d=\"M-3 0l7 7m-3-7l7 7m-3-7l7 7\" stroke=\"#39444d\" stroke-width=\"1.2\"/>\n    </pattern>\n    <clipPath id=\"r35Skin\"><path d=\"M37 252Q45 228 68 219Q102 196 145 183Q216 158 301 147L420 139Q465 112 510 86Q559 56 612 53Q667 50 743 61Q860 75 933 119L980 133 1109 133Q1125 132 1135 139L1143 159Q1157 186 1167 232L1171 306 1163 322Q1122 337 1035 341C1050 281 1015 201 947 200C878 196 839 264 851 349L344 354C356 275 323 198 256 199C186 196 142 265 155 351L58 352Q30 352 29 339L34 321Z\"/></clipPath>\n    <clipPath id=\"r35FrontGlass\"><path d=\"M450 141Q525 84 597 66Q670 61 755 72L741 133Z\"/></clipPath>\n  </defs>\n  <ellipse cx=\"601\" cy=\"365\" rx=\"584\" ry=\"26\" fill=\"url(#r35Shadow)\"/>\n  <g transform=\"translate(255 290)\">\n    <circle cx=\"0\" cy=\"0\" r=\"85\" fill=\"url(#r35Tyre)\" stroke=\"#0b0d10\" stroke-width=\"2\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"79\" fill=\"none\" stroke=\"#46515b\" stroke-width=\"1\" stroke-opacity=\".72\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"73\" fill=\"none\" stroke=\"#12181d\" stroke-width=\"1\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"64\" fill=\"#0b0e13\" stroke=\"#333d44\" stroke-width=\"2\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"49\" fill=\"url(#r35Rotor)\" stroke=\"#667076\" stroke-width=\".7\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"41\" fill=\"none\" stroke=\"#252b2f\" stroke-width=\"1\"/>\n    <g transform=\"rotate(0)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(13.333333333333334)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(26.666666666666668)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(40)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(53.333333333333336)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(66.66666666666667)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(80)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(93.33333333333333)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(106.66666666666667)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(120)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(133.33333333333334)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(146.66666666666666)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(160)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(173.33333333333334)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(186.66666666666666)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(200)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(213.33333333333334)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(226.66666666666666)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(240)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(253.33333333333334)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(266.6666666666667)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(280)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(293.3333333333333)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(306.6666666666667)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(320)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(333.3333333333333)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(346.6666666666667)\">\n      <circle cx=\"1\" cy=\"-45\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-41\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-37\" r=\"0.8\" fill=\"#22292d\" />\n    </g>\n    <path d=\"M-48-32Q-36-39-31-29L-32 25Q-35 37-47 31Q-58 8-48-32Z\" fill=\"url(#r35Caliper)\" stroke=\"#634e1a\" stroke-width=\"1.3\"/>\n    <text transform=\"translate(-44 2)rotate(-90)\" fill=\"#24230f\" font-size=\"6.2\" text-anchor=\"middle\" font-family=\"sans-serif\" font-weight=\"700\">brembo</text>\n    <g data-r35-wheel>\n      <circle cx=\"0\" cy=\"0\" r=\"62\" fill=\"none\" stroke=\"url(#r35Rim)\" stroke-width=\"4\"/>\n      <circle cx=\"0\" cy=\"0\" r=\"64\" fill=\"none\" stroke=\"#a6343d\" stroke-width=\"1.45\"/>\n      <g transform=\"rotate(0)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(40)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(80)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(120)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(160)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(200)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(240)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(280)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(320)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g>\n      <circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"url(#r35Rim)\" stroke=\"#747e84\" stroke-width=\".75\"/>\n      <g transform=\"rotate(0)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g><g transform=\"rotate(72)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g><g transform=\"rotate(144)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g><g transform=\"rotate(216)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g><g transform=\"rotate(288)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g>\n      <circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#09121b\" stroke=\"#77838c\" stroke-width=\".9\"/>\n      <path d=\"M-3 0h6\" fill=\"none\" stroke=\"#8f9ba1\" stroke-width=\"0.64\" />\n    </g>\n    <text x=\"0\" y=\"-68\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"5.8\" letter-spacing=\"1.2\" fill=\"#8b9297\">DUNLOP · SPORT MAXX</text>\n  </g>\n  <g transform=\"translate(944 290)\">\n    <circle cx=\"0\" cy=\"0\" r=\"85\" fill=\"url(#r35Tyre)\" stroke=\"#0b0d10\" stroke-width=\"2\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"79\" fill=\"none\" stroke=\"#46515b\" stroke-width=\"1\" stroke-opacity=\".72\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"73\" fill=\"none\" stroke=\"#12181d\" stroke-width=\"1\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"64\" fill=\"#0b0e13\" stroke=\"#333d44\" stroke-width=\"2\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"46\" fill=\"url(#r35Rotor)\" stroke=\"#667076\" stroke-width=\".7\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"38\" fill=\"none\" stroke=\"#252b2f\" stroke-width=\"1\"/>\n    <g transform=\"rotate(0)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(13.333333333333334)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(26.666666666666668)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(40)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(53.333333333333336)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(66.66666666666667)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(80)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(93.33333333333333)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(106.66666666666667)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(120)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(133.33333333333334)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(146.66666666666666)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(160)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(173.33333333333334)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(186.66666666666666)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(200)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(213.33333333333334)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(226.66666666666666)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(240)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(253.33333333333334)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(266.6666666666667)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(280)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(293.3333333333333)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(306.6666666666667)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(320)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(333.3333333333333)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g><g transform=\"rotate(346.6666666666667)\">\n      <circle cx=\"1\" cy=\"-42\" r=\"1.1\" fill=\"#141b20\" />\n      <circle cx=\"3\" cy=\"-38\" r=\"0.9\" fill=\"#1b2329\" />\n      <circle cx=\"5\" cy=\"-34\" r=\"0.8\" fill=\"#22292d\" />\n    </g>\n    <path d=\"M-46-25Q-35-33-31-23L-31 22Q-36 30-45 25Q-53 0-46-25Z\" fill=\"url(#r35Caliper)\" stroke=\"#634e1a\" stroke-width=\"1.3\"/>\n    <text transform=\"translate(-44 2)rotate(-90)\" fill=\"#24230f\" font-size=\"6.2\" text-anchor=\"middle\" font-family=\"sans-serif\" font-weight=\"700\">brembo</text>\n    <g data-r35-wheel>\n      <circle cx=\"0\" cy=\"0\" r=\"62\" fill=\"none\" stroke=\"url(#r35Rim)\" stroke-width=\"4\"/>\n      <circle cx=\"0\" cy=\"0\" r=\"64\" fill=\"none\" stroke=\"#a6343d\" stroke-width=\"1.45\"/>\n      <g transform=\"rotate(0)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(40)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(80)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(120)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(160)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(200)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(240)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(280)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g><g transform=\"rotate(320)\">\n        <path d=\"M-6-13Q-2-34-8-58L-6-62H2Q2-42 7-29L8-13Z\" fill=\"url(#r35Rim)\" stroke=\"#10151a\" stroke-width=\".7\"/>\n        <path d=\"M-4-55Q1-36 4-18\" fill=\"none\" stroke=\"#7b858d\" stroke-width=\"0.7\" opacity=\".8\"/>\n      </g>\n      <circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"url(#r35Rim)\" stroke=\"#747e84\" stroke-width=\".75\"/>\n      <g transform=\"rotate(0)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g><g transform=\"rotate(72)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g><g transform=\"rotate(144)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g><g transform=\"rotate(216)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g><g transform=\"rotate(288)\"><circle cx=\"0\" cy=\"-11\" r=\"2.1\" fill=\"#080d12\" stroke=\"#87949c\" stroke-width=\".5\"/></g>\n      <circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#09121b\" stroke=\"#77838c\" stroke-width=\".9\"/>\n      <path d=\"M-3 0h6\" fill=\"none\" stroke=\"#8f9ba1\" stroke-width=\"0.64\" />\n    </g>\n    <text x=\"0\" y=\"-68\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"5.8\" letter-spacing=\"1.2\" fill=\"#8b9297\">DUNLOP · SPORT MAXX</text>\n  </g>\n  <g id=\"r35Body\">\n    <g aria-hidden=\"true\">\n      <path d=\"M1002 128L976 107l8-8 37-3 13-18 15 2q-22 17-7 35l26 17Z\" fill=\"url(#r35Weave)\" stroke=\"#5b6970\" stroke-width=\"1\" opacity=\".7\"/>\n      <path d=\"M1042 135Q1020 117 1018 104Q1018 89 1042 81L1069 75 1071 82Q1051 87 1050 96Q1050 116 1087 134Z\" fill=\"url(#r35Trim)\" stroke=\"#202b34\" stroke-width=\"1.2\"/>\n      <path d=\"M1039 89Q1023 97 1028 108Q1032 119 1053 130\" fill=\"none\" stroke=\"#8d9ea9\" stroke-width=\"1.2\" />\n      <g id=\"r35Wing\">\n      <path d=\"M982 104L1013 98Q1063 79 1138 75l10 3-3 13Q1079 91 1021 107l-35 4Z\" fill=\"url(#r35Weave)\" stroke=\"#697985\" stroke-width=\"1\"/>\n      <path d=\"M1106 79l40-4 15 5-6 12-11 11-31-1Z\" fill=\"url(#r35Trim)\" stroke=\"#596975\" stroke-width=\".8\"/>\n      <path d=\"M1108 80l36-4 12 4\" fill=\"none\" stroke=\"#a5b4bd\" stroke-width=\"0.65\" />\n      </g>\n    </g>\n    <g clip-path=\"url(#r35Skin)\">\n      <rect width=\"1200\" height=\"380\" fill=\"url(#r35Paint)\"/>\n      <path d=\"M27 223Q169 160 304 149L422 140 939 131 1126 135 1157 212Q1128 200 1076 209Q1002 206 960 184Q878 156 794 187L436 207 375 192Q326 183 282 183Q190 178 141 213L47 249Z\" fill=\"url(#r35Shoulder)\" />\n      <path d=\"M367 226Q438 242 554 235Q696 226 777 196Q812 192 906 190Q864 205 838 226Q810 236 771 247L426 276Z\" fill=\"#9db0bb\" opacity=\".15\"/>\n      <path d=\"M349 304Q486 323 758 305Q840 301 875 272L866 329 788 349H342Z\" fill=\"url(#r35Shoulder)\" />\n      <path d=\"M23 234Q81 184 220 157L395 139 423 140Q264 151 158 183Q87 205 54 231Z\" fill=\"url(#r35Weave)\" opacity=\".92\"/>\n      <path d=\"M40 241Q72 217 122 199Q171 179 235 171\" fill=\"none\" stroke=\"#d2dde5\" stroke-width=\"1.2\" opacity=\".63\"/>\n      <path d=\"M414 141Q468 111 512 85Q557 58 615 52Q673 49 744 60Q831 70 885 94Q844 85 804 79Q709 54 602 66Q525 84 450 141Z\" fill=\"url(#r35Weave)\" />\n      <path d=\"M418 139Q482 94 537 72Q586 47 649 54Q727 55 804 73\" fill=\"none\" stroke=\"#d0dce2\" stroke-width=\"1.3\" opacity=\".8\"/>\n      <path d=\"M427 145Q514 86 592 65Q684 56 779 75Q852 89 887 123Q890 131 872 134L736 143 476 152Z\" fill=\"#131d23\" stroke=\"#131b21\" stroke-width=\"2\"/>\n      <path d=\"M755 74Q836 85 876 118Q882 123 876 128L753 136Z\" fill=\"url(#r35Glass)\" stroke=\"#788895\" stroke-width=\".8\"/>\n      <path d=\"M764 79Q831 91 863 113L777 115Z\" fill=\"#aab9bc\" opacity=\".19\"/>\n      <path d=\"M450 141Q525 84 597 66Q670 61 755 72L741 133Z\" fill=\"url(#r35Glass)\" stroke=\"#748590\" stroke-width=\"1.1\"/>\n      <g clip-path=\"url(#r35FrontGlass)\">\n        <path d=\"M571 100Q604 91 620 98l-2 36-34 9-25-8Z\" fill=\"#1d272e\" opacity=\".84\"/>\n        <path d=\"M677 95q15-2 23 7l5 9-4 11 18 14-47 12-14-12 10-13-1-18Z\" fill=\"#111f28\" opacity=\".75\"/>\n        <path d=\"M464 135Q512 102 583 89Q686 83 756 92l-4 11Q650 93 575 107l-90 39Z\" fill=\"#b3c6cd\" opacity=\".23\"/>\n        <path d=\"M460 139l90-33m7-3l48-11\" fill=\"none\" stroke=\"#c4d6dd\" stroke-width=\"0.8\" opacity=\".5\"/>\n      </g>\n      <path d=\"M743 70l12 2-12 64-10 1Z\" fill=\"#111b22\" stroke=\"#5d6d74\" stroke-width=\".8\"/>\n      <path d=\"M438 143l301-6 133-7\" fill=\"none\" stroke=\"#c8d3d7\" stroke-width=\"1.05\" opacity=\".73\"/>\n      <path d=\"M1096 135q29-7 43 1l8 16-48-5Z\" fill=\"url(#r35Weave)\" />\n      <path d=\"M898 141Q1007 126 1108 141\" fill=\"none\" stroke=\"#d1d9da\" stroke-width=\"1.05\" opacity=\".65\"/>\n      <path d=\"M1084 160Q1131 151 1143 161L1163 215 1151 240 1079 247Q1067 219 1035 198Z\" fill=\"url(#r35Shoulder)\" />\n      <g id=\"r35DoorOpening\" opacity=\"0\">\n        <path d=\"M448 144L737 138Q763 151 748 201L698 323H446Q432 265 430 208Q428 170 448 144Z\" fill=\"#10171e\" stroke=\"#283844\" stroke-width=\"3\"/>\n        <path d=\"M452 315q151 3 244-16l-4 19H452Z\" fill=\"url(#r35Weave)\" />\n        <path d=\"M660 190q31-19 60 0l-13 72-36 31-41-17 15-25Z\" fill=\"#323943\" stroke=\"#58646b\" stroke-width=\"1\"/>\n        <path d=\"M671 198q20-8 37-2l-8 54-28 26\" fill=\"none\" stroke=\"#823944\" stroke-width=\"2\" />\n      </g>\n      <g id=\"r35Door\">\n        <path d=\"M448 143Q533 144 738 136Q772 150 753 197L700 326 446 330Q431 275 427 212Q425 179 448 143Z\" fill=\"url(#r35Paint)\" stroke=\"#202a31\" stroke-width=\"1.45\"/>\n        <path d=\"M447 149Q595 149 737 142q21 15 16 38Q614 180 442 199Z\" fill=\"url(#r35Shoulder)\" />\n        <path d=\"M444 316Q546 325 708 301\" fill=\"none\" stroke=\"#9aafb9\" stroke-width=\"3.3\" opacity=\".42\"/>\n        <path d=\"M449 320Q556 331 710 306\" fill=\"none\" stroke=\"#c3d0d3\" stroke-width=\"0.8\" opacity=\".55\"/>\n        <path d=\"M688 170Q706 167 730 165l7 3-2 5-47 4Z\" fill=\"#263843\" stroke=\"#98a6ad\" stroke-width=\".7\"/>\n        <path d=\"M692 170l39-4 3 3-3 1-39 5Z\" fill=\"url(#r35Metal)\" />\n        <path d=\"M726 169l1 3\" fill=\"none\" stroke=\"#455761\" stroke-width=\"0.65\" />\n        <path d=\"M492 145l6-22 17-5 5 6-13 22Z\" fill=\"url(#r35Trim)\" />\n        <path d=\"M493 123Q493 105 519 100Q543 99 548 109l-2 10-24 9Z\" fill=\"url(#r35Weave)\" stroke=\"#6b7982\" stroke-width=\"1\"/>\n        <path d=\"M496 120q26-5 49-6\" fill=\"none\" stroke=\"#b8363d\" stroke-width=\"1.15\" />\n        <path d=\"M502 108q21-11 39-4\" fill=\"none\" stroke=\"#a4b3bc\" stroke-width=\"0.9\" />\n      </g>\n      <path d=\"M159 187q79-25 124-18l25 20q-43-10-116 13Z\" fill=\"url(#r35Weave)\" stroke=\"#54636d\" stroke-width=\".8\"/>\n      <path d=\"M169 186l10 7 11-3-7-7Z\" fill=\"#111821\" stroke=\"#78838a\" stroke-width=\".4\"/><path d=\"M186 183.8l10 7 11-3-7-7Z\" fill=\"#111821\" stroke=\"#78838a\" stroke-width=\".4\"/><path d=\"M203 181.6l10 7 11-3-7-7Z\" fill=\"#111821\" stroke=\"#78838a\" stroke-width=\".4\"/><path d=\"M220 179.4l10 7 11-3-7-7Z\" fill=\"#111821\" stroke=\"#78838a\" stroke-width=\".4\"/><path d=\"M237 177.2l10 7 11-3-7-7Z\" fill=\"#111821\" stroke=\"#78838a\" stroke-width=\".4\"/><path d=\"M254 175l10 7 11-3-7-7Z\" fill=\"#111821\" stroke=\"#78838a\" stroke-width=\".4\"/>\n      <path d=\"M367 192l56-8-1 9-39 8 57 88-12 1-53-81Z\" fill=\"url(#r35Metal)\" stroke=\"#374752\" stroke-width=\".9\"/>\n      <path d=\"M381 199l43-5-7 60 11 24Z\" fill=\"#202c34\" />\n      <path d=\"M385 201l26 42m3 5l16 24\" fill=\"none\" stroke=\"#090d11\" stroke-width=\"2.6\" />\n      <text x=\"378\" y=\"194\" fill=\"#76262e\" font-family=\"sans-serif\" font-size=\"6.4\" font-weight=\"700\">GT-R</text>\n      <path d=\"M343 336L853 332\" fill=\"none\" stroke=\"#1b262d\" stroke-width=\"1.5\" />\n      <path d=\"M33 309l49-6 75 29-3 23H29Z\" fill=\"url(#r35Trim)\" />\n      <path d=\"M344 329L852 325 865 346 851 355 342 357Z\" fill=\"url(#r35Weave)\" stroke=\"#354851\" stroke-width=\"1\"/>\n      <path d=\"M352 339Q620 342 845 335\" fill=\"none\" stroke=\"#889ca8\" stroke-width=\"0.8\" />\n      <path d=\"M1031 318l92-9 46-17-1 42-31 7-104 8Z\" fill=\"url(#r35Weave)\" stroke=\"#273740\" stroke-width=\".85\"/>\n      <path d=\"M1060 324l-7 14\" fill=\"none\" stroke=\"#74828a\" stroke-width=\"0.75\" opacity=\".5\"/><path d=\"M1074 323.05l-7 14\" fill=\"none\" stroke=\"#74828a\" stroke-width=\"0.75\" opacity=\".5\"/><path d=\"M1088 322.1l-7 14\" fill=\"none\" stroke=\"#74828a\" stroke-width=\"0.75\" opacity=\".5\"/><path d=\"M1102 321.15l-7 14\" fill=\"none\" stroke=\"#74828a\" stroke-width=\"0.75\" opacity=\".5\"/><path d=\"M1116 320.2l-7 14\" fill=\"none\" stroke=\"#74828a\" stroke-width=\"0.75\" opacity=\".5\"/><path d=\"M1130 319.25l-7 14\" fill=\"none\" stroke=\"#74828a\" stroke-width=\"0.75\" opacity=\".5\"/>\n    </g>\n    <path d=\"M37 252Q45 228 68 219Q102 196 145 183Q216 158 301 147L420 139Q465 112 510 86Q559 56 612 53Q667 50 743 61Q860 75 933 119L980 133 1109 133Q1125 132 1135 139L1143 159Q1157 186 1167 232L1171 306 1163 322\" fill=\"none\" stroke=\"#637582\" stroke-width=\"1.25\" />\n    <path d=\"M155 351C142 265 186 196 256 199C323 198 356 275 344 354M851 349C839 264 878 196 947 200C1015 201 1050 281 1035 341\" fill=\"none\" stroke=\"#303e47\" stroke-width=\"3\" />\n    <path d=\"M148 305Q149 231 209 205Q262 182 311 214Q349 240 354 295M844 301Q846 241 895 213Q938 189 979 206Q1028 229 1041 267\" fill=\"none\" stroke=\"#bfccd3\" stroke-width=\"1.5\" opacity=\".73\"/>\n    <path d=\"M38 243q26-15 61-19l-12 14-51 17Z\" fill=\"#14202a\" />\n    <path d=\"M56 224Q66 206 126 190l42-8q-24 12-51 26l-44 23-21 2Z\" fill=\"url(#r35Lamp)\" stroke=\"#344857\" stroke-width=\"1.15\"/>\n    <path d=\"M58 228l17-16 21-7 8-6 28-9\" fill=\"none\" stroke=\"#d5e6ed\" stroke-width=\"2\" />\n    <path d=\"M65 224q1-7 9-10l-2 5-6 6Z\" fill=\"#deedf5\" stroke=\"#7e98a8\" stroke-width=\".6\"/><path d=\"M76 219q1-7 9-10l-2 5-6 6Z\" fill=\"#deedf5\" stroke=\"#7e98a8\" stroke-width=\".6\"/><path d=\"M87 214q1-7 9-10l-2 5-6 6Z\" fill=\"#deedf5\" stroke=\"#7e98a8\" stroke-width=\".6\"/>\n    <path id=\"r35Headlight\" d=\"M59 228l15-15 22-8 8-6 28-9\" fill=\"none\" stroke=\"#edffff\" stroke-width=\"2.9\" opacity=\".10\"/>\n    <path d=\"M40 270L67 262l-3 45-28 12Z\" fill=\"url(#r35Weave)\" stroke=\"#81919c\" stroke-width=\".8\"/>\n    <path d=\"M41 274l18-4m-20 17l19-4m-21 16l18-4\" fill=\"none\" stroke=\"#81929e\" stroke-width=\"0.85\" />\n    <g id=\"r35Daylight\" fill=\"#eef6fb\" opacity=\".5\"><path d=\"M40 289l2-2 3 1v3l-3 1Z\" fill=\"#d4e3ee\" /><path d=\"M45 288.1l2-2 3 1v3l-3 1Z\" fill=\"#d4e3ee\" /><path d=\"M50 287.2l2-2 3 1v3l-3 1Z\" fill=\"#d4e3ee\" /><path d=\"M55 286.3l2-2 3 1v3l-3 1Z\" fill=\"#d4e3ee\" /></g>\n    <path d=\"M27 312l95-16-19 7-74 17\" fill=\"none\" stroke=\"#516773\" stroke-width=\"1.6\" />\n    <path d=\"M100 218l28-5 19 2-21 6-26 1Z\" fill=\"url(#r35Lamp)\" stroke=\"#637583\" stroke-width=\".57\"/>\n    <path d=\"M1079 161q20-1 41 2l18 19-6 7-32-9-16-13Z\" fill=\"#27282f\" stroke=\"#919da5\" stroke-width=\".85\"/>\n    <path d=\"M1088 165l31 2 12 11-23-4Z\" fill=\"#74353c\" />\n    <path id=\"r35Tail\" d=\"M1090 166l30 2 10 10\" fill=\"none\" stroke=\"#ff6776\" stroke-width=\"2.5\" opacity=\".24\"/>\n    <path d=\"M1138 202l12 7 6 14-8 2Z\" fill=\"url(#r35Lamp)\" stroke=\"#374b58\" stroke-width=\".8\"/>\n    <path id=\"r35Reverse\" d=\"M1142 207l8 13\" stroke=\"#eaffff\" stroke-width=\"2.2\" opacity=\"0\"/>\n    <path d=\"M1123 325l39-9-5 16-35 10-7-5Z\" fill=\"url(#r35Metal)\" stroke=\"#3e4b54\" stroke-width=\"1.4\"/>\n    <path d=\"M1130 327l30-7-1 7-33 9Z\" fill=\"#060c12\" stroke=\"#7b8a93\" stroke-width=\".6\"/>\n    <path d=\"M27 343q40 11 120 5m201 5l500-1m193-9l123-20\" fill=\"none\" stroke=\"#ca3549\" stroke-width=\"2.2\" />\n    <path d=\"M36 345q49 8 112 5m200 5l498-1m195-9l120-20\" fill=\"none\" stroke=\"#e08f91\" stroke-width=\"0.6\" />\n    <text x=\"1039\" y=\"236\" font-family=\"sans-serif\" font-size=\"7\" font-weight=\"700\" font-style=\"italic\" fill=\"#d7dfe2\">nism<tspan fill=\"#db3349\">o</tspan></text>\n  </g></svg>"});</script>
 </body>
 </html>
