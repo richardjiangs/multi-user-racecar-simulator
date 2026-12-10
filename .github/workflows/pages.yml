@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -29,9 +30,27 @@ jobs:
       - name: Assemble website and check size
         run: node tools/build-pages.mjs
       - uses: actions/upload-pages-artifact@v4
+        id: upload
         with:
           path: _site
           name: github-pages-${{ github.run_attempt }}
+      - name: Wait for the Pages artifact to be indexed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT_NAME"
+          for attempt in {1..30}; do
+            ids=$(gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id') || ids=""
+            if [ "$ids" = "$PAGES_ARTIFACT_ID" ]; then
+              echo "Pages artifact is ready for deployment."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::GitHub did not index the uploaded Pages artifact in time."
+          exit 1
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
