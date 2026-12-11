@@ -26,8 +26,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Aston Martin DB5 simulator 2.0](Track%202.0/Aston%20Martin%20DB5%20simulator%202.0.html) — 0.92 MB
 - [Lotus Evija simulator](Track%201.0/Lotus%20Evija%20simulator.html) — 0.29 MB
 - [Lotus Evija simulator 2.0](Track%202.0/Lotus%20Evija%20simulator%202.0.html) — 3.24 MB
-- [Mitsubishi Lancer Evo X FQ-440 simulator](Track%201.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator.html) — 0.30 MB
-- [Mitsubishi Lancer Evo X FQ-440 simulator 2.0](Track%202.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator%202.0.html) — 3.24 MB
+- [Mitsubishi Lancer Evo X FQ-440 simulator](Track%201.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator.html) — 0.32 MB
+- [Mitsubishi Lancer Evo X FQ-440 simulator 2.0](Track%202.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator%202.0.html) — 3.25 MB
 - [Ferrari F12tdf simulator](Track%201.0/Ferrari%20F12tdf%20simulator.html) — 0.28 MB
 - [Ferrari F12tdf simulator 2.0](Track%202.0/Ferrari%20F12tdf%20simulator%202.0.html) — 3.23 MB
 - [Alpine F1 2026 simulator](Track%201.0/Alpine%20F1%202026%20simulator.html) — 0.29 MB
@@ -72,8 +72,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Koenigsegg Jesko simulator 2.0](Track%202.0/Koenigsegg%20Jesko%20simulator%202.0.html) — 0.56 MB
 - [Lexus LFA simulator](Track%201.0/Lexus%20LFA%20simulator.html) — 0.29 MB
 - [Lexus LFA simulator 2.0](Track%202.0/Lexus%20LFA%20simulator%202.0.html) — 3.26 MB
-- [BMW M5 simulator](Track%201.0/BMW%20M5%20simulator.html) — 0.29 MB
-- [BMW M5 simulator 2.0](Track%202.0/BMW%20M5%20simulator%202.0.html) — 3.23 MB
+- [BMW M5 simulator](Track%201.0/BMW%20M5%20simulator.html) — 0.31 MB
+- [BMW M5 simulator 2.0](Track%202.0/BMW%20M5%20simulator%202.0.html) — 3.26 MB
 - [McLaren F1 1993 simulator](Track%201.0/McLaren%20F1%201993%20simulator.html) — 0.31 MB
 - [McLaren F1 1993 simulator 2.0](Track%202.0/McLaren%20F1%201993%20simulator%202.0.html) — 3.27 MB
 - [McLaren Speedtail simulator](Track%201.0/McLaren%20Speedtail%20simulator.html) — 0.28 MB
@@ -99,8 +99,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Porsche 919 Hybrid simulator 2.0](Track%202.0/Porsche%20919%20Hybrid%20simulator%202.0.html) — 0.81 MB
 - [Jaguar XE SV Project 8 simulator](Track%201.0/Jaguar%20XE%20SV%20Project%208%20simulator.html) — 0.33 MB
 - [Jaguar XE SV Project 8 simulator 2.0](Track%202.0/Jaguar%20XE%20SV%20Project%208%20simulator%202.0.html) — 3.27 MB
-- [Audi R8 V10 Performance simulator](Track%201.0/Audi%20R8%20V10%20Performance%20simulator.html) — 0.29 MB
-- [Audi R8 V10 Performance simulator 2.0](Track%202.0/Audi%20R8%20V10%20Performance%20simulator%202.0.html) — 3.26 MB
+- [Audi R8 V10 Performance simulator](Track%201.0/Audi%20R8%20V10%20Performance%20simulator.html) — 0.31 MB
+- [Audi R8 V10 Performance simulator 2.0](Track%202.0/Audi%20R8%20V10%20Performance%20simulator%202.0.html) — 3.28 MB
 - [Lamborghini Revuelto simulator](Track%201.0/Lamborghini%20Revuelto%20simulator.html) — 0.31 MB
 - [Lamborghini Revuelto simulator 2.0](Track%202.0/Lamborghini%20Revuelto%20simulator%202.0.html) — 3.29 MB
 - [Tesla Roadster 2 simulator](Track%201.0/Tesla%20Roadster%202%20simulator.html) — 0.31 MB

@@ -50,5 +50,37 @@ for (const [key,car] of Object.entries(coachwork)) {
   if(version===1)snapshots[key].sourceHash=createHash('sha256').update(html).digest('hex');
  }
 }
+function delimitPaintServers(svg,scope) {
+  const names = new Set([...svg.matchAll(/<(?:linearGradient|radialGradient|pattern|clipPath|filter) id="([^"]+)"/g)].map(match=>match[1]));
+  return svg.replace(/id="([^"]+)"/g,(tag,id)=>names.has(id)?'id="'+scope+'-'+id+'"':tag)
+    .replace(/url\(#([^)]*)\)/g,(tag,id)=>names.has(id)?'url(#'+scope+'-'+id+')':tag);
+}
+const fourthBatch={
+ evo:['Mitsubishi Lancer Evo X FQ-440 simulator','EvoApp'],
+ m5:['BMW M5 simulator','M5App'],
+ r8:['Audi R8 V10 Performance simulator','R8App'],
+};
+for(const [key,[stem,app]] of Object.entries(fourthBatch)){
+ const dir=import.meta.dirname+'/'+key;
+ const art=await import('./'+key+'/art.mjs');
+ const exterior=delimitPaintServers(art.exterior(),key+'-body');
+ const engine=delimitPaintServers(art.engine(),key+'-bay');
+ const code=[common('canvas'),common('runtime'),common('features'),fs.readFileSync(dir+'/dashboard.js','utf8'),
+  `if(window.TRACK2_READY)await window.TRACK2_READY;
+    while(!window.${app}?.updateUi)await new Promise(r=>setTimeout(r,20));
+    installBatchFour(window.${app},${JSON.stringify(key)},drawCockpit,${JSON.stringify({exterior,engine})},vehicleFeatures);`].join('\n');
+ snapshots[key].svg=exterior;
+ for(const version of [1,2]){
+  const file=root+'/'+stem+(version===2?' 2.0':'')+'.html';
+  let html=fs.readFileSync(file,'utf8').replace(new RegExp('<script type="module" id="approved-art-'+key+'">[\\s\\S]*?</script>\\s*'),'');
+  const start=html.indexOf('  function drawCabinFrame('),end=html.indexOf('function drawHeadlights(',start);
+  if(start<0||end<start)throw Error('Missing cabin '+key);
+  html=html.slice(0,start)+fs.readFileSync(dir+'/drive-hook.js','utf8')+html.slice(end);
+  if(key==='m5')html=(await import('./m5/setup-model.mjs')).installMSetup(html);
+  html=html.replace('</body>',()=>'<script type="module" id="approved-art-'+key+'">'+code.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');
+  fs.writeFileSync(file,html);
+  if(version===1)snapshots[key].sourceHash=createHash('sha256').update(html).digest('hex');
+ }
+}
 fs.writeFileSync(root+'/tools/offline/exteriors.json',JSON.stringify(snapshots));
-console.log('Installed '+(Object.keys(cars).length+Object.keys(coachwork).length)+' approved, car-specific drawing sets.');
+console.log('Installed '+(Object.keys(cars).length+Object.keys(coachwork).length+Object.keys(fourthBatch).length)+' approved, car-specific drawing sets.');
