@@ -80,8 +80,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [McLaren Speedtail simulator 2.0](Track%202.0/McLaren%20Speedtail%20simulator%202.0.html) — 0.59 MB
 - [Maserati MCXtrema simulator](Track%201.0/Maserati%20MCXtrema%20simulator.html) — 0.26 MB
 - [Maserati MCXtrema simulator 2.0](Track%202.0/Maserati%20MCXtrema%20simulator%202.0.html) — 0.55 MB
-- [Ford Mustang GTD simulator](Track%201.0/Ford%20Mustang%20GTD%20simulator.html) — 0.26 MB
-- [Ford Mustang GTD simulator 2.0](Track%202.0/Ford%20Mustang%20GTD%20simulator%202.0.html) — 0.57 MB
+- [Ford Mustang GTD simulator](Track%201.0/Ford%20Mustang%20GTD%20simulator.html) — 0.29 MB
+- [Ford Mustang GTD simulator 2.0](Track%202.0/Ford%20Mustang%20GTD%20simulator%202.0.html) — 0.59 MB
 - [Rimac Nevera simulator](Track%201.0/Rimac%20Nevera%20simulator.html) — 0.29 MB
 - [Rimac Nevera simulator 2.0](Track%202.0/Rimac%20Nevera%20simulator%202.0.html) — 3.25 MB
 - [McLaren P1 simulator](Track%201.0/McLaren%20P1%20simulator.html) — 0.29 MB
@@ -97,7 +97,7 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Porsche 918 Spyder simulator 2.0](Track%202.0/Porsche%20918%20Spyder%20simulator%202.0.html) — 3.24 MB
 - [Porsche 919 Hybrid simulator](Track%201.0/Porsche%20919%20Hybrid%20simulator.html) — 0.40 MB
 - [Porsche 919 Hybrid simulator 2.0](Track%202.0/Porsche%20919%20Hybrid%20simulator%202.0.html) — 0.81 MB
-- [Jaguar XE SV Project 8 simulator](Track%201.0/Jaguar%20XE%20SV%20Project%208%20simulator.html) — 0.33 MB
+- [Jaguar XE SV Project 8 simulator](Track%201.0/Jaguar%20XE%20SV%20Project%208%20simulator.html) — 0.35 MB
 - [Jaguar XE SV Project 8 simulator 2.0](Track%202.0/Jaguar%20XE%20SV%20Project%208%20simulator%202.0.html) — 3.27 MB
 - [Audi R8 V10 Performance simulator](Track%201.0/Audi%20R8%20V10%20Performance%20simulator.html) — 0.31 MB
 - [Audi R8 V10 Performance simulator 2.0](Track%202.0/Audi%20R8%20V10%20Performance%20simulator%202.0.html) — 3.28 MB
@@ -107,8 +107,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Tesla Roadster 2 simulator 2.0](Track%202.0/Tesla%20Roadster%202%20simulator%202.0.html) — 3.26 MB
 - [Mazda RX-7 simulator](Track%201.0/Mazda%20RX-7%20simulator.html) — 0.27 MB
 - [Mazda RX-7 simulator 2.0](Track%202.0/Mazda%20RX-7%20simulator%202.0.html) — 0.56 MB
-- [Honda S2000 simulator](Track%201.0/Honda%20S2000%20simulator.html) — 0.27 MB
-- [Honda S2000 simulator 2.0](Track%202.0/Honda%20S2000%20simulator%202.0.html) — 0.58 MB
+- [Honda S2000 simulator](Track%201.0/Honda%20S2000%20simulator.html) — 0.29 MB
+- [Honda S2000 simulator 2.0](Track%202.0/Honda%20S2000%20simulator%202.0.html) — 0.59 MB
 - [Mercedes-Benz 300 SLR Uhlenhaut simulator](Track%201.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator.html) — 0.28 MB
 - [Mercedes-Benz 300 SLR Uhlenhaut simulator 2.0](Track%202.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator%202.0.html) — 0.58 MB
 - [McLaren Solus GT simulator](Track%201.0/McLaren%20Solus%20GT%20simulator.html) — 0.27 MB

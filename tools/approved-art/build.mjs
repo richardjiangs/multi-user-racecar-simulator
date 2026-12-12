@@ -90,14 +90,16 @@ function scoped(svg,scope){
   return svg.replace(/id="([^"]+)"/g,(m,id)=>ids.has(id)?'id="'+scope+id+'"':m)
     .replace(/url\(#([^)]*)\)/g,(m,id)=>ids.has(id)?'url(#'+scope+id+')':m);
 }
-for(const key of Object.keys(fifth)){
-  const [stem,app]=fifth[key],path=dir+'/'+key,art=await import(pathToFileURL(path+'/art.mjs'));
+const sixth={project8:['Jaguar XE SV Project 8','Project8App'],s2000:['Honda S2000','S2000App'],mustanggtd:['Ford Mustang GTD','MustangApp']};
+const interactive={...fifth,...sixth};
+for(const key of Object.keys(interactive)){
+  const [stem,app]=interactive[key],path=dir+'/'+key,art=await import(pathToFileURL(path+'/art.mjs'));
   const exterior=scoped(art.exterior(),key+'ex-'),engine=scoped(art.engine(),key+'bay-');
   // HTML accepts empty data attributes. Standalone SVG files require XML values.
   for(const [name,markup] of Object.entries({exterior,engine})){
     if(name==="exterior")snapshots[key].svg=markup.replace(/( data-[\w-]+)(?=[ >])/g,'$1=""');
   }
-  const scripts=[common('canvas'),read(dir+'/instruments.js'),read(path+'/dashboard.js'),
+  const scripts=[common('canvas'),read(dir+'/instruments.js'),...(sixth[key]?[read(dir+'/controls.js')]:[]),read(path+'/dashboard.js'),
     `if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.${app}?.updateUi)await new Promise(r=>setTimeout(r,20));
     installCockpit(window.${app},'${key}',drawCockpit,${JSON.stringify({exterior,engine})},vehicleFeatures);`];
   for(const version of [1,2]){
@@ -109,4 +111,4 @@ for(const key of Object.keys(fifth)){
   }
 }
 fs.writeFileSync(root+'/tools/offline/exteriors.json',JSON.stringify(snapshots));
-console.log('Installed '+(Object.keys(cars).length+Object.keys(coachwork).length+Object.keys(fourthBatch).length+3)+' approved, car-specific drawing sets.');
+console.log('Installed '+(Object.keys(cars).length+Object.keys(coachwork).length+Object.keys(fourthBatch).length+Object.keys(interactive).length)+' approved, car-specific drawing sets.');
