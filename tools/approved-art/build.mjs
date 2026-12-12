@@ -1,3 +1,4 @@
+import {pathToFileURL} from "node:url";
 // User-approved drawings. Rebuild without stacking runtime installers.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -82,5 +83,30 @@ for(const [key,[stem,app]] of Object.entries(fourthBatch)){
   if(version===1)snapshots[key].sourceHash=createHash('sha256').update(html).digest('hex');
  }
 }
+const dir=import.meta.dirname,repo=root,read=p=>fs.readFileSync(p,'utf8');
+const fifth={agera:['Koenigsegg Agera RS','AgeraApp'],u9:['Yangwang U9','U9App'],slr300:['Mercedes-Benz 300 SLR Uhlenhaut','SlrApp']};
+function scoped(svg,scope){
+  const ids=new Set([...svg.matchAll(/<(?:linearGradient|radialGradient|pattern|clipPath) id="([^"]+)"/g)].map(m=>m[1]));
+  return svg.replace(/id="([^"]+)"/g,(m,id)=>ids.has(id)?'id="'+scope+id+'"':m)
+    .replace(/url\(#([^)]*)\)/g,(m,id)=>ids.has(id)?'url(#'+scope+id+')':m);
+}
+for(const key of Object.keys(fifth)){
+  const [stem,app]=fifth[key],path=dir+'/'+key,art=await import(pathToFileURL(path+'/art.mjs'));
+  const exterior=scoped(art.exterior(),key+'ex-'),engine=scoped(art.engine(),key+'bay-');
+  // HTML accepts empty data attributes. Standalone SVG files require XML values.
+  for(const [name,markup] of Object.entries({exterior,engine})){
+    if(name==="exterior")snapshots[key].svg=markup.replace(/( data-[\w-]+)(?=[ >])/g,'$1=""');
+  }
+  const scripts=[common('canvas'),read(dir+'/instruments.js'),read(path+'/dashboard.js'),
+    `if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.${app}?.updateUi)await new Promise(r=>setTimeout(r,20));
+    installCockpit(window.${app},'${key}',drawCockpit,${JSON.stringify({exterior,engine})},vehicleFeatures);`];
+  for(const version of [1,2]){
+    const file=stem+' simulator'+(version===2?' 2.0':'')+'.html',src=read(repo+'/'+file).replace(/<script type="module" id="review-art-[^"]+">[\s\S]*?<\/script>\n?/,'');
+    let a=src.indexOf('  function drawCabinFrame('),b=src.indexOf('    const dashY =',a),c=src.indexOf('function drawHeadlights(',a);
+    if(b<0||b>c) b=src.indexOf('    app.draw'+key+'Review',a);if(a<0||b<a||c<b)throw Error(key+' missing drawing boundaries');
+    const result=src.slice(0,b)+'    app.draw'+key+'Review?.(ctx,w,h);\n  }\n  '+src.slice(c);
+    const updated=result.replace('</body>',()=>'<script type="module" id="review-art-'+key+'">'+scripts.join('\n').replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');fs.writeFileSync(repo+'/'+file,updated);if(version===1)snapshots[key].sourceHash=createHash('sha256').update(updated).digest('hex');
+  }
+}
 fs.writeFileSync(root+'/tools/offline/exteriors.json',JSON.stringify(snapshots));
-console.log('Installed '+(Object.keys(cars).length+Object.keys(coachwork).length+Object.keys(fourthBatch).length)+' approved, car-specific drawing sets.');
+console.log('Installed '+(Object.keys(cars).length+Object.keys(coachwork).length+Object.keys(fourthBatch).length+3)+' approved, car-specific drawing sets.');

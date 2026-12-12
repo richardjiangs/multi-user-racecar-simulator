@@ -4,8 +4,8 @@ Download a car’s HTML file, then open that file in a current browser. Each dow
 
 All simulator source, controls, maps, artwork, audio synthesis and route geometry are retained. The builder selects the smaller complete file from maximum-level Brotli and gzip, including decoder overhead. Large coordinate tables also use exact integer deltas where every original value is reproduced exactly. No image downsampling, geometry simplification or reduced-quality settings are used. Track 2.0 worlds are reconstructed in a worker and checked against the original vertex and batch SHA-256 hashes before driving.
 
-- [Koenigsegg Agera RS simulator](Track%201.0/Koenigsegg%20Agera%20RS%20simulator.html) — 0.26 MB
-- [Koenigsegg Agera RS simulator 2.0](Track%202.0/Koenigsegg%20Agera%20RS%20simulator%202.0.html) — 0.57 MB
+- [Koenigsegg Agera RS simulator](Track%201.0/Koenigsegg%20Agera%20RS%20simulator.html) — 0.28 MB
+- [Koenigsegg Agera RS simulator 2.0](Track%202.0/Koenigsegg%20Agera%20RS%20simulator%202.0.html) — 0.60 MB
 - [Alfa Romeo 33 Stradale simulator](Track%201.0/Alfa%20Romeo%2033%20Stradale%20simulator.html) — 0.28 MB
 - [Alfa Romeo 33 Stradale simulator 2.0](Track%202.0/Alfa%20Romeo%2033%20Stradale%20simulator%202.0.html) — 3.23 MB
 - [Mercedes-AMG GT Black Series simulator](Track%201.0/Mercedes-AMG%20GT%20Black%20Series%20simulator.html) — 0.28 MB
@@ -109,8 +109,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Mazda RX-7 simulator 2.0](Track%202.0/Mazda%20RX-7%20simulator%202.0.html) — 0.56 MB
 - [Honda S2000 simulator](Track%201.0/Honda%20S2000%20simulator.html) — 0.27 MB
 - [Honda S2000 simulator 2.0](Track%202.0/Honda%20S2000%20simulator%202.0.html) — 0.58 MB
-- [Mercedes-Benz 300 SLR Uhlenhaut simulator](Track%201.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator.html) — 0.25 MB
-- [Mercedes-Benz 300 SLR Uhlenhaut simulator 2.0](Track%202.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator%202.0.html) — 0.55 MB
+- [Mercedes-Benz 300 SLR Uhlenhaut simulator](Track%201.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator.html) — 0.28 MB
+- [Mercedes-Benz 300 SLR Uhlenhaut simulator 2.0](Track%202.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator%202.0.html) — 0.58 MB
 - [McLaren Solus GT simulator](Track%201.0/McLaren%20Solus%20GT%20simulator.html) — 0.27 MB
 - [McLaren Solus GT simulator 2.0](Track%202.0/McLaren%20Solus%20GT%20simulator%202.0.html) — 0.56 MB
 - [Rolls-Royce Spectre Black Badge simulator](Track%201.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator.html) — 0.38 MB
@@ -129,8 +129,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Thrust SSC simulator 2.0](Track%202.0/Thrust%20SSC%20simulator%202.0.html) — 3.30 MB
 - [SSC Tuatara simulator](Track%201.0/SSC%20Tuatara%20simulator.html) — 0.31 MB
 - [SSC Tuatara simulator 2.0](Track%202.0/SSC%20Tuatara%20simulator%202.0.html) — 0.59 MB
-- [Yangwang U9 simulator](Track%201.0/Yangwang%20U9%20simulator.html) — 0.27 MB
-- [Yangwang U9 simulator 2.0](Track%202.0/Yangwang%20U9%20simulator%202.0.html) — 3.23 MB
+- [Yangwang U9 simulator](Track%201.0/Yangwang%20U9%20simulator.html) — 0.29 MB
+- [Yangwang U9 simulator 2.0](Track%202.0/Yangwang%20U9%20simulator%202.0.html) — 3.26 MB
 - [Hennessey Venom F5 simulator](Track%201.0/Hennessey%20Venom%20F5%20simulator.html) — 0.28 MB
 - [Hennessey Venom F5 simulator 2.0](Track%202.0/Hennessey%20Venom%20F5%20simulator%202.0.html) — 0.59 MB
 - [Dodge Viper ACR Extreme Aero simulator](Track%201.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator.html) — 0.26 MB
