@@ -18,8 +18,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Zenvo Aurora Agil simulator 2.0](Track%202.0/Zenvo%20Aurora%20Agil%20simulator%202.0.html) — 0.56 MB
 - [Bugatti Chiron Super Sport 300+ simulator](Track%201.0/Bugatti%20Chiron%20Super%20Sport%20300+%20simulator.html) — 0.30 MB
 - [Bugatti Chiron Super Sport 300+ simulator 2.0](Track%202.0/Bugatti%20Chiron%20Super%20Sport%20300+%20simulator%202.0.html) — 3.29 MB
-- [Czinger 21C simulator](Track%201.0/Czinger%2021C%20simulator.html) — 0.25 MB
-- [Czinger 21C simulator 2.0](Track%202.0/Czinger%2021C%20simulator%202.0.html) — 0.55 MB
+- [Czinger 21C simulator](Track%201.0/Czinger%2021C%20simulator.html) — 0.27 MB
+- [Czinger 21C simulator 2.0](Track%202.0/Czinger%2021C%20simulator%202.0.html) — 0.57 MB
 - [Dacia Sandrider Dakar simulator](Track%201.0/Dacia%20Sandrider%20Dakar%20simulator.html) — 0.15 MB
 - [Dacia Sandrider Dakar simulator 2.0](Track%202.0/Dacia%20Sandrider%20Dakar%20simulator%202.0.html) — 3.45 MB
 - [Aston Martin DB5 simulator](Track%201.0/Aston%20Martin%20DB5%20simulator.html) — 0.46 MB
@@ -92,7 +92,7 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Pagani Huayra BC Simulator 2.0](Track%202.0/Pagani%20Huayra%20BC%20Simulator%202.0.html) — 0.57 MB
 - [Peugeot 9X8 simulator](Track%201.0/Peugeot%209X8%20simulator.html) — 0.28 MB
 - [Peugeot 9X8 simulator 2.0](Track%202.0/Peugeot%209X8%20simulator%202.0.html) — 0.58 MB
-- [Rolls-Royce Phantom simulator](Track%201.0/Rolls-Royce%20Phantom%20simulator.html) — 0.21 MB
+- [Rolls-Royce Phantom simulator](Track%201.0/Rolls-Royce%20Phantom%20simulator.html) — 0.23 MB
 - [Porsche 918 Spyder simulator](Track%201.0/Porsche%20918%20Spyder%20simulator.html) — 0.29 MB
 - [Porsche 918 Spyder simulator 2.0](Track%202.0/Porsche%20918%20Spyder%20simulator%202.0.html) — 3.24 MB
 - [Porsche 919 Hybrid simulator](Track%201.0/Porsche%20919%20Hybrid%20simulator.html) — 0.40 MB
