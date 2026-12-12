@@ -412,7 +412,7 @@
       <!-- EXTERIOR -->
       <section class="mode-panel panel-exterior">
         <div class="panel-title">
-          <h2>Exterior — Berlinetta, in disguise</h2>
+          <h2>Exterior — F12tdf</h2>
           <span class="small"><span class="indicator"></span><span id="paintStatus">Rosso Corsa under matt-black test panels · MO PROVA plates · no badges</span></span>
         </div>
         <div class="car-art-wrap" id="exteriorArt">
@@ -1342,7 +1342,7 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
     const kickdown = state.throttle > 0.85;
     const upRpm = state.throttle > 0.6 ? m.upRpm : (m.downRpm + 1400 + state.throttle * 1200);
     const downRpm = m.downRpm + (kickdown ? 700 : 0);
-    if (state.manualHold > 0) return;          // respect a just-made manual shift
+    if (state.manualHold > 0 || (state.paddleOnly && !state.testDriver)) return;          // respect a just-made manual shift
     if (!holdForCorner && rpm > upRpm && state.curGear < SPEC.gearRatios.length) {
       state.shiftFrom = state.curGear; state.curGear++; state.shiftTimer = SPEC.shiftTimeS; audio.clunk(240);
     } else if (rpm < downRpm && state.curGear > 1) {
@@ -1834,7 +1834,7 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
     const joint = Math.max(0, Math.sin(state.distanceM * 0.10)) ** 16;
     const _terrAmp = terrainOf() ? 2.6 : 1;                     // the desert pounds the car far harder than tarmac
     state.roadInputG = (rough * speedF * (0.04 + tex * 0.05) + rough * joint * 0.10) * _terrAmp + Math.abs(state.susComp || 0) * 0.06 * speedF;
-    const damp = mode().damp;                         // Race firms the adaptive dampers -> more reaches you
+    const damp = state.softRide ? modeMap.wet.damp : mode().damp;                         // Race firms the adaptive dampers -> more reaches you
     state.cabinHeaveG = approach(state.cabinHeaveG, state.roadInputG * (0.35 + damp * 0.4), 0.004, dt);
 
     // The view only shakes over bumps/kerbs and through gearshifts — NOT from cornering grip.
@@ -3154,243 +3154,8 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
     ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w * 0.845, 0); ctx.lineTo(w * 0.935, h * 0.60); ctx.lineTo(w, h * 0.64); ctx.closePath(); ctx.fill();
     ctx.fillStyle = pal.night ? "#07080a" : "#0c0d10"; ctx.fillRect(0, 0, w, h * 0.048);
 
-    const dashY = h * 0.645 + sway * 0.2;
-    // the dash top is Alcantara, not gloss: it has to kill the windscreen reflection
-    const dg = ctx.createLinearGradient(0, dashY, 0, h);
-    dg.addColorStop(0, "#23262c"); dg.addColorStop(0.18, "#16181d"); dg.addColorStop(1, "#07080a");
-    ctx.fillStyle = dg;
-    ctx.beginPath(); ctx.moveTo(w * 0.01 + sway, dashY); ctx.lineTo(w * 0.99 + sway, dashY); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-    // a suede nap rather than a carbon weave — short strokes, not a lattice
-    ctx.save(); ctx.globalAlpha = 0.07; ctx.strokeStyle = "#c8ccd2"; ctx.lineWidth = 1;
-    for (let i = 0; i < 260; i++) {
-      const x = (i * 61.7) % w, y = dashY + ((i * 37.3) % (h * 0.10));
-      ctx.beginPath(); ctx.moveTo(x + sway, y); ctx.lineTo(x + 5 + sway, y + 3); ctx.stroke();
-    }
-    ctx.restore();
-    // the tdf's exposed carbon centre console running away from you
-    const cw = w * 0.13;
-    const cg = ctx.createLinearGradient(w / 2 - cw, dashY, w / 2 + cw, h);
-    cg.addColorStop(0, "#101318"); cg.addColorStop(0.5, "#1b2028"); cg.addColorStop(1, "#0b0d11");
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.moveTo(w / 2 - cw * 0.5 + sway, dashY + h * 0.09);
-    ctx.lineTo(w / 2 + cw * 0.5 + sway, dashY + h * 0.09);
-    ctx.lineTo(w / 2 + cw, h); ctx.lineTo(w / 2 - cw, h); ctx.closePath(); ctx.fill();
-    // two round eyeball vents, the ones either side of the cluster
-    [-1, 1].forEach((s) => {
-      const vx = w / 2 + s * w * 0.235 + sway, vy = dashY + h * 0.055, vr = Math.min(w, h) * 0.031;
-      ctx.fillStyle = "#0a0c0f"; ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(180,190,200,0.5)"; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "rgba(150,160,172,0.55)"; ctx.lineWidth = 1.1;
-      for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(vx - vr * 0.8, vy + i * vr * 0.32); ctx.lineTo(vx + vr * 0.8, vy + i * vr * 0.32); ctx.stroke(); }
-    });
-    // the passenger display: a Ferrari option, and the only instrument on that side
-    {
-      const px = w * 0.775 + sway, py = dashY + h * 0.042, pw = w * 0.135, ph = h * 0.05;
-      ctx.fillStyle = "#05070a"; roundRect(ctx, px, py, pw, ph, 5); ctx.fill();
-      ctx.strokeStyle = "rgba(150,160,172,0.35)"; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = "#ffd23f"; ctx.font = `700 ${Math.round(ph * 0.42)}px ui-sans-serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(Math.round(app.kmh(state.speedMps)) + "  km/h", px + pw / 2, py + ph * 0.36);
-      ctx.fillStyle = "rgba(200,208,218,0.7)"; ctx.font = `600 ${Math.round(ph * 0.26)}px ui-sans-serif`;
-      ctx.fillText(Math.round(state.rpm) + " rpm", px + pw / 2, py + ph * 0.72);
-    }
-    drawCluster(w, h, dashY, sway);
-    drawWheel(w, h);
+    app.drawf12tdfReview?.(ctx,w,h);
   }
-
-  // instantaneous output (CV) for the driver's screen — reads to 780 at peak
-  function powerPS() {
-    const p = app.engineTorque(state.rpm) * (state.rpm * Math.PI * 2 / 60) * clamp(state.throttle, 0, 1);
-    return clamp(p / 735.5, 0, app.SPEC.peakPowerPS);
-  }
-
-  /* ONE BIG YELLOW TACHOMETER, and two screens. The yellow face is not decoration: it is
-     what Ferrari put in front of a driver who has paid for a V12, and the needle is the
-     instrument the whole car is arranged around. */
-  function drawCluster(w, h, dashY, sway) {
-    const R = Math.min(w, h) * 0.135;
-    const cx = w / 2 + sway, cy = dashY + R * 0.30;
-
-    ctx.save();
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-
-    // the binnacle hood
-    ctx.fillStyle = "#0a0c10";
-    ctx.beginPath();
-    ctx.moveTo(cx - R * 2.5, cy + R * 0.95); ctx.lineTo(cx - R * 2.25, cy - R * 1.12);
-    ctx.quadraticCurveTo(cx, cy - R * 1.42, cx + R * 2.25, cy - R * 1.12);
-    ctx.lineTo(cx + R * 2.5, cy + R * 0.95); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba(150,160,172,0.22)"; ctx.lineWidth = 1.2; ctx.stroke();
-
-    // ---- the two flanking screens
-    const scr = (sx, title, lines) => {
-      const sw2 = R * 1.10, sh2 = R * 1.32;
-      ctx.fillStyle = "#04060a"; roundRect(ctx, sx - sw2 / 2, cy - sh2 / 2, sw2, sh2, R * 0.10); ctx.fill();
-      ctx.strokeStyle = "rgba(140,150,164,0.34)"; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = "rgba(160,170,184,0.75)"; ctx.font = `600 ${Math.round(R * 0.115)}px ui-sans-serif`;
-      ctx.fillText(title, sx, cy - sh2 / 2 + R * 0.17);
-      lines.forEach((ln, i) => {
-        ctx.fillStyle = ln[2] || "#e7edf4";
-        ctx.font = `700 ${Math.round(R * 0.16)}px ui-sans-serif`;
-        ctx.fillText(ln[1], sx, cy - sh2 / 2 + R * 0.46 + i * R * 0.30);
-        ctx.fillStyle = "rgba(150,160,174,0.62)";
-        ctx.font = `600 ${Math.round(R * 0.10)}px ui-sans-serif`;
-        ctx.fillText(ln[0], sx, cy - sh2 / 2 + R * 0.60 + i * R * 0.30);
-      });
-    };
-    // LEFT: the driver's screen. On a prototype the top line is the development ECU,
-    // because it is the only thing about this car that changes what it is.
-    scr(cx - R * 1.62, "VEICOLO", [
-      ["ECU", state.limiter ? "LIMITE 24" : "LIBERO", state.limiter ? "#ffb02e" : "#3ddc84"],
-      ["POTENZA CV", String(Math.round(powerPS()))],
-      ["MARCIA", state.gearMode === "G" ? String(state.curGear) : state.gearMode],
-    ]);
-    // RIGHT: everything that is not driving
-    scr(cx + R * 1.62, "ASSETTO", [
-      ["MANETTINO", state.driveMode === "race" ? "RACE" : state.driveMode === "sport" ? "SPORT" : "WET"],
-      ["G LAT", Math.abs(state.lateralG).toFixed(2)],
-      ["GIRO", state.lap && state.lap.curMs ? app.fmtLap(state.lap.curMs) : "--:--"],
-    ]);
-
-    // ---- THE TACHOMETER
-    const face = ctx.createRadialGradient(cx, cy - R * 0.25, R * 0.1, cx, cy, R);
-    face.addColorStop(0, "#ffe067"); face.addColorStop(0.72, "#f5c518"); face.addColorStop(1, "#d9a600");
-    ctx.fillStyle = face; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = R * 0.055; ctx.strokeStyle = "#15171b";
-    ctx.beginPath(); ctx.arc(cx, cy, R * 0.975, 0, Math.PI * 2); ctx.stroke();
-
-    const A0 = Math.PI * 0.76, A1 = Math.PI * 2.24, MAXK = 10;   // 0..10 x1000
-    const redFrom = (SPEC.redlineRpm / 1000) / MAXK;
-    // the red band: the last thousand, painted ON the face
-    ctx.strokeStyle = "#c81a12"; ctx.lineWidth = R * 0.10;
-    ctx.beginPath(); ctx.arc(cx, cy, R * 0.80, A0 + (A1 - A0) * redFrom, A1); ctx.stroke();
-
-    for (let i = 0; i <= MAXK * 2; i++) {
-      const a = A0 + (A1 - A0) * (i / (MAXK * 2)), big = i % 2 === 0;
-      ctx.strokeStyle = "#15171b"; ctx.lineWidth = big ? R * 0.028 : R * 0.014;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * R * 0.72, cy + Math.sin(a) * R * 0.72);
-      ctx.lineTo(cx + Math.cos(a) * R * 0.87, cy + Math.sin(a) * R * 0.87);
-      ctx.stroke();
-      if (big) {
-        ctx.fillStyle = "#15171b"; ctx.font = `800 ${Math.round(R * 0.155)}px ui-sans-serif`;
-        ctx.fillText(String(i / 2), cx + Math.cos(a) * R * 0.575, cy + Math.sin(a) * R * 0.575);
-      }
-    }
-    // the Cavallino, where Ferrari put it
-    ctx.fillStyle = "#15171b"; ctx.font = `800 ${Math.round(R * 0.13)}px Georgia, serif`;
-    ctx.fillText("Ferrari", cx, cy - R * 0.40);
-    ctx.font = `600 ${Math.round(R * 0.085)}px ui-sans-serif`;
-    ctx.fillText("giri  x1000", cx, cy + R * 0.30);
-
-    // road speed, small, inside the tach — Ferrari treat it as secondary
-    ctx.fillStyle = "#15171b"; roundRect(ctx, cx - R * 0.34, cy + R * 0.40, R * 0.68, R * 0.28, R * 0.05); ctx.fill();
-    ctx.fillStyle = "#ffd23f"; ctx.font = `800 ${Math.round(R * 0.19)}px ui-sans-serif`;
-    ctx.fillText(String(Math.round(app.kmh(state.speedMps))), cx, cy + R * 0.545);
-
-    // the needle
-    const frac = clamp(state.rpm / (MAXK * 1000), 0, 1);
-    const na = A0 + (A1 - A0) * frac;
-    ctx.strokeStyle = "#15171b"; ctx.lineWidth = R * 0.055; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(cx - Math.cos(na) * R * 0.13, cy - Math.sin(na) * R * 0.13);
-    ctx.lineTo(cx + Math.cos(na) * R * 0.80, cy + Math.sin(na) * R * 0.80);
-    ctx.stroke();
-    ctx.fillStyle = "#15171b"; ctx.beginPath(); ctx.arc(cx, cy, R * 0.075, 0, Math.PI * 2); ctx.fill();
-    // the gear, in the hub
-    ctx.fillStyle = "#ffd23f"; ctx.font = `800 ${Math.round(R * 0.11)}px ui-sans-serif`;
-    ctx.fillText(state.gearMode === "G" ? String(state.curGear) : state.gearMode, cx, cy);
-    ctx.restore();
-  }
-
-  /* THE WHEEL. Flat-bottomed, Alcantara, three carbon spokes, and every control on it:
-     the shift LEDs across the top of the rim, the manettino on the lower right, the red
-     starter on the lower left, and the indicators under your thumbs. */
-  function drawWheel(w, h) {
-    const cx = w / 2 + state.shake.x * 0.3, cy = h * 1.16;
-    const R = Math.min(w, h) * 0.34;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(state.steer * 0.9);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-
-    // the rim: round at the top, cut flat across the bottom
-    const rim = R * 0.84, flatY = R * 0.56;
-    const th = Math.acos(clamp(flatY / rim, -1, 1));
-    ctx.lineWidth = R * 0.095; ctx.strokeStyle = "#191b1f";
-    ctx.beginPath(); ctx.arc(0, 0, rim, th, Math.PI - th, true); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-Math.sin(th) * rim, flatY); ctx.lineTo(Math.sin(th) * rim, flatY);
-    ctx.stroke();
-    // an Alcantara rim is matt and slightly paler where the light catches the top
-    ctx.lineWidth = R * 0.030; ctx.strokeStyle = "rgba(196,203,212,0.30)";
-    ctx.beginPath(); ctx.arc(0, 0, rim, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-    // the twelve-o'clock band, in Rosso Corsa
-    ctx.lineWidth = R * 0.052; ctx.strokeStyle = "#c81a12";
-    ctx.beginPath(); ctx.arc(0, 0, rim, Math.PI * 1.470, Math.PI * 1.530); ctx.stroke();
-
-    // ---- THE SHIFT LEDS, across the top of the rim. Five, green to red, and they come on
-    //      in order as the V12 runs out of revs. This is the wheel's job on a Ferrari.
-    const led = clamp((state.rpm - SPEC.redlineRpm * 0.62) / (SPEC.redlineRpm * 0.36), 0, 1);
-    const cols = ["#3ddc84", "#3ddc84", "#ffd23f", "#ff7a1a", "#ff2b1a"];
-    for (let i = 0; i < 5; i++) {
-      const a = Math.PI * 1.36 + (Math.PI * 0.28) * (i / 4);
-      const on = led > (i + 0.5) / 5;
-      ctx.fillStyle = on ? cols[i] : "rgba(255,255,255,0.09)";
-      ctx.beginPath(); ctx.arc(Math.cos(a) * rim, Math.sin(a) * rim, R * 0.028, 0, Math.PI * 2); ctx.fill();
-      if (on) { ctx.save(); ctx.shadowColor = cols[i]; ctx.shadowBlur = R * 0.11; ctx.fill(); ctx.restore(); }
-    }
-
-    // three carbon spokes
-    const sg = ctx.createLinearGradient(-R * 0.4, -R * 0.4, R * 0.4, R * 0.4);
-    sg.addColorStop(0, "#2c3239"); sg.addColorStop(0.5, "#14171c"); sg.addColorStop(1, "#0a0c0f");
-    ctx.strokeStyle = sg; ctx.lineWidth = R * 0.115; ctx.lineCap = "round";
-    [-1, 1].forEach((s) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * R * 0.70, R * 0.30); ctx.stroke(); });
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -R * 0.66); ctx.stroke();
-
-    // the red ENGINE START, lower left — the button you press before anything happens
-    ctx.fillStyle = state.ignition ? "#e0231a" : "#7a1a15";
-    ctx.beginPath(); ctx.arc(-R * 0.48, R * 0.215, R * 0.072, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = R * 0.010; ctx.stroke();
-    ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.round(R * 0.036)}px ui-sans-serif`;
-    ctx.fillText("START", -R * 0.48, R * 0.215);
-
-    // THE MANETTINO, lower right. Five positions and the pointer really moves.
-    {
-      const mx = R * 0.48, my = R * 0.215, mr = R * 0.082;
-      ctx.fillStyle = "#c81a12"; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = R * 0.010; ctx.stroke();
-      const pos = state.driveMode === "race" ? 2 : state.driveMode === "sport" ? 1 : 0;   // WET / SPORT / RACE
-      const ma = -Math.PI * 0.72 + (Math.PI * 1.44) * (pos / 4);
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = R * 0.016; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(ma) * mr * 0.72, my + Math.sin(ma) * mr * 0.72); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = `700 ${Math.round(R * 0.034)}px ui-sans-serif`;
-      ctx.fillText("MANETTINO", mx, my + mr * 1.7);
-    }
-
-    // the indicator thumb buttons, which is where a Ferrari's indicators are
-    ctx.fillStyle = "rgba(230,236,244,0.55)";
-    [-1, 1].forEach((s) => {
-      ctx.beginPath(); ctx.arc(s * R * 0.235, -R * 0.135, R * 0.030, 0, Math.PI * 2); ctx.fill();
-    });
-
-    // the hub, and the horse on it
-    const hg = ctx.createRadialGradient(-R * 0.04, -R * 0.06, R * 0.02, 0, 0, R * 0.20);
-    hg.addColorStop(0, "#2a2f36"); hg.addColorStop(1, "#0b0d10");
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, R * 0.185, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#f5c518"; roundRect(ctx, -R * 0.072, -R * 0.105, R * 0.144, R * 0.185, R * 0.022); ctx.fill();
-    // the horse, drawn small: a rearing shape rather than a letter
-    ctx.fillStyle = "#111";
-    ctx.beginPath();
-    ctx.moveTo(0, -R * 0.085); ctx.lineTo(R * 0.020, -R * 0.040); ctx.lineTo(R * 0.046, -R * 0.026);
-    ctx.lineTo(R * 0.026, R * 0.006); ctx.lineTo(R * 0.036, R * 0.056); ctx.lineTo(0, R * 0.030);
-    ctx.lineTo(-R * 0.036, R * 0.056); ctx.lineTo(-R * 0.022, -R * 0.006); ctx.lineTo(-R * 0.030, -R * 0.048);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#e7edf4"; ctx.font = `700 ${Math.round(R * 0.040)}px ui-sans-serif`;
-    ctx.fillText("F12tdf", 0, R * 0.125);
-    ctx.restore();
-  }
-
   function drawHeadlights(w, h) { const g = ctx.createRadialGradient(w / 2, horizonY, 20, w / 2, h, h * 0.9); g.addColorStop(0, "rgba(220,235,255,0.14)"); g.addColorStop(0.4, "rgba(200,220,245,0.06)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.fillStyle = g; ctx.fillRect(0, horizonY - 30, w, h); ctx.restore(); }
   function drawTelemetry(w, h) {
     ctx.save();
@@ -4575,5 +4340,462 @@ function startingDefaults(){
 }
 startingDefaults();
 </script><!-- END MUCS starting defaults -->
+<script type="module" id="review-art-f12tdf">// Shared drawing primitives only. Each car has its own authored geometry.
+function reviewPaint(ctx,app,key){
+ const P=(d,f,s,lw=1)=>{const p=new Path2D(d);if(f){ctx.fillStyle=f;ctx.fill(p);}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke(p);}};
+ const C=(x,y,r,f,s,lw=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke();}};
+ const R=(x,y,w,h,r,f,s,lw=1)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke();}};
+ const T=(v,x,y,n=9,c='#d8e3e4',align='center',weight='400')=>{ctx.font=`${weight} ${n}px Arial`;ctx.textAlign=align;ctx.fillStyle=c;ctx.fillText(String(v),x,y);};
+ const G=(x1,y1,x2,y2,cs)=>{const g=ctx.createLinearGradient(x1,y1,x2,y2);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g;};
+ const bolt=(x,y,r=2.4)=>{C(x,y,r,'#95a0a1','#18242b',.5);P(`M${x-r*.5} ${y}h${r}`,null,'#29363e',.75);};
+ const weave=()=>{const k=key+'Carbon';if(!app[k]){const a=document.createElement('canvas');a.width=a.height=8;const q=a.getContext('2d');q.fillStyle='#141b20';q.fillRect(0,0,8,8);for(let i=-8;i<16;i+=4){q.strokeStyle='#2a343b';q.lineWidth=2;q.beginPath();q.moveTo(i,0);q.lineTo(i+8,8);q.stroke();q.strokeStyle='#344047';q.lineWidth=.35;q.stroke();}app[k]=ctx.createPattern(a,'repeat');}return app[k];};
+ return{P,C,R,T,G,bolt,carbon:weave()};
+}
+
+// Drawing and input share the same design coordinates. The wheel has its own
+// rotation so the physical switches remain clickable while cornering.
+function cabinDrawing(ctx,w,h,s,app,key,overview,wheelY){
+  const ink=reviewPaint(ctx,app,key);
+  const scale=Math.min(w/1440,h/900)*(overview?.995:.865);
+  const ox=w*(key==='rx7'?(overview?.70:.6):(overview?.30:.4)),oy=h*(overview?.257:.72);
+  const angle=(s.steer||0)*.94,hot=[];
+  ctx.save();
+  ctx.translate(ox,oy);
+  ctx.scale(scale,scale);
+  function hit(key,x,y,width,height,label,wheel=false){
+    hot.push({key,x,y,w:width,h:height,label,wheel});
+  }
+  function stitch(d,color,width=1){
+    ctx.save();
+    ctx.setLineDash([2.6,3]);
+    ink.P(d,null,color,width);
+    ctx.restore();
+  }
+  function wheel(fn){
+    ctx.save();
+    ctx.translate(0,wheelY);
+    ctx.rotate(angle);
+    fn();
+    ctx.restore();
+  }
+  function finish(top){
+    ctx.restore();
+    app[key+'ReviewLayout']={ox,oy,scale,wheelY,angle,hot,overview,topY:oy+top*scale};
+  }
+  return {...ink,hit,stitch,wheel,finish};
+}
+function instrumentPoint(layout,hit){
+  const {ox,oy,scale,wheelY,angle}=layout;
+  let x=hit.x+hit.w/2,y=hit.y+hit.h/2;
+  if(hit.wheel){
+    const a=x;
+    x=a*Math.cos(angle)-y*Math.sin(angle);
+    y=a*Math.sin(angle)+y*Math.cos(angle)+wheelY;
+  }
+  return {x:ox+x*scale,y:oy+y*scale};
+}
+function fitControls(layer,layout,perform){
+  const signature=layout.hot.map(t=>t.key+t.label).join('|');
+  const position=[layout.ox,layout.oy,layout.scale,layout.angle].join('/');
+  if(layer.dataset.targets===signature&&layer._position===position)return;
+  layer._position=position;
+  if(layer.dataset.targets!==signature){
+    layer.dataset.targets=signature;
+    layer.replaceChildren();
+    for(const target of layout.hot){
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.action=target.key;
+      button.setAttribute('aria-label',target.label);
+      button.title=target.label;
+      button.onclick=()=>perform(target.key);
+      layer.append(button);
+    }
+  }
+  layout.hot.forEach((target,i)=>{
+    const button=layer.children[i];
+    const {x,y}=instrumentPoint(layout,target);
+    const width=target.w*layout.scale,height=target.h*layout.scale;
+    button.style.width=width+'px';
+    button.style.height=height+'px';
+    button.style.transform='translate('+(x-width/2)+'px,'+(y-height/2)+'px) rotate('+(target.wheel?layout.angle:0)+'rad)';
+  });
+}
+function installCockpit(app,key,draw,art,features){
+  const s=app.state,el=app.el;
+  const style=document.createElement('style');
+  style.textContent=`
+  .panel-exterior,.panel-cockpit{width:min(600px,calc(100vw - 24px))!important}
+  #exteriorArt{height:262px!important}
+  #engineBay{height:auto!important;aspect-ratio:1200/700;background:#0c131a}
+  #engineBay:before,#engineBay:after{display:none}
+  #exteriorArt svg,#engineBay>svg{width:100%;height:100%;display:block}
+  #reviewEngineCover{transition:opacity .3s}
+  #cabinArt{height:auto;position:relative}
+  #reviewCabin{display:block;width:100%;aspect-ratio:1380/850}
+  .cabinSurface{position:relative;overflow:hidden}
+  #reviewButtons,#cabinButtons{pointer-events:none;inset:0;position:absolute}
+  #reviewButtons{position:fixed;z-index:5;overflow:hidden}
+  body:not(.view-drive) #reviewButtons{display:none}
+  #reviewButtons button,#cabinButtons button{
+    min-height:0;min-width:0;border:0;border-radius:4px;background:transparent;
+    transition:none;position:absolute;left:0;top:0;pointer-events:auto;padding:0
+  }
+  #reviewButtons button:hover,#cabinButtons button:hover{background:#fff3;outline:1px solid #f5f8ff7a}
+  #reviewButtons button:focus-visible,#cabinButtons button:focus-visible{outline:2px solid #f9bd70}
+  .panel-engine h2{min-width:125px}
+  .panel-engine .panel-title{align-items:start}
+  #exteriorArt [data-ex-door],#exteriorArt [data-ex-body],#exteriorArt [data-far-door],#exteriorArt [data-ex-roof]{
+    transition:transform .65s ease,opacity .32s
+  }
+  @media(min-width:760px){
+    .topbar{padding-right:92px}
+    .view-drive .bottombar{
+      position:fixed;inset:auto 8px 8px;grid-template-columns:24% 1fr 26%!important;
+      padding:0;pointer-events:none;gap:5px;align-items:end
+    }
+    .view-drive .bottombar>section{padding:6px;gap:5px;pointer-events:auto;background:#0a1019d9}
+    .view-drive .console{grid-row:2;grid-column:1;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .view-drive .console #hornBtn{grid-column:span 2}
+    .view-drive .telepad{grid-row:1;grid-column:1;grid-template-columns:1fr auto}
+    .view-drive .telepad .small{font-size:9px}
+    .view-drive .tele-actions{grid-template-columns:repeat(3,minmax(36px,1fr));gap:3px}
+    .view-drive .tele-actions #assistBtn{grid-column:span 1}
+    .view-drive .gforce{height:43px}
+    .view-drive .bottombar button{min-height:29px;font-size:clamp(10px,.81vw,12px);padding:4px;letter-spacing:0}
+    .view-drive .bottombar .toggle{text-align:center;padding:4px}
+    .view-drive .bottombar .toggle::before{display:none}
+    .view-drive .gearbox{grid-column:3;grid-row:1/3;grid-template-columns:1fr}
+    .view-drive .gearbox .cluster{grid-template-columns:repeat(4,1fr);gap:5px}
+    .view-drive .pedals{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .view-drive .pedal{min-height:45px;font-size:10px;padding:4px}
+    .view-drive #gpsUnit[data-mode=dashboard]{left:auto!important;right:9px;top:auto!important;bottom:108px;width:24vw!important;height:clamp(106px,calc(28vh - 107px),180px)!important}
+    .view-drive .toast{bottom:34vh;pointer-events:none}
+    .view-drive .drive-help{font-size:11px}
+  }
+  @media(min-width:760px) and (max-height:759px){
+    .view-drive #gpsUnit[data-mode=dashboard]{bottom:40vh;width:24vw!important;height:132px!important}
+    .view-drive .telepad{padding:3px}
+    .view-drive .telepad .gforce,.view-drive .telepad .small{display:none}
+    .view-drive .telepad .tele-actions{grid-template-columns:repeat(5,1fr)}
+  }
+  @media(min-width:760px) and (max-width:1100px){
+    .topbar{grid-template-columns:210px 1fr!important;gap:5px;padding:6px 90px 6px 6px}
+    .brand{padding:8px;min-height:0}.brand p{display:none}.brand .mark{height:30px;width:32px;margin-right:7px}
+    .brand h1{font-size:14px}.tabs,.quick{padding:4px;gap:4px}
+    .tabs button{flex-basis:62px;font-size:11px;padding:4px}
+    .quick{grid-column:1/-1;justify-self:end}.quick button{font-size:11px;padding:4px 8px}
+    .hud{top:5px!important;width:224px;padding:8px}.hud .speed{font-size:46px}
+    .mode-panel{left:auto;right:8px;max-height:65vh}
+    .bottombar{grid-template-columns:1fr 1fr 1fr!important;gap:4px;padding:0 6px 6px}
+    .bottombar>section{padding:5px;gap:4px}.bottombar button{min-height:25px;font-size:10px;padding:4px}
+    .gearbox .cluster{grid-template-columns:repeat(2,30px);gap:3px}
+    .console{grid-template-columns:repeat(3,1fr)}.pedal i{display:none}
+    .view-drive .telepad .small{display:none}.view-drive .gforce{height:56px}
+    .view-drive .tele-actions{grid-template-columns:repeat(3,minmax(29px,1fr))}
+    .readout-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  `;
+  document.head.append(style);
+  const actions={
+    power:()=>app.setIgnition(!s.ignition),up:()=>app.paddleUp(),down:()=>app.paddleDown(),
+    drive:()=>app.setGear('G',1),reverse:()=>app.setGear('R'),neutral:()=>app.setGear('N'),
+    driverDoor:()=>app.toggleDoor('driver'),passengerDoor:()=>app.toggleDoor('passenger'),
+    lights:()=>app.toggleLights(),cool:()=>app.setToggle('cool'),esc:()=>app.toggleEsc(),
+    lift:()=>app.toggleLift(),aero:()=>app.toggleAero(),belt:()=>app.latchHarness(),
+    horn:()=>{app.hornOn();setTimeout(()=>app.hornOff(),170);},
+    ...features.controls(app)
+  };
+  const perform=action=>actions[action]();
+  app[key+'Action']=perform;
+  el.exteriorArt.innerHTML=art.exterior;
+  el.engineBay.innerHTML=art.engine;
+  el.paintStatus.textContent=features.paint;
+  el.cockpitStatus.textContent=features.cabin;
+  const cover=el.engineBay.querySelector('#reviewEngineCover');
+  const coverBtn=document.getElementById('coverBtn');
+  el.engineBay.style.cursor='pointer';
+  el.engineBay.title='Toggle '+features.cover;
+  el.engineBay.onclick=()=>coverBtn.click();
+  coverBtn.addEventListener('click',()=>{
+    app.showToast(features.cover[0].toUpperCase()+features.cover.slice(1)+(s.engineCoverOpen?' raised.':' lowered.'));
+  });
+  document.querySelector('.key-card p').textContent=features.intro;
+  document.getElementById('doorAllBtn').title=features.doorName;
+  const start=document.getElementById('startBtn');
+  start.addEventListener('click',()=>app.showToast(features.start+' ready. Press E for drive, then W or ↑.'));
+  const surface=document.createElement('div'),canvas=document.createElement('canvas');
+  canvas.id='reviewCabin';
+  canvas.setAttribute('aria-label',features.cabin);
+  surface.className='cabinSurface';
+  const cockpit=document.createElement('div'),drive=document.createElement('div');
+  cockpit.id='cabinButtons';drive.id='reviewButtons';
+  surface.append(canvas,cockpit);
+  document.body.append(drive);
+  const bar=document.createElement('div');
+  bar.className='control-grid';
+  for(const [action,label] of features.shortcuts){
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.onclick=()=>perform(action);
+    bar.append(button);
+  }
+  el.cabinArt.replaceChildren(surface,bar);
+  const rims=[...el.exteriorArt.querySelectorAll('[data-review-wheel]')];
+  const lamps=[...el.exteriorArt.querySelectorAll('[data-ex-lamp]')];
+  const tails=[...el.exteriorArt.querySelectorAll('[data-ex-tail]')];
+  const body=el.exteriorArt.querySelector('[data-ex-body]');
+  const door=el.exteriorArt.querySelector('[data-ex-door]');
+  const far=el.exteriorArt.querySelector('[data-far-door]');
+  const wing=el.exteriorArt.querySelector('[data-ex-wing]');
+  const roof=el.exteriorArt.querySelector('[data-ex-roof]');
+  const nearSide=features.nearSide||'driver';
+  const farSide=nearSide==='driver'?'passenger':'driver';
+  door.style.transformOrigin=features.hinge;
+  door.style.cursor='pointer';
+  door.onclick=()=>app.toggleDoor(nearSide);
+  function animateExterior(){
+    const direction=key==='slr300'?1:-1;
+    for(const rim of rims)rim.setAttribute('transform','rotate('+direction*s.wheelRotation+')');
+    for(const lamp of lamps)lamp.style.opacity=s.lights?'1':'.3';
+    for(const tail of tails)tail.style.opacity=s.brake>.05?'1':'.55';
+    door.style.transform=s.doors[nearSide]?features.doorTransform:'none';
+    if(far)far.style.opacity=s.doors[farSide]?'1':'0';
+    if(roof)roof.style.opacity=s.rsRoofOff?'0':'1';
+    if(wing&&key==='agera')wing.setAttribute('transform','rotate('+(-13*(s.aeroDeploy||0))+' 1036 132)');
+    if(key==='u9')body.style.transform='translateY('+(-9*s.rideHeight)+'px)';
+    if(key==='agera')body.style.transform=s.rideHeight===1?'rotate(.8deg) translateY(-12px)':'none';
+  }
+  function drawOverview(){
+    const w=canvas.clientWidth;
+    if(!w)return;
+    const h=w*850/1380,r=Math.min(3,Math.max(2,devicePixelRatio));
+    if(canvas.width!==Math.round(w*r)){
+      canvas.width=Math.round(w*r);
+      canvas.height=Math.round(h*r);
+    }
+    const ctx=canvas.getContext('2d');
+    ctx.setTransform(r,0,0,r,0,0);
+    const sky=ctx.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#93a7ad');sky.addColorStop(.22,'#d2d0c0');
+    sky.addColorStop(.4,key==='slr300'?'#240f14':'#0e1218');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    draw(ctx,w,h,s,app,true);
+    app[key+'CabinLayout']=app[key+'ReviewLayout'];
+    fitControls(cockpit,app[key+'CabinLayout'],perform);
+  }
+  app['draw'+key+'Review']=(ctx,w,h)=>{
+    draw(ctx,w,h,s,app);
+    app[key+'DriveLayout']=app[key+'ReviewLayout'];
+  };
+  const update=app.updateUi;
+  app.updateUi=function(...args){
+    update.apply(app,args);
+    const label=(s.engineCoverOpen?'Lower ':'Raise ')+features.cover;
+    if(coverBtn.textContent!==label)coverBtn.textContent=label;
+    cover.style.opacity=s.engineCoverOpen?'0':'.73';
+    const view=document.body.classList;
+    if(view.contains('view-exterior'))animateExterior();
+    if(view.contains('view-cockpit'))drawOverview();
+    if(view.contains('view-drive')&&app[key+'DriveLayout'])fitControls(drive,app[key+'DriveLayout'],perform);
+    features.update?.(app);
+  };
+  app.reviewArtwork={key,version:'coachbuilt-interactive-v1',ready:true};
+}
+
+const insetStyle=document.createElement('style');
+insetStyle.textContent=`
+ @media(min-width:760px){
+   .view-drive #toast,.view-drive .toast{bottom:auto;top:26vh;min-width:0;width:max-content;max-width:39vw;padding:7px 12px;font-size:12px}
+   body:not(.view-drive) .toast{left:21%;bottom:24vh;min-width:0;width:32vw}
+ }
+`;
+document.head.append(insetStyle);
+function station(ctx,w,h,s,app,id,overview,wy){
+ const ink=cabinDrawing(ctx,w,h,s,app,id,overview,wy);
+ const {P,C,R,G,T,hit,bolt,stitch,carbon}=ink;
+ const metal=G(0,-26,8,29,['#757d85','#e2e6e9','#88929b','#444951','#a4b1bc']),dark='#0c1015',speed=Math.round(Math.abs(s.speedMps)*3.6),gear=s.gearMode==='G'?s.curGear:s.gearMode;
+ const key=(id,x,y,w,h,title,on=false,rot=false,accent='#bde7ff')=>{
+   R(x,y,w,h,Math.min(5,h*.23),G(x,y,x,y+h,on?['#52616a','#1f3441']:['#393e43','#14191e']),on?accent:'#666e76',1);
+   T(title,x+w/2,y+h*.64,Math.min(h*.4,w*1.43/title.length,10),on?accent:'#e2e8ec','center','600');
+   hit(id,x,y,w,h,title,rot);
+ };
+ function vent(x,y,w,h){
+   R(x,y,w,h,5,dark,metal,2);
+   for(let j=5;j<h-2;j+=5)P('M'+(x+4)+' '+(y+j)+'h'+(w-8),null,'#59636d',1.7);
+   R(x+w*.39,y+h*.42,w*.22,4,1,metal);
+ }
+ function grip(d,color){P(d,null,'#07090c',31);P(d,null,G(-64,-139,43,132,['#44494e','#14181e','#313439','#16191c']),25);stitch(d,color,1.7)}
+ function pedal(x,y,n){for(let i=0;i<n;i++){R(x+51*i,y,29,45,4,metal);for(let j=0;j<5;j++)R(x+51*i+3,y+5+j*8,23,4,2,dark)}}
+ if(overview){
+   R(-485,-40,1550,730,0,'#0b0e13');
+   ctx.save();if(id==='rx7')ctx.translate(-648,0);
+   P('M-488-22L-279-233H881L1110-22H950L805-198H-218L-365-18Z',carbon,'#535962',4);
+   R(226,-205,170,39,10,dark,'#404952',2);R(232,-201,158,29,8,G(0,-201,0,-172,['#7d949e','#e4dad0','#585e5c']));
+   ctx.restore();
+ }
+ return {...ink,key,vent,grip,pedal,metal,dark,speed,gear};
+}
+function seat(ctx,ink,x,y,shade,trim,style,s){
+ const {P,R,T,G,C,hit,stitch,metal,carbon}=ink;
+ ctx.save();ctx.translate(x,y);
+ const bucket=style!=='road',flare=style==='RECARO'?156:130;
+ const outer='M-120 330Q-'+flare+' 204 -114 145L-78 69Q-84 5-54 0H54Q84 5 78 69L114 145Q'+flare+' 204 120 330Q0 368-120 330Z';
+ P(outer,G(-137,0,137,0,['#11151c',shade,'#202329',shade,'#10141a']),trim,2);
+ P('M-76 295L-65 165-40 99Q0 83 40 99L65 165 76 295Q0 316-76 295Z',bucket?carbon:shade,'#17171b',2);
+ for(const a of[-1,1]){
+   stitch('M'+(a*89)+' 313l'+(-a*12)+'-159 '+(-a*27)+'-66',trim,2);
+   if(bucket)R(a*34-20,51,40,17,6,'#04080d',metal,2);
+   if(s.harness&&x<100&&bucket)P('M'+(a*33)+' 63l'+(-a*19)+' 192',null,trim,19);
+ }
+ if(style==='road')for(let j=0;j<7;j++)P('M-62 '+(163+j*18)+'q62 12 124 0',null,'#512620',2);
+ if(style==='RECARO')T('RECARO',0,36,13,'white','center','700');
+ if(s.harness&&x<100){P(bucket?'M-99 256h198':'M-93 70L87 281',null,bucket?trim:'#25262a',20);C(bucket?0:87,bucket?256:281,15,metal);}
+ ctx.restore();if(x<100)hit('belt',x-90,y+94,180,210,'Harness');
+}
+// The same dial projection is used for gauge faces and moving needles.
+function scaleDial(ctx,q,x,y,r,value,max,step,marks,opts={}){
+ const {P,T,G,R,C,metal}=q,ink=opts.ink||'#eee',face=opts.face||'#111720',start=opts.start??132,span=opts.span??276;
+ const pos=n=>(start+n/max*span)*Math.PI/180;
+ C(x,y,r,'#050709');C(x,y,r*.966,metal);C(x,y,r*.915,face,'#121519',1.5);
+ for(let j=0;j<=Math.round(max/step)*marks;j++){
+  const n=j*step/marks,a=pos(n),col=n>=(opts.limit??Infinity)?'#ee372d':ink;
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  R(r*(j%marks?.805:.725),-r*.014,r*(j%marks?.065:.15),r*(j%marks?.019:.038),.3,col);ctx.restore();
+  if(j%marks===0)T(opts.numbers?.[j/marks]??(+n.toFixed(1)),x+r*.58*Math.cos(a),y+r*.58*Math.sin(a)+r*.06,opts.font||r*.175,col,'center','600');
+ }
+ const a=pos(Math.min(max,Math.max(0,value)));
+ ctx.save();ctx.translate(x,y);ctx.rotate(a);P('M'+(-r*.16)+' -2L'+r*.86+' 0 '+(-r*.16)+' 2Z',opts.needle||'#ff4825');ctx.restore();
+ C(x,y,r*.095,metal,'#282931',1);
+ if(opts.tag)T(opts.tag,x,y+r*.46,Math.max(6,r*.122),ink);
+}
+function lathe(ctx,q,x,y,r,label,on,accent){
+ const {P,C,T,metal,dark}=q;
+ C(x,y,r+1,dark);C(x,y,r,metal);C(x,y,r-3,dark);
+ for(let j=0;j<24;j++){const a=j*Math.PI/12;C(x+(r-1)*Math.sin(a),y+(r-1)*Math.cos(a),.78,'#4c4c4c')}
+ T(label,x,y+3,Math.min(10,r*1.9/label.length),on?accent:'#e2e1df','center','bold');
+ C(x,y-r*.56,1.7,on?accent:'#747477')
+}
+
+const modes=['WET','SPORT','RACE','CT OFF','ESC OFF'];
+const position=s=>s.driveMode==='wet'?0:s.driveMode==='sport'?1:!s.esc?4:!s.tractionControl?3:2;
+const vehicleFeatures={
+ intro:'The red manettino cycles Wet, Sport, Race, CT Off and ESC Off. Tap the two TFTs independently. TDF or Z releases the museum limiter. AUTO switches the paddles between automatic and manual.',
+ doorName:'Both doors',hinge:'476px 155px',doorTransform:'skewY(10deg) scaleX(.31)',
+ paint:'Giallo triplo strato · carbon Aero Bridge · triple louvres',cabin:'F12tdf · manettino · F1 bridge · Alcantara',cover:'carbon spine',start:'F140 FC',
+ shortcuts:[['mode','Manettino'],['damp','Bumpy road'],['vsm','Race aero'],['tdf','TDF limiter'],['auto','Auto / manual'],['launch','Launch']],
+ controls:a=>{
+  const s=a.state;
+  return {mode:()=>{const i=(position(s)+1)%5;a.setMode(['wet','sport','race','race','race'][i]);s.esc=i<4;s.tractionControl=i<3;a.showToast('Manettino · '+modes[i])},
+    damp:()=>{s.softRide=!s.softRide;a.showToast(s.softRide?'Bumpy road damping':'Manettino damping')},vsm:()=>a.toggleRaceAero(),
+    tdf:()=>a.toggleLimiter(),left:()=>s.tdfPage=((s.tdfPage||0)+1)%3,right:()=>s.tdfRight=((s.tdfRight||0)+1)%3,
+    auto:()=>{s.paddleOnly=!s.paddleOnly;a.showToast(s.paddleOnly?'Manual · use paddles or E and Q':'Automatic shifts')},
+    launch:()=>a.armLaunch(),valve:()=>a.toggleExhaust(),shift:()=>a.setToggle('shifterLight'),heat:()=>a.setToggle('heat'),lamp:()=>a.setToggle('ambient'),
+    passenger:()=>s.extraTFT=!s.extraTFT}
+ },
+ update:a=>{if(!document.body.classList.contains('view-exterior'))return;
+  const art=a.el.exteriorArt,s=a.state;
+  art.querySelector('[data-ex-body]').style.transform=s.rideHeight===1?'translateY(-8px) rotate(.35deg)':'none';
+  art.querySelector('[data-ex-wing]').setAttribute('transform','rotate('+(-8*(s.aeroDeploy||0))+' 1092 150)');
+  art.querySelector('[data-flap]').setAttribute('transform','rotate('+(s.raceAero?18:0)+' 115 270)')
+ }
+};
+function drawCockpit(ctx,w,h,s,app,overview){
+ const q=station(ctx,w,h,s,app,'f12tdf',overview,124),{P,R,C,G,T,metal,dark,carbon,stitch,hit,wheel,finish,gear,speed,key,bolt}=q;
+ const gold='#ffd224',red='#ee2b22',suede=G(0,-122,0,216,['#595959','#212329','#34363a','#15171c','#07090c']);
+ const lever=position(s),left=s.tdfPage||0,right=s.tdfRight||0;
+ P('M-1110-31Q-602-94-257-78L-181-115Q-123-145-44-146H95Q157-143 227-78L451-69Q702-115 1056-45L1238 677H-1110Z',suede);
+ P('M-940-37L-287-51-198 28 151 34 238-54 562-49 727-82 1044-31 906 54 448 107 246 163 90 65-756 47Z',carbon,metal,2);
+ stitch('M-788-60L-272-70-185-106Q-108-151 85-137Q173-127 233-71L460-61Q744-101 1033-32',gold,1.8);
+ P('M-512 33L-179 45M222 158Q636 48 951 55',null,gold,3);
+ function turbine(x,y,r){
+  C(x,y,r+4,carbon,dark,3);C(x,y,r,metal);C(x,y,r-4,dark);C(x,y,r-8,null,'#66686a',1.2);
+  for(let j=0;j<10;j++){ctx.save();ctx.translate(x,y);ctx.rotate(j*Math.PI/5);P('M-3-6L-11-'+(r-9)+'L0-'+(r-7)+'L4-5Z',metal);ctx.restore()}
+  C(x,y,r*.25,metal);C(x,y,r*.16,dark);R(x-2,y-r*.22,4,r*.44,1,metal)
+ }
+ for(const x of[-284,248,367,830])turbine(x,-10,43);
+ P('M-219-53L-179-111Q-89-150 97-137L181-108 213-62 172 8H-184Z',dark,'#606266',3);
+ function monitor(x,label,value,foot,fill){
+  R(x-54,-100,108,81,7,'#101920','#879092',1.5);
+  P('M'+(x-45)+' -81h90',null,gold,1);T(label,x,-86,9,gold);
+  T(value,x,-52,19,'white','center','bold');T(foot,x,-33,9);
+  R(x-44,-26,88*Math.max(0,Math.min(1,fill)),3,1,gold)
+ }
+ const pageA=[['ENGINE',Math.round(s.oilTempC)+' °C','OIL',s.oilTempC/145],['BRAKES',Math.round(s.brakeTempC)+' °C','DISC',s.brakeTempC/780],['AERO',Math.round(s.downforceN)+' N',s.raceAero?'RACE':'ROAD',s.downforceN/5000]][left];
+ const pageB=[['SPEED',speed+'','km/h',speed/340],['LATERAL',s.lateralG.toFixed(2)+' g',modes[lever],Math.abs(s.lateralG)/2],['TRIP',(s.distanceM/1000).toFixed(2),'km',s.throttle]][right];
+ monitor(-123,...pageA);monitor(123,...pageB);
+ hit('left',-176,-101,104,78,'Left TFT');hit('right',70,-101,104,78,'Right TFT');
+ scaleDial(ctx,q,0,-81,68,s.rpm/1000,10,1,5,{face:gold,ink:'#201b12',limit:8.9,needle:'#c5291b',start:142,span:290,font:12});
+ R(-14,-66,28,27,3,dark);T(gear,0,-44,24,'white','center','bold');
+ T('rpm × 1000',0,-104,7,dark);T(s.paddleOnly?'MAN':'AUTO',0,-30,7,dark);
+ R(458,-49,261,65,9,metal);R(462,-45,252,57,6,dark);
+ T('F12',508,-6,26,'white','center','bold');T('tdf',550,-6,19,gold);
+ T(s.extraTFT?Math.round(s.rpm)+' rpm':speed+' km/h',640,-9,18,ivory());
+ function ivory(){return s.limiter?'#fca449':'#def0f4'}
+ hit('passenger',460,-42,78,52,'Passenger readout');
+ const pods=[[-201,-4,'lights','LED',s.lights],[-202,51,'lift','LIFT',s.rideHeight===1],[-196,106,'lamp','MAP',s.ambient],[183,25,'tdf','TDF',!s.limiter],[183,83,'vsm','AERO',s.raceAero]];
+ for(const [x,y,id,n,on]of pods){lathe(ctx,q,x,y,21,n,on,gold);hit(id,x-23,y-23,46,46,n)}
+ P('M230 53H417L405 126 251 154Z',suede,metal,2);
+ for(const [x,y,id,t,on]of[[266,96,'heat','HEAT',s.heat],[324,88,'cool','A/C',s.cool],[382,81,'valve','EXH',s.exhaustValve]]){
+   lathe(ctx,q,x,y,24,t,on,gold);hit(id,x-24,y-25,48,50,t)
+ }
+ // Aluminium bridge over the open carbon centre tunnel.
+ P('M244 169L427 131 498 641H192Z',carbon,'#191e25',4);
+ P('M258 277L276 190Q297 141 422 154L409 226Q325 204 292 278Z',metal,dark,3);
+ P('M258 264Q276 157 417 157L409 204Q321 190 288 275Z',carbon,metal,2);
+ for(const [x,y,id,n,on] of [[286,239,'reverse','R',gear==='R'],[324,195,'auto','AUTO',!s.paddleOnly],[384,181,'launch','PS',s.launchArmed]]){
+  lathe(ctx,q,x,y,21,n,on,gold);hit(id,x-23,y-21,46,42,id==='launch'?'Launch control':n)
+ }
+ key('neutral',343,229,41,29,'N',gear==='N');key('drive',390,229,41,29,'D',+gear>0);
+ for(const x of overview?[-276,922]:[-204,506]){
+   P('M'+(x-36)+' 142l71-12-11 22-51 9Z',dark,metal,2);
+   P('M'+(x-24)+' 146l46-8',null,'#bd392a',6);hit(x<0?'driverDoor':'passengerDoor',x-36,126,72,41,'Door loop')
+ }
+ if(overview){
+   q.pedal(-49,167,2);
+   for(const x of[-273,926]){
+    P('M'+(x-76)+' 186l137-18 16 380-120 27Z',carbon,metal,2);
+    R(x-45,235,90,27,9,suede);C(x,392,48,dark,metal,3);for(let j=0;j<8;j++)C(x,392,8+j*5,null,'#49515a',2)
+   }
+   for(const x of [0,680]){
+    ctx.save();ctx.translate(x,259);
+    P('M-137 268L-148 176-91 94-60 16Q0-19 60 16L91 94 148 176 137 268 99 338H-99Z',carbon,'#636462',4);
+    P('M-103 310Q-149 231-116 166L-48 79-51 24H51L48 79 116 166Q149 231 103 310Z',suede,gold,2);
+    for(let i=-3;i<4;i++)R(i*17-6,115,12,160,6,'#1e2024','#494d4e',1);
+    for(const d of [-1,1]){R(35*d-24,80,48,19,8,dark,metal,2);stitch('M'+d*73+' 140l'+d*18+' 144',gold,2)}
+    T('F12tdf',0,51,14,gold,'center','700');
+    if(s.harness&&!x)P('M-98 92L78 289',null,'#c83a2c',23);ctx.restore()
+   }
+   R(256,307,167,254,28,suede,dark,4);stitch('M269 530V329H410V530Z',gold,2);
+   P('M276 390H405',null,metal,2);T('F E R R A R I',339,373,15,metal);
+   hit('belt',-85,350,176,184,'Belt')
+ }
+ // Column-mounted paddles remain stationary as the wheel turns.
+ for(const d of[-1,1]){
+   ctx.save();ctx.translate(0,124);ctx.scale(d,1);P('M89-28L103-114 124-103 118 48 91 89Z',carbon,metal,2);ctx.restore();
+   T(d===1?'UP':'DOWN',d*105,58,9);hit(d===1?'up':'down',d*107-18,26,36,56,d===1?'Right paddle':'Left paddle')
+ }
+ wheel(()=>{
+  const rim='M-83 106C-141 83-172-47-94-103Q-17-159 78-115C172-65 151 66 84 106Q0 127-83 106Z';
+  q.grip(rim,gold);
+  P('M-99-102Q-16-153 81-112',null,carbon,25);
+  for(let i=0;i<9;i++)C(-52+i*13,-126+Math.pow(i-4,2)*.47,4,s.shifterLight&&s.rpm>5500+i*392?(i>5?'#47acff':'#fd2813'):'#3a3031','#110f10',1.3);
+  hit('shift',-54,-135,108,21,'Shift LEDs',true);
+  P('M-136-18L-52-22 0-43 52-22 132-18 118 21 54 42 28 113H-28L-54 42-118 21Z',carbon,metal,3);
+  P('M-53-25Q0-65 53-25L43 26 0 65-43 26Z',suede,dark,2);
+  C(0,0,29,gold,dark,2);
+  P('M-15-17L-11-19-10-23-7-20Q0-20 4-13L7-7 10-5Q17-6 15-14L20-18Q24-8 17-4L12-1Q18 8 10 11L15 19 13 21 5 12 7 8 1 11-3 21H-8L-4 17-4 9 1 6-6-1-11-4-14 2-18 0-13-9-7-8-10-12-16-10-19-12Z',dark);
+  hit('horn',-37,-31,74,75,'Horn',true);
+  C(-87,12,24,red,metal,3);T('ENGINE',-87,10,8);T('START',-87,20,8);hit('power',-112,-11,50,50,'Engine start',true);
+  C(87,13,25,metal);C(87,13,21,dark);
+  ctx.save();ctx.translate(87,13);ctx.rotate((lever-2)*.63);P('M-6 12L-4-20H4L7 12Z',red,'#e37c5b',1);ctx.restore();
+  T(modes[lever],86,-20,9,gold);hit('mode',60,-11,54,50,'Manettino',true);
+  key('damp',-25,70,50,26,'DAMP',s.softRide,true,gold);
+ });
+ finish(-149)
+}
+
+if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.F12App?.updateUi)await new Promise(r=>setTimeout(r,20));
+    installCockpit(window.F12App,'f12tdf',drawCockpit,{"exterior":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 430\" role=\"img\" aria-label=\"Ferrari F12tdf · Aero Bridge and slotted rear haunches\"><defs><linearGradient id=\"f12tdfex-alloy\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#aeb8bd\"/><stop offset=\"0.22\" stop-color=\"#637481\"/><stop offset=\"0.37\" stop-color=\"#dce2e2\"/><stop offset=\"0.53\" stop-color=\"#889ca9\"/><stop offset=\"0.75\" stop-color=\"#334551\"/><stop offset=\"1\" stop-color=\"#8595a1\"/></linearGradient><linearGradient id=\"f12tdfex-rubber\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#29343c\"/><stop offset=\"0.32\" stop-color=\"#141d24\"/><stop offset=\"0.53\" stop-color=\"#35434b\"/><stop offset=\"1\" stop-color=\"#090e14\"/></linearGradient><linearGradient id=\"f12tdfex-glazing\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#919998\"/><stop offset=\"0.28\" stop-color=\"#3e565e\"/><stop offset=\"0.57\" stop-color=\"#172838\"/><stop offset=\"0.7\" stop-color=\"#273e4a\"/><stop offset=\"1\" stop-color=\"#0d1721\"/></linearGradient><linearGradient id=\"f12tdfex-darkRim\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#626d78\"/><stop offset=\"0.27\" stop-color=\"#293745\"/><stop offset=\"0.49\" stop-color=\"#4b5461\"/><stop offset=\"0.75\" stop-color=\"#151c26\"/><stop offset=\"1\" stop-color=\"#697785\"/></linearGradient><radialGradient id=\"f12tdfex-tyre\"><stop offset=\".68\" stop-color=\"#0b1017\"/><stop offset=\".84\" stop-color=\"#39434d\"/><stop offset=\".96\" stop-color=\"#141b21\"/><stop offset=\"1\" stop-color=\"#070c12\"/></radialGradient><radialGradient id=\"f12tdfex-shadow\"><stop stop-color=\"#061017\" stop-opacity=\".85\"/><stop offset=\".8\" stop-color=\"#071016\" stop-opacity=\".45\"/><stop offset=\"1\" stop-color=\"#05090e\" stop-opacity=\"0\"/></radialGradient><pattern id=\"f12tdfex-weave\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\"><rect width=\"6\" height=\"6\" fill=\"#17232d\"/><path d=\"M-3 0l6 6M0-3l9 9M3-3l6 6\" stroke=\"#354652\" stroke-width=\"1\"/></pattern><linearGradient id=\"f12tdfex-giallo\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f79408\"/><stop offset=\"0.13\" stop-color=\"#ffcf21\"/><stop offset=\"0.27\" stop-color=\"#fff9a2\"/><stop offset=\"0.35\" stop-color=\"#ffa400\"/><stop offset=\"0.445\" stop-color=\"#ffed6f\"/><stop offset=\"0.59\" stop-color=\"#ffc000\"/><stop offset=\"0.79\" stop-color=\"#db7402\"/><stop offset=\"0.942\" stop-color=\"#fcbe13\"/><stop offset=\"1\" stop-color=\"#a54502\"/></linearGradient><linearGradient id=\"f12tdfex-light\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff5a0\"/><stop offset=\"0.24\" stop-color=\"#ffe546\"/><stop offset=\"0.73\" stop-color=\"#f69807\"/><stop offset=\"1\" stop-color=\"#aa4904\"/></linearGradient><linearGradient id=\"f12tdfex-fold\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#994602\"/><stop offset=\"0.28\" stop-color=\"#d37600\"/><stop offset=\"0.38\" stop-color=\"#ffb200\"/><stop offset=\"1\" stop-color=\"#fff885\"/></linearGradient></defs><ellipse cx=\"602\" cy=\"355\" rx=\"596\" ry=\"26\" fill=\"url(#f12tdfex-shadow)\" stroke=\"none\" stroke-width=\"1\"/><g transform=\"translate(277 274)\" ><circle cx=\"0\" cy=\"0\" r=\"83\" fill=\"url(#f12tdfex-tyre)\" stroke=\"#111919\" stroke-width=\"1.8\"/><circle cx=\"0\" cy=\"0\" r=\"77\" fill=\"none\" stroke=\"#647580\" stroke-width=\"0.75\"/><circle cx=\"0\" cy=\"0\" r=\"70\" fill=\"#131e27\" stroke=\"#333f4a\" stroke-width=\"1.3\"/><circle cx=\"0\" cy=\"0\" r=\"51\" fill=\"url(#f12tdfex-alloy)\" stroke=\"#243746\" stroke-width=\"1\"/><circle cx=\"0\" cy=\"0\" r=\"42\" fill=\"none\" stroke=\"#53646c\" stroke-width=\"0.7\"/><g transform=\"rotate(0)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(15)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(30)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(45)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(60)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(75)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(90)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(105)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(120)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(135)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(150)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(165)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(180)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(195)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(210)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(225)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(240)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(255)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(270)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(285)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(300)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(315)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(330)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(345)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><path d=\"M25-38L42-35 50-8 39 32 24 32Z\" fill=\"#ed3026\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M37-25l2 34\" fill=\"none\" stroke=\"#fdd9a2\" stroke-width=\"2\" /><g data-review-wheel><g transform=\"rotate(0)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><g transform=\"rotate(72)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><g transform=\"rotate(144)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><g transform=\"rotate(216)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><g transform=\"rotate(288)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><circle cx=\"0\" cy=\"0\" r=\"60\" fill=\"none\" stroke=\"url(#f12tdfex-darkRim)\" stroke-width=\"3\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#78939b\" stroke-width=\"1\"/><g transform=\"rotate(0)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><g transform=\"rotate(72)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><g transform=\"rotate(144)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><g transform=\"rotate(216)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><g transform=\"rotate(288)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><circle cx=\"0\" cy=\"0\" r=\"5.4\" fill=\"url(#f12tdfex-alloy)\" stroke=\"none\" stroke-width=\"1\"/></g><text x=\"0\" y=\"-74\" fill=\"#8799a4\" font-family=\"Arial,sans-serif\" font-size=\"5\" text-anchor=\"middle\" letter-spacing=\"1\">P ZERO  CORSA</text></g><circle cx=\"277\" cy=\"274\" r=\"7\" fill=\"#f7c608\" stroke=\"#080e14\" stroke-width=\"1\"/><path d=\"M274 276l5-7-1 9Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><g transform=\"translate(925 274)\" ><circle cx=\"0\" cy=\"0\" r=\"83\" fill=\"url(#f12tdfex-tyre)\" stroke=\"#111919\" stroke-width=\"1.8\"/><circle cx=\"0\" cy=\"0\" r=\"77\" fill=\"none\" stroke=\"#647580\" stroke-width=\"0.75\"/><circle cx=\"0\" cy=\"0\" r=\"70\" fill=\"#131e27\" stroke=\"#333f4a\" stroke-width=\"1.3\"/><circle cx=\"0\" cy=\"0\" r=\"51\" fill=\"url(#f12tdfex-alloy)\" stroke=\"#243746\" stroke-width=\"1\"/><circle cx=\"0\" cy=\"0\" r=\"42\" fill=\"none\" stroke=\"#53646c\" stroke-width=\"0.7\"/><g transform=\"rotate(0)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(15)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(30)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(45)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(60)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(75)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(90)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(105)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(120)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(135)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(150)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(165)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(180)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(195)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(210)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(225)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(240)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(255)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(270)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(285)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(300)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(315)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(330)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><g transform=\"rotate(345)\"><path d=\"M1 -42l3-6\" fill=\"none\" stroke=\"#394c5c\" stroke-width=\"1.2\" /></g><path d=\"M25-38L42-35 50-8 39 32 24 32Z\" fill=\"#ed3026\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M37-25l2 34\" fill=\"none\" stroke=\"#fdd9a2\" stroke-width=\"2\" /><g data-review-wheel><g transform=\"rotate(0)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><g transform=\"rotate(72)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><g transform=\"rotate(144)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><g transform=\"rotate(216)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><g transform=\"rotate(288)\"><path d=\"M-8-6L-25-53-14-58-1-33 16-59 25-53 9-8Z\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#b5b7b6\" stroke-width=\"1.4\" /><path d=\"M-15-46L-1-24 13-48 2-14-4-13Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M-18-49L-5-14 14-48\" fill=\"none\" stroke=\"#646665\" stroke-width=\"1.5\" /></g><circle cx=\"0\" cy=\"0\" r=\"60\" fill=\"none\" stroke=\"url(#f12tdfex-darkRim)\" stroke-width=\"3\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"url(#f12tdfex-darkRim)\" stroke=\"#78939b\" stroke-width=\"1\"/><g transform=\"rotate(0)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><g transform=\"rotate(72)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><g transform=\"rotate(144)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><g transform=\"rotate(216)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><g transform=\"rotate(288)\"><circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#050e17\" stroke=\"#80969f\" stroke-width=\"0.6\"/></g><circle cx=\"0\" cy=\"0\" r=\"5.4\" fill=\"url(#f12tdfex-alloy)\" stroke=\"none\" stroke-width=\"1\"/></g><text x=\"0\" y=\"-74\" fill=\"#8799a4\" font-family=\"Arial,sans-serif\" font-size=\"5\" text-anchor=\"middle\" letter-spacing=\"1\">P ZERO  CORSA</text></g><circle cx=\"925\" cy=\"274\" r=\"7\" fill=\"#f7c608\" stroke=\"#080e14\" stroke-width=\"1\"/><path d=\"M922 276l5-7-1 9Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><g data-ex-body><path d=\"M44 288L61 232Q94 187 212 161Q352 134 477 133Q621 28 788 66Q883 89 983 133L1123 141 1128 172 1112 197 1147 220 1124 269 1017 295C1022 149 820 148 832 300H369C377 154 177 149 186 299L40 308Z\" fill=\"url(#f12tdfex-giallo)\" stroke=\"#653509\" stroke-width=\"2\" /><path d=\"M471 141C607 37 748 48 878 108L924 134Q747 158 471 141Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M507 136Q617 66 691 73L748 75 787 140 635 145Z M770 79Q842 100 900 129L811 138Z\" fill=\"url(#f12tdfex-glazing)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M546 135L624 90 700 76 732 83 648 97Z\" fill=\"#deefe9\" stroke=\"none\" stroke-width=\"1\" opacity=\".23\"/><path d=\"M493 141Q617 48 761 72L888 114M498 139L643 148 811 141\" fill=\"none\" stroke=\"#e7e0c9\" stroke-width=\"1.9\" /><path d=\"M224 159L354 132 388 136 324 151Z M409 130L471 132 438 142 382 142Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M87 216Q252 112 453 155M911 121L1007 141\" fill=\"none\" stroke=\"#fff59b\" stroke-width=\"3\" /><path d=\"M75 221Q96 192 201 169L218 175 150 214 91 226Z\" fill=\"#080e14\" stroke=\"url(#f12tdfex-alloy)\" stroke-width=\"2\" /><path d=\"M82 217Q110 194 168 188L135 208Z\" fill=\"url(#f12tdfex-glazing)\" stroke=\"none\" stroke-width=\"1\" /><ellipse cx=\"111\" cy=\"212\" rx=\"13\" ry=\"8\" fill=\"url(#f12tdfex-alloy)\" stroke=\"none\" stroke-width=\"1\"/><ellipse data-ex-lamp=\"\" cx=\"112\" cy=\"211\" rx=\"8\" ry=\"6\" fill=\"#b4f4fd\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M135 197l4 4\" fill=\"none\" stroke=\"#e9ffff\" stroke-width=\"3\" data-ex-lamp=\"\"/><path d=\"M144 193.5l4 4\" fill=\"none\" stroke=\"#e9ffff\" stroke-width=\"3\" data-ex-lamp=\"\"/><path d=\"M153 190l4 4\" fill=\"none\" stroke=\"#e9ffff\" stroke-width=\"3\" data-ex-lamp=\"\"/><path d=\"M162 186.5l4 4\" fill=\"none\" stroke=\"#e9ffff\" stroke-width=\"3\" data-ex-lamp=\"\"/><path d=\"M171 183l4 4\" fill=\"none\" stroke=\"#e9ffff\" stroke-width=\"3\" data-ex-lamp=\"\"/><path d=\"M180 179.5l4 4\" fill=\"none\" stroke=\"#e9ffff\" stroke-width=\"3\" data-ex-lamp=\"\"/><path d=\"M189 176l4 4\" fill=\"none\" stroke=\"#e9ffff\" stroke-width=\"3\" data-ex-lamp=\"\"/><path d=\"M63 238L170 226 137 286 41 294Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M77 242l-12 38\" fill=\"none\" stroke=\"#3b4752\" stroke-width=\"3\" /><path d=\"M88 242l-12 38\" fill=\"none\" stroke=\"#3b4752\" stroke-width=\"3\" /><path d=\"M99 242l-12 38\" fill=\"none\" stroke=\"#3b4752\" stroke-width=\"3\" /><path d=\"M110 242l-12 38\" fill=\"none\" stroke=\"#3b4752\" stroke-width=\"3\" /><path d=\"M121 242l-12 38\" fill=\"none\" stroke=\"#3b4752\" stroke-width=\"3\" /><path d=\"M132 242l-12 38\" fill=\"none\" stroke=\"#3b4752\" stroke-width=\"3\" /><g data-flap><path d=\"M46 261L157 242 132 260 63 275Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#8a8f91\" stroke-width=\"1.4\" /></g><path d=\"M29 296L126 284 157 262 188 305 115 317 17 312Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#080e14\" stroke-width=\"2\" /><path d=\"M29 306L140 295\" fill=\"none\" stroke=\"#ccd8da\" stroke-width=\"2\" /><path d=\"M334 157Q396 139 509 152L458 207 414 260 347 276 375 241Z\" fill=\"url(#f12tdfex-light)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M345 162L459 149 482 172 406 245 367 221Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M378 182L467 153 485 161 406 201 363 212Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#7d8284\" stroke-width=\"2\" /><path d=\"M394 190Q463 171 492 141L516 151 448 191 389 213Z\" fill=\"url(#f12tdfex-light)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M175 260C201 138 328 136 367 237M376 216L463 184\" fill=\"none\" stroke=\"#fff7b6\" stroke-width=\"3\" /><path d=\"M460 158L467 174 452 197 439 171Z\" fill=\"#ffe640\" stroke=\"#222930\" stroke-width=\"1.8\" /><path d=\"M448 182l5-14 5 7-3 9Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M777 148Q934 102 1033 146L1095 185 1031 220Q920 118 811 246L754 263Z\" fill=\"url(#f12tdfex-light)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M810 160l23-7-24 42-17 7Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#080e14\" stroke-width=\"1.5\" /><path d=\"M809 161l-17 38\" fill=\"none\" stroke=\"#fff299\" stroke-width=\"2\" /><path d=\"M841 151l23-7-24 42-17 7Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#080e14\" stroke-width=\"1.5\" /><path d=\"M840 152l-17 38\" fill=\"none\" stroke=\"#fff299\" stroke-width=\"2\" /><path d=\"M872 142l23-7-24 42-17 7Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#080e14\" stroke-width=\"1.5\" /><path d=\"M871 143l-17 38\" fill=\"none\" stroke=\"#fff299\" stroke-width=\"2\" /><path d=\"M830 250Q888 126 1011 211\" fill=\"none\" stroke=\"#fff587\" stroke-width=\"4\" /><g data-ex-wing><path d=\"M967 144L1138 129 1121 151 1056 162Z\" fill=\"url(#f12tdfex-giallo)\" stroke=\"#bd760e\" stroke-width=\"2\" /><path d=\"M1036 139L1141 129\" fill=\"none\" stroke=\"url(#f12tdfex-weave)\" stroke-width=\"5\" /></g><path d=\"M1050 164L1127 157 1119 195 1089 196Z\" fill=\"#4c1313\" stroke=\"none\" stroke-width=\"1\" /><ellipse cx=\"1104\" cy=\"177\" rx=\"15\" ry=\"17\" fill=\"#8c101c\" stroke=\"#080e14\" stroke-width=\"3\"/><ellipse data-ex-tail=\"\" cx=\"1106\" cy=\"177\" rx=\"10\" ry=\"12\" fill=\"none\" stroke=\"#ff5947\" stroke-width=\"6\"/><path d=\"M1042 224L1135 215 1129 238 1048 245Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M1020 279L1056 250 1133 244 1131 268 1070 301 1011 306Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#080e14\" stroke-width=\"3\" /><ellipse cx=\"1083\" cy=\"262\" rx=\"16\" ry=\"12\" fill=\"#080e14\" stroke=\"url(#f12tdfex-alloy)\" stroke-width=\"3\"/><ellipse cx=\"1114\" cy=\"262\" rx=\"16\" ry=\"12\" fill=\"#080e14\" stroke=\"url(#f12tdfex-alloy)\" stroke-width=\"3\"/><path d=\"M1026 298l13-3-7 14Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M1043 293l13-3-7 14Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M1060 288l13-3-7 14Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M1077 283l13-3-7 14Z\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M357 310L378 278 445 284 771 261 830 227 841 308Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#080e14\" stroke-width=\"2\" /><path d=\"M371 300Q620 294 814 245L785 283 531 301Z\" fill=\"url(#f12tdfex-light)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M380 305L815 288\" fill=\"none\" stroke=\"#99a3a4\" stroke-width=\"2\" /><path d=\"M490 151H783L761 268 481 278Z\" fill=\"url(#f12tdfex-rubber)\" stroke=\"none\" stroke-width=\"1\" /><ellipse cx=\"542\" cy=\"177\" rx=\"11\" ry=\"31\" fill=\"none\" stroke=\"url(#f12tdfex-alloy)\" stroke-width=\"4\"/><path d=\"M586 246L658 229 701 131 733 132 702 258 573 264Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#ba851a\" stroke-width=\"3\" /><path d=\"M713 152L603 243\" fill=\"none\" stroke=\"#ad2018\" stroke-width=\"7\" /><g data-far-door opacity=\"0\"><path d=\"M528 150L514 31 743 69 760 149Z\" fill=\"url(#f12tdfex-glazing)\" stroke=\"#f3b522\" stroke-width=\"5\" /><path d=\"M538 117L721 99\" fill=\"none\" stroke=\"url(#f12tdfex-alloy)\" stroke-width=\"3\" /></g><g data-ex-door><path d=\"M482 151Q629 162 793 140L782 213 755 264 468 288Q435 255 482 151Z\" fill=\"url(#f12tdfex-light)\" stroke=\"#8a4d08\" stroke-width=\"2\" /><path d=\"M483 175L776 153 771 185Q685 180 460 256Z\" fill=\"url(#f12tdfex-giallo)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M459 271Q576 222 773 190L730 254 535 279Z\" fill=\"url(#f12tdfex-fold)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M462 266Q651 202 770 191M479 158L679 155\" fill=\"none\" stroke=\"#fff294\" stroke-width=\"2\" /><rect x=\"728\" y=\"158\" width=\"42\" height=\"10\" rx=\"5\" fill=\"#c56d06\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"729\" y=\"157\" width=\"41\" height=\"6\" rx=\"3\" fill=\"url(#f12tdfex-giallo)\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M500 156L479 124Q482 113 538 119L550 134 519 147 521 157Z\" fill=\"url(#f12tdfex-weave)\" stroke=\"#080e14\" stroke-width=\"2\" /><path d=\"M483 124L534 123\" fill=\"none\" stroke=\"#9fa8a5\" stroke-width=\"2\" /></g></g></svg>","engine":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 700\" role=\"img\" aria-label=\"F140 FC · naturally aspirated V12 · twelve intake runners\"><defs><linearGradient id=\"f12tdfbay-alloy\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#aeb8bd\"/><stop offset=\"0.22\" stop-color=\"#637481\"/><stop offset=\"0.37\" stop-color=\"#dce2e2\"/><stop offset=\"0.53\" stop-color=\"#889ca9\"/><stop offset=\"0.75\" stop-color=\"#334551\"/><stop offset=\"1\" stop-color=\"#8595a1\"/></linearGradient><linearGradient id=\"f12tdfbay-rubber\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#29343c\"/><stop offset=\"0.32\" stop-color=\"#141d24\"/><stop offset=\"0.53\" stop-color=\"#35434b\"/><stop offset=\"1\" stop-color=\"#090e14\"/></linearGradient><linearGradient id=\"f12tdfbay-glazing\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#919998\"/><stop offset=\"0.28\" stop-color=\"#3e565e\"/><stop offset=\"0.57\" stop-color=\"#172838\"/><stop offset=\"0.7\" stop-color=\"#273e4a\"/><stop offset=\"1\" stop-color=\"#0d1721\"/></linearGradient><linearGradient id=\"f12tdfbay-darkRim\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#626d78\"/><stop offset=\"0.27\" stop-color=\"#293745\"/><stop offset=\"0.49\" stop-color=\"#4b5461\"/><stop offset=\"0.75\" stop-color=\"#151c26\"/><stop offset=\"1\" stop-color=\"#697785\"/></linearGradient><radialGradient id=\"f12tdfbay-tyre\"><stop offset=\".68\" stop-color=\"#0b1017\"/><stop offset=\".84\" stop-color=\"#39434d\"/><stop offset=\".96\" stop-color=\"#141b21\"/><stop offset=\"1\" stop-color=\"#070c12\"/></radialGradient><radialGradient id=\"f12tdfbay-shadow\"><stop stop-color=\"#061017\" stop-opacity=\".85\"/><stop offset=\".8\" stop-color=\"#071016\" stop-opacity=\".45\"/><stop offset=\"1\" stop-color=\"#05090e\" stop-opacity=\"0\"/></radialGradient><pattern id=\"f12tdfbay-weave\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\"><rect width=\"6\" height=\"6\" fill=\"#17232d\"/><path d=\"M-3 0l6 6M0-3l9 9M3-3l6 6\" stroke=\"#354652\" stroke-width=\"1\"/></pattern></defs><defs><linearGradient id=\"f12tdfbay-rosso\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8d0d0e\"/><stop offset=\"0.25\" stop-color=\"#db291e\"/><stop offset=\"0.62\" stop-color=\"#ae1712\"/><stop offset=\"1\" stop-color=\"#67050a\"/></linearGradient></defs><path d=\"M92 150L266 40Q594-7 932 40L1108 150 1147 423 1056 592 999 653H201L144 592 53 423Z\" fill=\"#f1ac09\" stroke=\"#674217\" stroke-width=\"6\" /><path d=\"M105 160L298 54Q594 15 902 54L1095 160 1126 423 1000 620H200L74 423Z\" fill=\"url(#f12tdfbay-weave)\" stroke=\"#080e14\" stroke-width=\"5\" /><path d=\"M317 113L455 75H745L886 113 939 572 272 572Z\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"#3f4852\" stroke-width=\"4\" /><path d=\"M334 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M345 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M356 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M367 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M378 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M389 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M400 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M411 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M422 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M433 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M444 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M455 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M466 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M477 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M488 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M499 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M510 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M521 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M532 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M543 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M554 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M565 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M576 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M587 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M598 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M609 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M620 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M631 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M642 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M653 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M664 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M675 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M686 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M697 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M708 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M719 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M730 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M741 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M752 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M763 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M774 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M785 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M796 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M807 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M818 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><path d=\"M829 55l9 18\" fill=\"none\" stroke=\"#515960\" stroke-width=\"4\" /><g transform=\"translate(600 0) scale(1 1)\"><path d=\"M248 105L430 183 486 375 390 381 298 264Z\" fill=\"url(#f12tdfbay-darkRim)\" stroke=\"#080e14\" stroke-width=\"5\" /><circle cx=\"365\" cy=\"263\" r=\"63\" fill=\"url(#f12tdfbay-weave)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"4\"/><circle cx=\"365\" cy=\"263\" r=\"28\" fill=\"url(#f12tdfbay-alloy)\" stroke=\"none\" stroke-width=\"1\"/><circle cx=\"365\" cy=\"263\" r=\"14\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/><g transform=\"translate(365 263)\" ><g transform=\"rotate(0)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><g transform=\"translate(365 263)\" ><g transform=\"rotate(72)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><g transform=\"translate(365 263)\" ><g transform=\"rotate(144)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><g transform=\"translate(365 263)\" ><g transform=\"rotate(216)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><g transform=\"translate(365 263)\" ><g transform=\"rotate(288)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><path d=\"M433 245Q491 389 384 489L252 593\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"16\" stroke-linecap=\"round\"/><path d=\"M433 245Q491 389 384 489L252 593\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M433 245Q491 389 384 489L252 593\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.7999999999999998\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><circle cx=\"484\" cy=\"203\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M482 204.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"481\" cy=\"226\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M479 227.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"478\" cy=\"249\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M476 250.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"475\" cy=\"272\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M473 273.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"472\" cy=\"295\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M470 296.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"469\" cy=\"318\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M467 319.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"466\" cy=\"341\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M464 342.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"463\" cy=\"364\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M461 365.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g><g transform=\"translate(600 0) scale(-1 1)\"><path d=\"M248 105L430 183 486 375 390 381 298 264Z\" fill=\"url(#f12tdfbay-darkRim)\" stroke=\"#080e14\" stroke-width=\"5\" /><circle cx=\"365\" cy=\"263\" r=\"63\" fill=\"url(#f12tdfbay-weave)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"4\"/><circle cx=\"365\" cy=\"263\" r=\"28\" fill=\"url(#f12tdfbay-alloy)\" stroke=\"none\" stroke-width=\"1\"/><circle cx=\"365\" cy=\"263\" r=\"14\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/><g transform=\"translate(365 263)\" ><g transform=\"rotate(0)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><g transform=\"translate(365 263)\" ><g transform=\"rotate(72)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><g transform=\"translate(365 263)\" ><g transform=\"rotate(144)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><g transform=\"translate(365 263)\" ><g transform=\"rotate(216)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><g transform=\"translate(365 263)\" ><g transform=\"rotate(288)\"><circle cx=\"0\" cy=\"47\" r=\"7\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M-3.5 49.45l7 -4.8999999999999995\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g></g><path d=\"M433 245Q491 389 384 489L252 593\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"16\" stroke-linecap=\"round\"/><path d=\"M433 245Q491 389 384 489L252 593\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M433 245Q491 389 384 489L252 593\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.7999999999999998\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><circle cx=\"484\" cy=\"203\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M482 204.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"481\" cy=\"226\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M479 227.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"478\" cy=\"249\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M476 250.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"475\" cy=\"272\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M473 273.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"472\" cy=\"295\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M470 296.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"469\" cy=\"318\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M467 319.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"466\" cy=\"341\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M464 342.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"463\" cy=\"364\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M461 365.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /></g><path d=\"M162 568L425 532 476 554H724L775 532 1038 568 993 624H207Z\" fill=\"url(#f12tdfbay-weave)\" stroke=\"#080e14\" stroke-width=\"5\" /><circle cx=\"241\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M239 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"277\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M275 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"313\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M311 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"349\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M347 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"385\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M383 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"421\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M419 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"457\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M455 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"493\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M491 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"529\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M527 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"565\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M563 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"601\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M599 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"637\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M635 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"673\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M671 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"709\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M707 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"745\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M743 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"781\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M779 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"817\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M815 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"853\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M851 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"889\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M887 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"925\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M923 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"961\" cy=\"590\" r=\"4\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M959 591.4l4 -2.8\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><rect x=\"511\" y=\"569\" width=\"178\" height=\"41\" rx=\"8\" fill=\"#080e14\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"2\"/><text x=\"540\" y=\"596\" fill=\"#ffc123\" font-family=\"Arial,sans-serif\" font-size=\"22\" >F 1 2   t d f</text><g transform=\"translate(600 0) scale(1 1)\"><path d=\"M145 129L275 162 224 443 123 460Z\" fill=\"url(#f12tdfbay-alloy)\" stroke=\"#080e14\" stroke-width=\"4\" /><path d=\"M175 156Q360 210 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 156Q360 210 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 156Q360 210 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 200Q350 246 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 200Q350 246 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 200Q350 246 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 244Q340 282 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 244Q340 282 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 244Q340 282 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 288Q330 318 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 288Q330 318 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 288Q330 318 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 332Q320 354 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 332Q320 354 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 332Q320 354 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 376Q310 390 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 376Q310 390 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 376Q310 390 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><g transform=\"translate(188 119) rotate(8)\"><rect x=\"0\" y=\"0\" width=\"76\" height=\"335\" rx=\"18\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"3\"/><g transform=\"translate(17 29)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 83)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 137)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 191)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 245)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 299)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g></g><path d=\"M64 143Q148 112 196 153\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 143Q148 112 196 153\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 143Q148 112 196 153\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 193Q148 165 196 200\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 193Q148 165 196 200\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 193Q148 165 196 200\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 243Q148 218 196 247\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 243Q148 218 196 247\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 243Q148 218 196 247\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 293Q148 271 196 294\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 293Q148 271 196 294\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 293Q148 271 196 294\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 343Q148 324 196 341\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 343Q148 324 196 341\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 343Q148 324 196 341\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 393Q148 377 196 388\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 393Q148 377 196 388\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 393Q148 377 196 388\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M32 101L122 120Q173 149 159 285L134 413 45 437 18 397Z\" fill=\"url(#f12tdfbay-rosso)\" stroke=\"#590d13\" stroke-width=\"5\" /><path d=\"M39 127l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 150l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 173l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 196l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 219l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 242l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 265l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 288l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 311l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 334l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 357l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 380l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M56 127L110 136 103 380 47 396Z\" fill=\"url(#f12tdfbay-rosso)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M51 138L45 391M118 141L110 381\" fill=\"none\" stroke=\"#ffd0b6\" stroke-width=\"3\" /><circle cx=\"134\" cy=\"152\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M131.5 153.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"134\" cy=\"195\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M131.5 196.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"134\" cy=\"238\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M131.5 239.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"134\" cy=\"281\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M131.5 282.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"123\" cy=\"324\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M120.5 325.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"123\" cy=\"367\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M120.5 368.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M86 425Q111 548 308 514\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"38\" stroke-linecap=\"round\"/><path d=\"M86 425Q111 548 308 514\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"34\" stroke-linecap=\"round\"/><path d=\"M86 425Q111 548 308 514\" fill=\"none\" stroke=\"#687986\" stroke-width=\"5.1\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><g transform=\"translate(198 521)\" ><path d=\"M0 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M7 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M14 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M21 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M28 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M35 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /></g><circle cx=\"88\" cy=\"422\" r=\"33\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"6\"/><path d=\"M70 408h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M70 415h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M70 422h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M70 429h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M70 436h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M265 407L429 356 417 538 298 560Z\" fill=\"url(#f12tdfbay-weave)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"4\" /><path d=\"M310 437l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 449l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 461l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 473l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 485l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 497l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 509l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><g transform=\"translate(362 155)\" ><rect x=\"-51\" y=\"-27\" width=\"100\" height=\"74\" rx=\"19\" fill=\"#bebbb0\" stroke=\"#686e70\" stroke-width=\"4\"/><rect x=\"-47\" y=\"16\" width=\"92\" height=\"27\" rx=\"9\" fill=\"#c89985\" stroke=\"none\" stroke-width=\"1\"/><g transform=\"translate(0 -9)\" ><circle cx=\"0\" cy=\"0\" r=\"23\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"#9a9d9b\" stroke-width=\"3\"/><circle cx=\"0\" cy=\"0\" r=\"15\" fill=\"#e7bc51\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M-9 0h18\" fill=\"none\" stroke=\"#202b30\" stroke-width=\"5\" /></g></g><path d=\"M372 177L366 254 270 294\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"16\" stroke-linecap=\"round\"/><path d=\"M372 177L366 254 270 294\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M372 177L366 254 270 294\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.7999999999999998\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M417 272L237 114 133 96\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"22\" stroke-linecap=\"round\"/><path d=\"M417 272L237 114 133 96\" fill=\"none\" stroke=\"#687587\" stroke-width=\"18\" stroke-linecap=\"round\"/><path d=\"M417 272L237 114 133 96\" fill=\"none\" stroke=\"#f8f9ff\" stroke-width=\"2.6999999999999997\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><g transform=\"translate(238 390)\" ><circle cx=\"0\" cy=\"0\" r=\"23\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"#9a9d9b\" stroke-width=\"3\"/><circle cx=\"0\" cy=\"0\" r=\"15\" fill=\"#f8cd4a\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M-9 0h18\" fill=\"none\" stroke=\"#202b30\" stroke-width=\"5\" /></g></g><g transform=\"translate(600 0) scale(-1 1)\"><path d=\"M145 129L275 162 224 443 123 460Z\" fill=\"url(#f12tdfbay-alloy)\" stroke=\"#080e14\" stroke-width=\"4\" /><path d=\"M175 156Q360 210 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 156Q360 210 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 156Q360 210 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 200Q350 246 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 200Q350 246 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 200Q350 246 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 244Q340 282 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 244Q340 282 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 244Q340 282 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 288Q330 318 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 288Q330 318 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 288Q330 318 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 332Q320 354 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 332Q320 354 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 332Q320 354 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M175 376Q310 390 274 410L298 523\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"21\" stroke-linecap=\"round\"/><path d=\"M175 376Q310 390 274 410L298 523\" fill=\"none\" stroke=\"#958374\" stroke-width=\"17\" stroke-linecap=\"round\"/><path d=\"M175 376Q310 390 274 410L298 523\" fill=\"none\" stroke=\"#efe1cd\" stroke-width=\"2.55\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><g transform=\"translate(188 119) rotate(8)\"><rect x=\"0\" y=\"0\" width=\"76\" height=\"335\" rx=\"18\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"3\"/><g transform=\"translate(17 29)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 83)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 137)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 191)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 245)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g><g transform=\"translate(17 299)\" ><rect x=\"-6\" y=\"-19\" width=\"53\" height=\"41\" rx=\"9\" fill=\"#080e14\" stroke=\"#71818c\" stroke-width=\"3\"/><circle cx=\"13\" cy=\"2\" r=\"8\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M9 4.8l8 -5.6\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M36 1L59 7 65 27\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/></g></g><path d=\"M64 143Q148 112 196 153\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 143Q148 112 196 153\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 143Q148 112 196 153\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 193Q148 165 196 200\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 193Q148 165 196 200\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 193Q148 165 196 200\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 243Q148 218 196 247\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 243Q148 218 196 247\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 243Q148 218 196 247\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 293Q148 271 196 294\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 293Q148 271 196 294\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 293Q148 271 196 294\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 343Q148 324 196 341\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 343Q148 324 196 341\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 343Q148 324 196 341\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M64 393Q148 377 196 388\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"31\" stroke-linecap=\"round\"/><path d=\"M64 393Q148 377 196 388\" fill=\"none\" stroke=\"#80858b\" stroke-width=\"27\" stroke-linecap=\"round\"/><path d=\"M64 393Q148 377 196 388\" fill=\"none\" stroke=\"#f9eee8\" stroke-width=\"4.05\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M32 101L122 120Q173 149 159 285L134 413 45 437 18 397Z\" fill=\"url(#f12tdfbay-rosso)\" stroke=\"#590d13\" stroke-width=\"5\" /><path d=\"M39 127l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 150l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 173l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 196l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 219l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 242l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 265l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 288l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 311l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 334l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 357l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M39 380l88 12\" fill=\"none\" stroke=\"#6d0e13\" stroke-width=\"3\" /><path d=\"M56 127L110 136 103 380 47 396Z\" fill=\"url(#f12tdfbay-rosso)\" stroke=\"none\" stroke-width=\"1\" /><path d=\"M51 138L45 391M118 141L110 381\" fill=\"none\" stroke=\"#ffd0b6\" stroke-width=\"3\" /><circle cx=\"134\" cy=\"152\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M131.5 153.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"134\" cy=\"195\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M131.5 196.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"134\" cy=\"238\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M131.5 239.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"134\" cy=\"281\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M131.5 282.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"123\" cy=\"324\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M120.5 325.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"123\" cy=\"367\" r=\"5\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M120.5 368.75l5 -3.5\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M86 425Q111 548 308 514\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"38\" stroke-linecap=\"round\"/><path d=\"M86 425Q111 548 308 514\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"34\" stroke-linecap=\"round\"/><path d=\"M86 425Q111 548 308 514\" fill=\"none\" stroke=\"#687986\" stroke-width=\"5.1\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><g transform=\"translate(198 521)\" ><path d=\"M0 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M7 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M14 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M21 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M28 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /><path d=\"M35 -17v34\" fill=\"none\" stroke=\"#56606a\" stroke-width=\"3\" /></g><circle cx=\"88\" cy=\"422\" r=\"33\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"6\"/><path d=\"M70 408h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M70 415h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M70 422h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M70 429h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M70 436h36\" fill=\"none\" stroke=\"#8b969c\" stroke-width=\"2\" /><path d=\"M265 407L429 356 417 538 298 560Z\" fill=\"url(#f12tdfbay-weave)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"4\" /><path d=\"M310 437l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 449l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 461l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 473l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 485l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 497l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><path d=\"M310 509l77-23\" fill=\"none\" stroke=\"#53606a\" stroke-width=\"4\" /><g transform=\"translate(362 155)\" ><rect x=\"-51\" y=\"-27\" width=\"100\" height=\"74\" rx=\"19\" fill=\"#bebbb0\" stroke=\"#686e70\" stroke-width=\"4\"/><rect x=\"-47\" y=\"16\" width=\"92\" height=\"27\" rx=\"9\" fill=\"#6696bf\" stroke=\"none\" stroke-width=\"1\"/><g transform=\"translate(0 -9)\" ><circle cx=\"0\" cy=\"0\" r=\"23\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"#9a9d9b\" stroke-width=\"3\"/><circle cx=\"0\" cy=\"0\" r=\"15\" fill=\"#e7bc51\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M-9 0h18\" fill=\"none\" stroke=\"#202b30\" stroke-width=\"5\" /></g></g><path d=\"M372 177L366 254 270 294\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"16\" stroke-linecap=\"round\"/><path d=\"M372 177L366 254 270 294\" fill=\"none\" stroke=\"#121d26\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M372 177L366 254 270 294\" fill=\"none\" stroke=\"#687986\" stroke-width=\"1.7999999999999998\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><path d=\"M417 272L237 114 133 96\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"22\" stroke-linecap=\"round\"/><path d=\"M417 272L237 114 133 96\" fill=\"none\" stroke=\"#687587\" stroke-width=\"18\" stroke-linecap=\"round\"/><path d=\"M417 272L237 114 133 96\" fill=\"none\" stroke=\"#f8f9ff\" stroke-width=\"2.6999999999999997\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><g transform=\"translate(238 390)\" ><circle cx=\"0\" cy=\"0\" r=\"23\" fill=\"url(#f12tdfbay-rubber)\" stroke=\"#9a9d9b\" stroke-width=\"3\"/><circle cx=\"0\" cy=\"0\" r=\"15\" fill=\"#f8cd4a\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M-9 0h18\" fill=\"none\" stroke=\"#202b30\" stroke-width=\"5\" /></g></g><g transform=\"translate(514 253) rotate(-90)\"><text x=\"-78\" y=\"8\" fill=\"#f0efed\" font-family=\"Arial,sans-serif\" font-size=\"40\" style=\"font-family:serif\" font-weight=\"bold\">Ferrari</text><path d=\"M-58-23H65\" fill=\"none\" stroke=\"#efefec\" stroke-width=\"3\" /></g><g transform=\"translate(686 253) rotate(90)\"><text x=\"-78\" y=\"8\" fill=\"#f0efed\" font-family=\"Arial,sans-serif\" font-size=\"40\" style=\"font-family:serif\" font-weight=\"bold\">Ferrari</text><path d=\"M-58-23H65\" fill=\"none\" stroke=\"#efefec\" stroke-width=\"3\" /></g><rect x=\"579\" y=\"105\" width=\"42\" height=\"352\" rx=\"8\" fill=\"url(#f12tdfbay-alloy)\" stroke=\"#080e14\" stroke-width=\"3\"/><circle cx=\"600\" cy=\"141\" r=\"9\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M595.5 144.15l9 -6.3\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"600\" cy=\"189\" r=\"9\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M595.5 192.15l9 -6.3\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"600\" cy=\"237\" r=\"9\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M595.5 240.15l9 -6.3\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"600\" cy=\"285\" r=\"9\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M595.5 288.15l9 -6.3\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"600\" cy=\"333\" r=\"9\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M595.5 336.15l9 -6.3\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"600\" cy=\"381\" r=\"9\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M595.5 384.15l9 -6.3\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M573 107L627 108 621 444 578 444Z\" fill=\"url(#f12tdfbay-weave)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"2\" /><path d=\"M242 260L483 79H717L955 260\" fill=\"none\" stroke=\"#090f14\" stroke-width=\"19\" stroke-linecap=\"round\"/><path d=\"M242 260L483 79H717L955 260\" fill=\"none\" stroke=\"#616d78\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M242 260L483 79H717L955 260\" fill=\"none\" stroke=\"#dddddb\" stroke-width=\"2.25\" stroke-linecap=\"round\" opacity=\".58\" transform=\"translate(0 -3)\"/><circle cx=\"600\" cy=\"510\" r=\"50\" fill=\"url(#f12tdfbay-alloy)\" stroke=\"#080e14\" stroke-width=\"4\"/><g transform=\"translate(600 510)\" ><g transform=\"rotate(0)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><g transform=\"translate(600 510)\" ><g transform=\"rotate(40)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><g transform=\"translate(600 510)\" ><g transform=\"rotate(80)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><g transform=\"translate(600 510)\" ><g transform=\"rotate(120)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><g transform=\"translate(600 510)\" ><g transform=\"rotate(160)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><g transform=\"translate(600 510)\" ><g transform=\"rotate(200)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><g transform=\"translate(600 510)\" ><g transform=\"rotate(240)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><g transform=\"translate(600 510)\" ><g transform=\"rotate(280)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><g transform=\"translate(600 510)\" ><g transform=\"rotate(320)\"><circle cx=\"0\" cy=\"-32\" r=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/></g></g><circle cx=\"600\" cy=\"510\" r=\"13\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M593.5 514.55l13 -9.1\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><g id=\"reviewEngineCover\"><path d=\"M564 99H636L631 400 619 461H581L569 405Z\" fill=\"url(#f12tdfbay-weave)\" stroke=\"url(#f12tdfbay-alloy)\" stroke-width=\"4\" /><path d=\"M571 107V395M629 107V395\" fill=\"none\" stroke=\"#abb3bd\" stroke-width=\"2\" /><rect x=\"580\" y=\"156\" width=\"40\" height=\"134\" rx=\"8\" fill=\"#080e14\" stroke=\"none\" stroke-width=\"1\"/><text x=\"582\" y=\"224\" fill=\"#d7e0e2\" font-family=\"Arial,sans-serif\" font-size=\"19\" >V12</text><circle cx=\"600\" cy=\"419\" r=\"9\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M595.5 422.15l9 -6.3\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><circle cx=\"600\" cy=\"117\" r=\"9\" fill=\"#9ba6ad\" stroke=\"#263d4c\" stroke-width=\"1\"/><path d=\"M595.5 120.15l9 -6.3\" fill=\"none\" stroke=\"#273845\" stroke-width=\"1\" /><path d=\"M590 315v57\" fill=\"none\" stroke=\"#419258\" stroke-width=\"7\" /><path d=\"M600 315v57\" fill=\"none\" stroke=\"white\" stroke-width=\"7\" /><path d=\"M610 315v57\" fill=\"none\" stroke=\"#c83224\" stroke-width=\"7\" /></g></svg>"},vehicleFeatures);</script>
 </body>
 </html>

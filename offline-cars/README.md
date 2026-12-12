@@ -28,8 +28,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Lotus Evija simulator 2.0](Track%202.0/Lotus%20Evija%20simulator%202.0.html) — 3.24 MB
 - [Mitsubishi Lancer Evo X FQ-440 simulator](Track%201.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator.html) — 0.32 MB
 - [Mitsubishi Lancer Evo X FQ-440 simulator 2.0](Track%202.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator%202.0.html) — 3.25 MB
-- [Ferrari F12tdf simulator](Track%201.0/Ferrari%20F12tdf%20simulator.html) — 0.28 MB
-- [Ferrari F12tdf simulator 2.0](Track%202.0/Ferrari%20F12tdf%20simulator%202.0.html) — 3.23 MB
+- [Ferrari F12tdf simulator](Track%201.0/Ferrari%20F12tdf%20simulator.html) — 0.30 MB
+- [Ferrari F12tdf simulator 2.0](Track%202.0/Ferrari%20F12tdf%20simulator%202.0.html) — 3.25 MB
 - [Alpine F1 2026 simulator](Track%201.0/Alpine%20F1%202026%20simulator.html) — 0.29 MB
 - [Alpine F1 2026 simulator 2.0](Track%202.0/Alpine%20F1%202026%20simulator%202.0.html) — 0.63 MB
 - [Aston Martin F1 2026 simulator](Track%201.0/Aston%20Martin%20F1%202026%20simulator.html) — 0.28 MB
@@ -105,16 +105,16 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Lamborghini Revuelto simulator 2.0](Track%202.0/Lamborghini%20Revuelto%20simulator%202.0.html) — 3.29 MB
 - [Tesla Roadster 2 simulator](Track%201.0/Tesla%20Roadster%202%20simulator.html) — 0.31 MB
 - [Tesla Roadster 2 simulator 2.0](Track%202.0/Tesla%20Roadster%202%20simulator%202.0.html) — 3.26 MB
-- [Mazda RX-7 simulator](Track%201.0/Mazda%20RX-7%20simulator.html) — 0.27 MB
-- [Mazda RX-7 simulator 2.0](Track%202.0/Mazda%20RX-7%20simulator%202.0.html) — 0.56 MB
+- [Mazda RX-7 simulator](Track%201.0/Mazda%20RX-7%20simulator.html) — 0.29 MB
+- [Mazda RX-7 simulator 2.0](Track%202.0/Mazda%20RX-7%20simulator%202.0.html) — 0.58 MB
 - [Honda S2000 simulator](Track%201.0/Honda%20S2000%20simulator.html) — 0.29 MB
 - [Honda S2000 simulator 2.0](Track%202.0/Honda%20S2000%20simulator%202.0.html) — 0.59 MB
 - [Mercedes-Benz 300 SLR Uhlenhaut simulator](Track%201.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator.html) — 0.28 MB
 - [Mercedes-Benz 300 SLR Uhlenhaut simulator 2.0](Track%202.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator%202.0.html) — 0.58 MB
 - [McLaren Solus GT simulator](Track%201.0/McLaren%20Solus%20GT%20simulator.html) — 0.27 MB
 - [McLaren Solus GT simulator 2.0](Track%202.0/McLaren%20Solus%20GT%20simulator%202.0.html) — 0.56 MB
-- [Rolls-Royce Spectre Black Badge simulator](Track%201.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator.html) — 0.38 MB
-- [Rolls-Royce Spectre Black Badge simulator 2.0](Track%202.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator%202.0.html) — 0.66 MB
+- [Rolls-Royce Spectre Black Badge simulator](Track%201.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator.html) — 0.40 MB
+- [Rolls-Royce Spectre Black Badge simulator 2.0](Track%202.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator%202.0.html) — 0.68 MB
 - [Toyota Supra MK4 simulator](Track%201.0/Toyota%20Supra%20MK4%20simulator.html) — 0.29 MB
 - [Toyota Supra MK4 simulator 2.0](Track%202.0/Toyota%20Supra%20MK4%20simulator%202.0.html) — 3.24 MB
 - [Gordon Murray T.33 simulator](Track%201.0/Gordon%20Murray%20T.33%20simulator.html) — 0.28 MB

@@ -91,7 +91,8 @@ function scoped(svg,scope){
     .replace(/url\(#([^)]*)\)/g,(m,id)=>ids.has(id)?'url(#'+scope+id+')':m);
 }
 const sixth={project8:['Jaguar XE SV Project 8','Project8App'],s2000:['Honda S2000','S2000App'],mustanggtd:['Ford Mustang GTD','MustangApp']};
-const interactive={...fifth,...sixth};
+const seventh={rx7:['Mazda RX-7','Rx7App'],spectre:['Rolls-Royce Spectre Black Badge','SpectreApp'],f12tdf:['Ferrari F12tdf','F12App']};
+const interactive={...fifth,...sixth,...seventh};
 for(const key of Object.keys(interactive)){
   const [stem,app]=interactive[key],path=dir+'/'+key,art=await import(pathToFileURL(path+'/art.mjs'));
   const exterior=scoped(art.exterior(),key+'ex-'),engine=scoped(art.engine(),key+'bay-');
@@ -99,7 +100,7 @@ for(const key of Object.keys(interactive)){
   for(const [name,markup] of Object.entries({exterior,engine})){
     if(name==="exterior")snapshots[key].svg=markup.replace(/( data-[\w-]+)(?=[ >])/g,'$1=""');
   }
-  const scripts=[common('canvas'),read(dir+'/instruments.js'),...(sixth[key]?[read(dir+'/controls.js')]:[]),read(path+'/dashboard.js'),
+  const scripts=[common('canvas'),read(dir+'/'+(seventh[key]?'seventh-':'')+'instruments.js'),...(seventh[key]?[read(dir+'/seventh-controls.js')]:sixth[key]?[read(dir+'/controls.js')]:[]),read(path+'/dashboard.js'),
     `if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.${app}?.updateUi)await new Promise(r=>setTimeout(r,20));
     installCockpit(window.${app},'${key}',drawCockpit,${JSON.stringify({exterior,engine})},vehicleFeatures);`];
   for(const version of [1,2]){
