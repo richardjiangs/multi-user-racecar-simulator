@@ -97,7 +97,9 @@ import {integrate as integrateSpecial} from './ninth-integration.mjs';
 const ninth={viperacr:['Dodge Viper ACR Extreme Aero','ViperApp'],mcxtrema:['Maserati MCXtrema','MCXtremaApp'],peugeot9x8:['Peugeot 9X8','Peugeot9X8App']};
 import {integrate as integrateTenth} from './tenth-integration.mjs';
 const tenth={solusgt:['McLaren Solus GT','SolusApp'],aurora:['Zenvo Aurora Agil','AuroraApp'],tuatara:['SSC Tuatara','TuataraApp']};
-const interactive={...fifth,...sixth,...seventh,...eighth,...ninth,...tenth};
+import {integrate as integrateEleventh} from './eleventh-integration.mjs';
+const eleventh={ferrari499p:['Ferrari 499P','Ferrari499PApp'],porsche919:['Porsche 919 Hybrid','Porsche919App']};
+const interactive={...eleventh,...fifth,...sixth,...seventh,...eighth,...ninth,...tenth};
 for(const key of Object.keys(interactive)){
   const [stem,app]=interactive[key],path=dir+'/'+key,art=await import(pathToFileURL(path+'/art.mjs'));
   const exterior=scoped(art.exterior(),key+'ex-'),engine=scoped(art.engine(),key+'bay-');
@@ -105,16 +107,19 @@ for(const key of Object.keys(interactive)){
   for(const [name,markup] of Object.entries({exterior,engine})){
     if(name==="exterior")snapshots[key].svg=markup.replace(/( data-[\w-]+)(?=\/>)/g,'$1=""').replace(/( data-[\w-]+)(?=[ >])/g,'$1=""');
   }
-  const scripts=[common('canvas'),read(dir+'/'+(tenth[key]?'tenth-':ninth[key]?'ninth-':eighth[key]?'eighth-':seventh[key]?'seventh-':'')+'instruments.js'),...(tenth[key]?[read(dir+'/tenth-controls.js')]:ninth[key]?[read(dir+'/ninth-controls.js')]:eighth[key]?[read(dir+'/eighth-controls.js')]:seventh[key]?[read(dir+'/seventh-controls.js')]:sixth[key]?[read(dir+'/controls.js')]:[]),read(path+'/dashboard.js'),
+  let dashboard=read(path+'/dashboard.js');
+  if(key==='ferrari499p')dashboard=read(path+'/tub.js')+dashboard.replace('  /* WHEEL_TELEMETRY */\n',()=>read(path+'/cluster.js'));
+  const scripts=[common('canvas'),read(dir+'/'+(eleventh[key]?'eleventh-':tenth[key]?'tenth-':ninth[key]?'ninth-':eighth[key]?'eighth-':seventh[key]?'seventh-':'')+'instruments.js'),...(eleventh[key]?[read(dir+'/eleventh-controls.js')]:tenth[key]?[read(dir+'/tenth-controls.js')]:ninth[key]?[read(dir+'/ninth-controls.js')]:eighth[key]?[read(dir+'/eighth-controls.js')]:seventh[key]?[read(dir+'/seventh-controls.js')]:sixth[key]?[read(dir+'/controls.js')]:[]),dashboard,
     `if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.${app}?.updateUi)await new Promise(r=>setTimeout(r,20));
     installCockpit(window.${app},'${key}',drawCockpit,${JSON.stringify({exterior,engine})},vehicleFeatures);`];
   for(const version of (key==='phantom'?[1]:[1,2])){
     const file=stem+' simulator'+(version===2?' 2.0':'')+'.html';let src=read(repo+'/'+file).replace(/<script type="module" id="review-art-[^"]+">[\s\S]*?<\/script>\n?/,'');
+    if(eleventh[key]&&!src.includes('app.draw'+key+'Review?.'))src=integrateEleventh(src,key);
     if(tenth[key]&&!src.includes('app.draw'+key+'Review?.'))src=integrateTenth(src,key);
     if(ninth[key]&&src.includes('// HAND-DRAWN TRACK SPECIAL'))src=integrateSpecial(src,key);
     let a=src.indexOf('  function drawCabinFrame('),b=src.indexOf('    const dashY =',a),c=src.indexOf('function drawHeadlights(',a);
     if(b<0||b>c) b=src.indexOf('    app.draw'+key+'Review',a);if(a<0||b<a||c<b)throw Error(key+' missing drawing boundaries');
-    const result=(key==='phantom'||ninth[key]||tenth[key])?src:src.slice(0,b)+'    app.draw'+key+'Review?.(ctx,w,h);\n  }\n  '+src.slice(c);
+    const result=(key==='phantom'||ninth[key]||tenth[key]||eleventh[key])?src:src.slice(0,b)+'    app.draw'+key+'Review?.(ctx,w,h);\n  }\n  '+src.slice(c);
     const updated=result.replace('</body>',()=>'<script type="module" id="review-art-'+key+'">'+scripts.join('\n').replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');fs.writeFileSync(repo+'/'+file,updated);if(version===1)snapshots[key].sourceHash=createHash('sha256').update(updated).digest('hex');
   }
 }

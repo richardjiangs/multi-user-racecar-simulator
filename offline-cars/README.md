@@ -56,8 +56,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Ferrari F40 simulator 2.0](Track%202.0/Ferrari%20F40%20simulator%202.0.html) — 0.58 MB
 - [Ferrari F80 simulator](Track%201.0/Ferrari%20F80%20simulator.html) — 0.29 MB
 - [Ferrari F80 simulator 2.0](Track%202.0/Ferrari%20F80%20simulator%202.0.html) — 0.60 MB
-- [Ferrari 499P simulator](Track%201.0/Ferrari%20499P%20simulator.html) — 0.28 MB
-- [Ferrari 499P simulator 2.0](Track%202.0/Ferrari%20499P%20simulator%202.0.html) — 0.60 MB
+- [Ferrari 499P simulator](Track%201.0/Ferrari%20499P%20simulator.html) — 0.31 MB
+- [Ferrari 499P simulator 2.0](Track%202.0/Ferrari%20499P%20simulator%202.0.html) — 0.63 MB
 - [Ford Raptor T1+ Dakar simulator](Track%201.0/Ford%20Raptor%20T1+%20Dakar%20simulator.html) — 0.15 MB
 - [Ford Raptor T1+ Dakar simulator 2.0](Track%202.0/Ford%20Raptor%20T1+%20Dakar%20simulator%202.0.html) — 3.36 MB
 - [Toyota GR DKR Hilux simulator](Track%201.0/Toyota%20GR%20DKR%20Hilux%20simulator.html) — 0.15 MB
@@ -95,8 +95,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Rolls-Royce Phantom simulator](Track%201.0/Rolls-Royce%20Phantom%20simulator.html) — 0.23 MB
 - [Porsche 918 Spyder simulator](Track%201.0/Porsche%20918%20Spyder%20simulator.html) — 0.29 MB
 - [Porsche 918 Spyder simulator 2.0](Track%202.0/Porsche%20918%20Spyder%20simulator%202.0.html) — 3.24 MB
-- [Porsche 919 Hybrid simulator](Track%201.0/Porsche%20919%20Hybrid%20simulator.html) — 0.40 MB
-- [Porsche 919 Hybrid simulator 2.0](Track%202.0/Porsche%20919%20Hybrid%20simulator%202.0.html) — 0.81 MB
+- [Porsche 919 Hybrid simulator](Track%201.0/Porsche%20919%20Hybrid%20simulator.html) — 0.42 MB
+- [Porsche 919 Hybrid simulator 2.0](Track%202.0/Porsche%20919%20Hybrid%20simulator%202.0.html) — 0.83 MB
 - [Jaguar XE SV Project 8 simulator](Track%201.0/Jaguar%20XE%20SV%20Project%208%20simulator.html) — 0.35 MB
 - [Jaguar XE SV Project 8 simulator 2.0](Track%202.0/Jaguar%20XE%20SV%20Project%208%20simulator%202.0.html) — 3.27 MB
 - [Audi R8 V10 Performance simulator](Track%201.0/Audi%20R8%20V10%20Performance%20simulator.html) — 0.31 MB

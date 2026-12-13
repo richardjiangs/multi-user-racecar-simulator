@@ -22,7 +22,7 @@
    html=html.replace('const overrun = Math.abs(state.laneOffset) - halfW;', 'const overrun = state.ldn && app.cityNetwork?.onRoad() ? 0 : Math.abs(state.laneOffset) - halfW;');
   }
   const helper=root.MUCSVehicleArt.drawTrafficVehicle.toString();
-  if(key==='porsche919'){
+  if(key==='porsche919'&&!html.includes('id="review-art-porsche919"')){
    const boundary='    state.mguPowerKw = deployKw;';
    if(!html.includes(boundary))throw Error('919 hybrid deployment boundary missing');
    html=html.replace(boundary,`    // Accessible driving keeps the requested MGU output available. Real Mode
