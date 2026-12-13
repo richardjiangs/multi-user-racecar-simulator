@@ -78,8 +78,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [McLaren F1 1993 simulator 2.0](Track%202.0/McLaren%20F1%201993%20simulator%202.0.html) — 3.27 MB
 - [McLaren Speedtail simulator](Track%201.0/McLaren%20Speedtail%20simulator.html) — 0.28 MB
 - [McLaren Speedtail simulator 2.0](Track%202.0/McLaren%20Speedtail%20simulator%202.0.html) — 0.59 MB
-- [Maserati MCXtrema simulator](Track%201.0/Maserati%20MCXtrema%20simulator.html) — 0.26 MB
-- [Maserati MCXtrema simulator 2.0](Track%202.0/Maserati%20MCXtrema%20simulator%202.0.html) — 0.55 MB
+- [Maserati MCXtrema simulator](Track%201.0/Maserati%20MCXtrema%20simulator.html) — 0.28 MB
+- [Maserati MCXtrema simulator 2.0](Track%202.0/Maserati%20MCXtrema%20simulator%202.0.html) — 0.57 MB
 - [Ford Mustang GTD simulator](Track%201.0/Ford%20Mustang%20GTD%20simulator.html) — 0.29 MB
 - [Ford Mustang GTD simulator 2.0](Track%202.0/Ford%20Mustang%20GTD%20simulator%202.0.html) — 0.59 MB
 - [Rimac Nevera simulator](Track%201.0/Rimac%20Nevera%20simulator.html) — 0.29 MB
@@ -90,8 +90,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Porsche 917 simulator 2.0](Track%202.0/Porsche%20917%20simulator%202.0.html) — 0.60 MB
 - [Pagani Huayra BC Simulator](Track%201.0/Pagani%20Huayra%20BC%20Simulator.html) — 0.27 MB
 - [Pagani Huayra BC Simulator 2.0](Track%202.0/Pagani%20Huayra%20BC%20Simulator%202.0.html) — 0.57 MB
-- [Peugeot 9X8 simulator](Track%201.0/Peugeot%209X8%20simulator.html) — 0.28 MB
-- [Peugeot 9X8 simulator 2.0](Track%202.0/Peugeot%209X8%20simulator%202.0.html) — 0.58 MB
+- [Peugeot 9X8 simulator](Track%201.0/Peugeot%209X8%20simulator.html) — 0.30 MB
+- [Peugeot 9X8 simulator 2.0](Track%202.0/Peugeot%209X8%20simulator%202.0.html) — 0.60 MB
 - [Rolls-Royce Phantom simulator](Track%201.0/Rolls-Royce%20Phantom%20simulator.html) — 0.23 MB
 - [Porsche 918 Spyder simulator](Track%201.0/Porsche%20918%20Spyder%20simulator.html) — 0.29 MB
 - [Porsche 918 Spyder simulator 2.0](Track%202.0/Porsche%20918%20Spyder%20simulator%202.0.html) — 3.24 MB
@@ -133,8 +133,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Yangwang U9 simulator 2.0](Track%202.0/Yangwang%20U9%20simulator%202.0.html) — 3.26 MB
 - [Hennessey Venom F5 simulator](Track%201.0/Hennessey%20Venom%20F5%20simulator.html) — 0.28 MB
 - [Hennessey Venom F5 simulator 2.0](Track%202.0/Hennessey%20Venom%20F5%20simulator%202.0.html) — 0.59 MB
-- [Dodge Viper ACR Extreme Aero simulator](Track%201.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator.html) — 0.26 MB
-- [Dodge Viper ACR Extreme Aero simulator 2.0](Track%202.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator%202.0.html) — 0.57 MB
+- [Dodge Viper ACR Extreme Aero simulator](Track%201.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator.html) — 0.28 MB
+- [Dodge Viper ACR Extreme Aero simulator 2.0](Track%202.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator%202.0.html) — 0.59 MB
 - [Jaguar XJ220 simulator](Track%201.0/Jaguar%20XJ220%20simulator.html) — 0.28 MB
 - [Jaguar XJ220 simulator 2.0](Track%202.0/Jaguar%20XJ220%20simulator%202.0.html) — 3.24 MB
 - [BMW Z4 M40i simulator](Track%201.0/BMW%20Z4%20M40i%20simulator.html) — 0.29 MB

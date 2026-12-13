@@ -93,7 +93,9 @@ function scoped(svg,scope){
 const sixth={project8:['Jaguar XE SV Project 8','Project8App'],s2000:['Honda S2000','S2000App'],mustanggtd:['Ford Mustang GTD','MustangApp']};
 const seventh={rx7:['Mazda RX-7','Rx7App'],spectre:['Rolls-Royce Spectre Black Badge','SpectreApp'],f12tdf:['Ferrari F12tdf','F12App']};
 const eighth={czinger:['Czinger 21C','CzingerApp'],phantom:['Rolls-Royce Phantom','PhantomApp']};
-const interactive={...fifth,...sixth,...seventh,...eighth};
+import {integrate as integrateSpecial} from './ninth-integration.mjs';
+const ninth={viperacr:['Dodge Viper ACR Extreme Aero','ViperApp'],mcxtrema:['Maserati MCXtrema','MCXtremaApp'],peugeot9x8:['Peugeot 9X8','Peugeot9X8App']};
+const interactive={...fifth,...sixth,...seventh,...eighth,...ninth};
 for(const key of Object.keys(interactive)){
   const [stem,app]=interactive[key],path=dir+'/'+key,art=await import(pathToFileURL(path+'/art.mjs'));
   const exterior=scoped(art.exterior(),key+'ex-'),engine=scoped(art.engine(),key+'bay-');
@@ -101,14 +103,15 @@ for(const key of Object.keys(interactive)){
   for(const [name,markup] of Object.entries({exterior,engine})){
     if(name==="exterior")snapshots[key].svg=markup.replace(/( data-[\w-]+)(?=\/>)/g,'$1=""').replace(/( data-[\w-]+)(?=[ >])/g,'$1=""');
   }
-  const scripts=[common('canvas'),read(dir+'/'+(eighth[key]?'eighth-':seventh[key]?'seventh-':'')+'instruments.js'),...(eighth[key]?[read(dir+'/eighth-controls.js')]:seventh[key]?[read(dir+'/seventh-controls.js')]:sixth[key]?[read(dir+'/controls.js')]:[]),read(path+'/dashboard.js'),
+  const scripts=[common('canvas'),read(dir+'/'+(ninth[key]?'ninth-':eighth[key]?'eighth-':seventh[key]?'seventh-':'')+'instruments.js'),...(ninth[key]?[read(dir+'/ninth-controls.js')]:eighth[key]?[read(dir+'/eighth-controls.js')]:seventh[key]?[read(dir+'/seventh-controls.js')]:sixth[key]?[read(dir+'/controls.js')]:[]),read(path+'/dashboard.js'),
     `if(window.TRACK2_READY)await window.TRACK2_READY;while(!window.${app}?.updateUi)await new Promise(r=>setTimeout(r,20));
     installCockpit(window.${app},'${key}',drawCockpit,${JSON.stringify({exterior,engine})},vehicleFeatures);`];
   for(const version of (key==='phantom'?[1]:[1,2])){
-    const file=stem+' simulator'+(version===2?' 2.0':'')+'.html',src=read(repo+'/'+file).replace(/<script type="module" id="review-art-[^"]+">[\s\S]*?<\/script>\n?/,'');
+    const file=stem+' simulator'+(version===2?' 2.0':'')+'.html';let src=read(repo+'/'+file).replace(/<script type="module" id="review-art-[^"]+">[\s\S]*?<\/script>\n?/,'');
+    if(ninth[key]&&src.includes('// HAND-DRAWN TRACK SPECIAL'))src=integrateSpecial(src,key);
     let a=src.indexOf('  function drawCabinFrame('),b=src.indexOf('    const dashY =',a),c=src.indexOf('function drawHeadlights(',a);
     if(b<0||b>c) b=src.indexOf('    app.draw'+key+'Review',a);if(a<0||b<a||c<b)throw Error(key+' missing drawing boundaries');
-    const result=key==='phantom'?src:src.slice(0,b)+'    app.draw'+key+'Review?.(ctx,w,h);\n  }\n  '+src.slice(c);
+    const result=(key==='phantom'||ninth[key])?src:src.slice(0,b)+'    app.draw'+key+'Review?.(ctx,w,h);\n  }\n  '+src.slice(c);
     const updated=result.replace('</body>',()=>'<script type="module" id="review-art-'+key+'">'+scripts.join('\n').replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');fs.writeFileSync(repo+'/'+file,updated);if(version===1)snapshots[key].sourceHash=createHash('sha256').update(updated).digest('hex');
   }
 }
