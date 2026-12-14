@@ -20,8 +20,8 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Bugatti Chiron Super Sport 300+ simulator 2.0](Track%202.0/Bugatti%20Chiron%20Super%20Sport%20300+%20simulator%202.0.html) — 3.29 MB
 - [Czinger 21C simulator](Track%201.0/Czinger%2021C%20simulator.html) — 0.27 MB
 - [Czinger 21C simulator 2.0](Track%202.0/Czinger%2021C%20simulator%202.0.html) — 0.57 MB
-- [Dacia Sandrider Dakar simulator](Track%201.0/Dacia%20Sandrider%20Dakar%20simulator.html) — 0.15 MB
-- [Dacia Sandrider Dakar simulator 2.0](Track%202.0/Dacia%20Sandrider%20Dakar%20simulator%202.0.html) — 3.45 MB
+- [Dacia Sandrider Dakar simulator](Track%201.0/Dacia%20Sandrider%20Dakar%20simulator.html) — 0.17 MB
+- [Dacia Sandrider Dakar simulator 2.0](Track%202.0/Dacia%20Sandrider%20Dakar%20simulator%202.0.html) — 3.46 MB
 - [Aston Martin DB5 simulator](Track%201.0/Aston%20Martin%20DB5%20simulator.html) — 0.46 MB
 - [Aston Martin DB5 simulator 2.0](Track%202.0/Aston%20Martin%20DB5%20simulator%202.0.html) — 0.92 MB
 - [Lotus Evija simulator](Track%201.0/Lotus%20Evija%20simulator.html) — 0.29 MB
@@ -58,16 +58,16 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Ferrari F80 simulator 2.0](Track%202.0/Ferrari%20F80%20simulator%202.0.html) — 0.60 MB
 - [Ferrari 499P simulator](Track%201.0/Ferrari%20499P%20simulator.html) — 0.31 MB
 - [Ferrari 499P simulator 2.0](Track%202.0/Ferrari%20499P%20simulator%202.0.html) — 0.63 MB
-- [Ford Raptor T1+ Dakar simulator](Track%201.0/Ford%20Raptor%20T1+%20Dakar%20simulator.html) — 0.15 MB
+- [Ford Raptor T1+ Dakar simulator](Track%201.0/Ford%20Raptor%20T1+%20Dakar%20simulator.html) — 0.17 MB
 - [Ford Raptor T1+ Dakar simulator 2.0](Track%202.0/Ford%20Raptor%20T1+%20Dakar%20simulator%202.0.html) — 3.36 MB
-- [Toyota GR DKR Hilux simulator](Track%201.0/Toyota%20GR%20DKR%20Hilux%20simulator.html) — 0.15 MB
-- [Toyota GR DKR Hilux simulator 2.0](Track%202.0/Toyota%20GR%20DKR%20Hilux%20simulator%202.0.html) — 3.39 MB
+- [Toyota GR DKR Hilux simulator](Track%201.0/Toyota%20GR%20DKR%20Hilux%20simulator.html) — 0.17 MB
+- [Toyota GR DKR Hilux simulator 2.0](Track%202.0/Toyota%20GR%20DKR%20Hilux%20simulator%202.0.html) — 3.38 MB
 - [Ferrari 250 GTO simulator](Track%201.0/Ferrari%20250%20GTO%20simulator.html) — 0.42 MB
 - [Ferrari 250 GTO simulator 2.0](Track%202.0/Ferrari%20250%20GTO%20simulator%202.0.html) — 0.83 MB
 - [Nissan GT-R Nismo simulator](Track%201.0/Nissan%20GT-R%20Nismo%20simulator.html) — 0.28 MB
 - [Nissan GT-R Nismo simulator 2.0](Track%202.0/Nissan%20GT-R%20Nismo%20simulator%202.0.html) — 3.23 MB
-- [Prodrive Hunter Dakar simulator](Track%201.0/Prodrive%20Hunter%20Dakar%20simulator.html) — 0.15 MB
-- [Prodrive Hunter Dakar simulator 2.0](Track%202.0/Prodrive%20Hunter%20Dakar%20simulator%202.0.html) — 3.35 MB
+- [Prodrive Hunter Dakar simulator](Track%201.0/Prodrive%20Hunter%20Dakar%20simulator.html) — 0.18 MB
+- [Prodrive Hunter Dakar simulator 2.0](Track%202.0/Prodrive%20Hunter%20Dakar%20simulator%202.0.html) — 3.36 MB
 - [Koenigsegg Jesko simulator](Track%201.0/Koenigsegg%20Jesko%20simulator.html) — 0.27 MB
 - [Koenigsegg Jesko simulator 2.0](Track%202.0/Koenigsegg%20Jesko%20simulator%202.0.html) — 0.56 MB
 - [Lexus LFA simulator](Track%201.0/Lexus%20LFA%20simulator.html) — 0.29 MB
