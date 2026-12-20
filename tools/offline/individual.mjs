@@ -42,7 +42,7 @@ for(const [version,mapping]of[['1',files],['2',files2]])for(const [key,file]of O
 // A targeted rebuild keeps the other car editions and their download entries.
 const results=requested.size&&fs.existsSync(output+'/manifest.json')?json(output+'/manifest.json').filter(r=>!requested.has(r.key)):[];let next=0;
 async function build({key,version,file}){
- const original=read(file),html=context.window.MUCSNavigation.prepare(context.window.MUCSDriving.prepare(original,key),key),routes=new Set([...snapshots[key].routes,...Array.from(html.matchAll(/data-circuit="([^"]+)"/g),m=>m[1])]);
+ const original=read(file),html=context.window.MUCSNavigation.prepare(context.window.MUCSDriving.prepare(original,key),key),routes=new Set([...snapshots[key].routes,...Array.from(html.matchAll(/data-(?:circuit|nords)="([^"]+)"/g),m=>m[1])]);
  const bundle={key,version,title:file.replace(/\.html$/,''),app:original.match(/window\.(\w+App)\s*=/)[1],sourceSha256:sha(original),preparedSha256:sha(html),html,navigation,gps:{...gps,routes:select(gps.routes,routes)}};
  if(version==='2')Object.assign(bundle,{catalog:select(catalog.catalog,routes),data:select(catalog.data,routes),proof:Object.fromEntries(Object.entries(select(proof.routes,routes)).map(([n,p])=>[n,{...p,...corrections.routes[n]}])),recipe,runtime,museum:routes.has('Museo Ferrari, Maranello')?museum:[]});
  const originalBytes=Buffer.from(JSON.stringify(bundle)),candidates=[];

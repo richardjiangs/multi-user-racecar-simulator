@@ -21,6 +21,8 @@ export async function prepareCompression(enc){
  fs.mkdirSync('tools/offline/.cache',{recursive:true});
  for(const keys of [null,LITE_KEYS]){
   const routes=keys?new Set(keys.flatMap(key=>snapshots[key].routes)):new Set(Object.keys(allCatalog.catalog)),allowed=keys?new Set(keys):null;
+  // The north and GP branches are selected within the 24h circuit menu.
+  if(routes.has('Nürburgring 24h')){routes.add('Nordschleife');routes.add('Nürburgring GP');}
   const selected=allowed?Object.fromEntries(Object.entries(enc).filter(([k])=>allowed.has(k.split('@')[0]))):enc;
   const bundle={catalog:filter(allCatalog.catalog,routes),data:filter(allCatalog.data,routes),proof:Object.fromEntries(Object.entries(filter(proof.routes,routes)).map(([name,p])=>[name,{...p,...corrections.routes[name]}])),recipe:recipeSource(),museum:JSON.parse(fs.readFileSync('tools/tracks2/museum-cars.json')),gps:keys?{...context,routes:filter(context.routes,routes)}:context,sims:simulatorDictionary(selected),exteriors:Object.fromEntries(Object.entries(snapshots).filter(([key])=>!allowed||allowed.has(key)).map(([key,value])=>[key,value.svg]))};
   const raw=Buffer.from(JSON.stringify(bundle)),hash=createHash('sha256').update(raw).digest('hex'),cache='tools/offline/.cache/bundle-'+hash+'.br';
