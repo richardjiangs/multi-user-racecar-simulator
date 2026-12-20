@@ -45,7 +45,7 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [McLaren F1 2026 simulator](Track%201.0/McLaren%20F1%202026%20simulator.html) — 0.29 MB
 - [McLaren F1 2026 simulator 2.0](Track%202.0/McLaren%20F1%202026%20simulator%202.0.html) — 0.61 MB
 - [Mercedes F1 2026 simulator](Track%201.0/Mercedes%20F1%202026%20simulator.html) — 0.35 MB
-- [Mercedes F1 2026 simulator 2.0](Track%202.0/Mercedes%20F1%202026%20simulator%202.0.html) — 0.66 MB
+- [Mercedes F1 2026 simulator 2.0](Track%202.0/Mercedes%20F1%202026%20simulator%202.0.html) — 0.79 MB
 - [Racing Bulls F1 2026 simulator](Track%201.0/Racing%20Bulls%20F1%202026%20simulator.html) — 0.38 MB
 - [Racing Bulls F1 2026 simulator 2.0](Track%202.0/Racing%20Bulls%20F1%202026%20simulator%202.0.html) — 0.79 MB
 - [Red Bull F1 2026 simulator](Track%201.0/Red%20Bull%20F1%202026%20simulator.html) — 0.28 MB
