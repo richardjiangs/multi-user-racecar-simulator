@@ -41,7 +41,9 @@ function garageAssets(index) {
 // Use the simulator's own circuit initialization when a long stage is requested.
 function prepareStages(html,world){
  if(!world?.stage||!html.includes('data-circuit="Stage '))return html;
- return html.replace(/for\(const \[name,t\] of Object\.entries\(data\)\)\{const c=app\.CIRCUITS[^\n]+/,line=>
+ // A second copy of the loop can occur inside a serialized WebGL worker.
+ // Patch the live simulator statement only.
+ return html.replace(/^[ \t]*for\(const \[name,t\] of Object\.entries\(data\)\)\{const c=app\.CIRCUITS[^\n]+/m,line=>
   'app.initRoutes=routes=>{'+line.replace('Object.entries(data)','Object.entries(routes)')+'};app.initRoutes(data);')
  .replace('function selectCircuit(name) {',match=>match+
   "const request=app.stageRequest=(app.stageRequest||0)+1;"+
@@ -99,7 +101,12 @@ export function fastPages(out){
    return [valid.filter(n=>common.has(n)),valid.filter(n=>!common.has(n))].filter(a=>a.length).map(a=>group(a,maps));
   }
   index.cars[key]={files:chunks(false),gps:chunks(true)};
-  if(html.includes('data-circuit="Stage ')&&!prepareStages(html,{stage:true}).includes('app.initRoutes=routes'))throw Error('Unsupported rally selector '+file);
+  if(html.includes('data-circuit="Stage ')){
+   const prepared=prepareStages(html,{stage:true});
+   if(!/^[ \t]*app\.initRoutes=routes=>/m.test(prepared))throw Error('Unsupported rally selector '+file);
+   const recipe=html.match(/^[ \t]*const survey=.*$/m)?.[0];
+   if(recipe&&!prepared.includes(recipe))throw Error('Stage loading changed the circuit archive in '+file);
+  }
  }
  const home=path.join(out,'index.html');
  let i=0,html=read(home).replace(/<img [^>]*loading="lazy"[^>]*>/g,tag=>{

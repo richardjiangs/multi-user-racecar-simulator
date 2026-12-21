@@ -35,5 +35,18 @@ function installOfflineRecipes(bundle){
    meshes[name]=mesh;const at=recent.indexOf(name);if(at>=0)recent.splice(at,1);recent.push(name);while(recent.length>2)delete meshes[recent.shift()];return mesh;
   });pending.set(name,job);try{return await job;}finally{pending.delete(name);}
  }
- return{data:bundle.data,meshes,ensure};
+ // Keep shared circuits in the garage's worker across car switches. Only
+ // geometry is shared. Each simulator clones its own physics and pit state.
+ let archive=null;
+ function circuitWorld(survey){
+  const key=Object.keys(survey.data).sort().map(n=>survey.proof[n].sha256).join('|');
+  if(!archive||archive.key!==key)archive={key,world:installOfflineRecipes(structuredClone(survey))};
+  return archive.world;
+ }
+ function lookup(name){
+  const pos=recent.indexOf(name);
+  if(pos>=0&&pos!==recent.length-1){recent.splice(pos,1);recent.push(name);}
+  return meshes[name];
+ }
+ return{data:bundle.data,meshes,ensure,lookup,circuitWorld};
 }
