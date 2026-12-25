@@ -1900,16 +1900,18 @@ function courseAt(t,d){
 }
 function courseEdge(t,d,side,k){
  const p=t.pavement,street=p.type==='street',ring=p.type==='ring';
- const kerb=street?(side<0&&d>1260&&d<1360):!ring&&Math.abs(k)>.0015;
+ const kerb=p.id?(!['runway','belvedere','timing','highway','house','hangar','brick','oval'].includes(p.id)&&
+    Math.abs(k)>.00165&&(!street||Math.abs(k)>.011)&&(!t.deck||d<t.deck[0]||d>t.deck[1])):
+    street?(side<0&&d>1260&&d<1360):!ring&&Math.abs(k)>.0015;
  const lip=kerb?(street?.85:1.15):street?.45:.7;
  const trap=p.traps.some(a=>a[2]===side&&a[0]<d&&d<a[1]);
  const wide=kerb&&!street&&!ring&&(p.type==='gp'||p.type==='suzuka'||p.type==='spa'||(p.type==='enduro'&&d<4480));
- return {kerb,lip,trap,paved:wide?4:lip}
+ return {kerb,lip,trap,paved:p.id==='stripes'?15:p.id==='hangar'?5:wide?4:lip}
 }
 
 function circuitPatch(t,d,n,pit,v,w){
  const p=t.pavement,L=t.L;
- d=(d%L+L)%L;
+ d=t.closed===false?clamp(d,0,L):(d%L+L)%L;
  const z=courseAt(t,d),amp=pit?.69:z?z[2]:p.rough;
  let mu=pit?.989:z?z[3]:p.mu;
  // Suspension input uses spatial wavelengths, remaining stationary under a stopped car.
@@ -2256,6 +2258,19 @@ window.__Track2App=window.F12App;
     if(state.route.name==='Nardò Ring'){
       // Parabolic crossfall, 25% maximum outer slope. Use the requested road width.
       const H=app.halfWidthAt(d),u=app.clamp((n+H)/(2*H),0,1);p.y+=.125*(2*H)*(1-u)*(1-u);bank=-.25*(1-u);
+    }else if(t.bankRuns){
+      const level=(q,n)=>{
+        let slope=0;
+        for(const [a,b,max,r,sign,tail] of t.bankRuns){
+          if(q<a||q>b)continue;
+          const u=clamp(Math.min(tail===0?r:q-a,tail===1?r:b-q)/r,0,1);
+          slope+=sign*Math.tan(max*Math.PI/180)*u*u*(3-2*u)
+        }
+        const width=app.halfWidthAt(q),x=clamp(n,-width,width);
+        return {h:Math.abs(slope)*width+slope*x,bank:slope}
+      };
+      const q=phase(t,d),v=level(q,n);bank=v.bank;p.y+=v.h;
+      p.grade+=(level(phase(t,d+1),n).h-level(phase(t,d-1),n).h)/2
     }else if(t.banking){
       const shape=(d,n)=>{const p=sample(t,d),k=(sample(t,d-35).k+2*p.k+sample(t,d+35).k)/4,H=app.halfWidthAt(d),sign=Math.sign(k),u=clamp((H-sign*n)/(2*H),0,1),r=t.banking.range,ph=phase(t,d),fade=r?clamp(Math.min(ph-r[0],r[1]-ph)/55,0,1):1,slope=t.banking.maxSlope*clamp(Math.abs(k)/t.banking.curvatureScale,0,1)*fade*fade*(3-2*fade);return {h:H*slope*u*u,bank:-sign*slope*u};};
       const v=shape(d,n);p.y+=v.h;bank=v.bank;p.grade+=(shape(d+1,n).h-shape(d-1,n).h)/2;
@@ -2343,6 +2358,13 @@ function silverLimits(){
      const dist=Math.abs(wrap(ph-g.d+t.L/2,t.L)-t.L/2);
      gap=Math.min(gap,2.7+9.3*ease(dist,51,32))
    }
+   if(t.pavement?.id){
+     gap=t.pavement.margin;
+     if(t.deck&&ph>t.deck[0]&&ph<t.deck[1])gap=1.1;
+     if(t.pavement.id==='skyline'&&ph>1620&&ph<3820)gap=1;
+     if(t.pavement.id==='castle'&&ph>2410&&ph<2800)gap=.85;
+     if(t.pavement.id==='oval'&&ph>2240&&side>0)gap=1.7;
+   }
    gap=Math.min(gap,sharedVerge(t,d,side));
    const k=at(d).k*side;
    return k>.01?Math.max(1.14,Math.min(gap,.81/k-app.halfWidthAt(d))):gap;
@@ -2377,7 +2399,7 @@ function silverLimits(){
  function originalFence(){const t=current();if(!t)return[];if(t.fences)return t.fences;if(t.fence===false)return [];const name=state.route.name,L=t.L,street=name==='Circuit de Monaco'||t.scene==='street',nords=/Nord|24h/.test(name),ring=name==='Nardò Ring',count=Math.ceil(L/2.5),ds=L/count,out=[];
   for(let i=0;i<count;i++)for(const side of [-1,1]){const d=i*ds,e=(i+1)*ds;if(t.barrierRanges&&!t.barrierRanges.some(v=>d>=v[0]&&d<=v[1]&&(!v[2]||v[2]===side)))continue;const wall=street?.9:nords?2.7:ring?1.8:name==='Suzuka Circuit'&&d>4870&&d<4985?.35:12;
    const a=surfacePoint(d,side*(app.halfWidthAt(d)+wall)),b=surfacePoint(e,side*(app.halfWidthAt(e)+wall)),mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2,y:(a.y+b.y)/2};
-   if(pitCovers(mid,1.6)||pitCovers(a,1.6)||pitCovers(b,1.6))continue;
+   if(t.junctions?.some(x=>Math.abs(d-x)<36))continue;if(pitCovers(mid,1.6)||pitCovers(a,1.6)||pitCovers(b,1.6))continue;
    out.push({a,b,top:street?.95:.7,mesh:street,d,side,index:i});
   }
   return t.fences=out;
@@ -2396,7 +2418,37 @@ function silverLimits(){
  function roadNearest(p,heightTolerance=3){const t=current();if(!t.roadGrid){t.roadGrid=new Map();const count=Math.ceil(t.L/3),ds=t.L/count;for(let i=0;i<count;i++){const a=sample(t,i*ds),b=sample(t,(i+1)*ds),key=Math.floor((a.x+b.x)/40)+','+Math.floor((a.z+b.z)/40);if(!t.roadGrid.has(key))t.roadGrid.set(key,[]);t.roadGrid.get(key).push({a,b,d:i*ds,ds});}}
   let best={distance:Infinity};const gx=Math.floor(p.x/20),gz=Math.floor(p.z/20);for(let x=gx-1;x<=gx+1;x++)for(let z=gz-1;z<=gz+1;z++)for(const seg of t.roadGrid.get(x+','+z)||[]){const {a,b,d,ds}=seg;if(Math.abs((a.y+b.y)/2-p.y)>heightTolerance)continue;const dx=b.x-a.x,dz=b.z-a.z,u=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz),0,1),dist=Math.hypot(p.x-a.x-u*dx,p.z-a.z-u*dz);if(dist<best.distance){const at=d+u*ds,v=sample(t,at),n=(p.x-v.x)*Math.cos(v.psi)-(p.z-v.z)*Math.sin(v.psi);best={distance:dist,d:at,n,p:v};}}return best;
  }
- function pitSurface(q,n=0,lift=0){const p=pitAt(q),v=lateral(p,n),near=roadNearest(v,state.route.name==='Nordschleife'?30:3);v.bank=0;
+ function pitSurface(q,n=0,lift=0){const p=pitAt(q),v=lateral(p,n),t=current();
+  if(t.pavement?.id){
+   const height=t.deck?3:12,pit=prepPit(t);
+   if(!pit.profile){
+    const count=Math.ceil(pit.length/1.5),step=pit.length/count;
+    const values=Array.from({length:count+1},(_,j)=>{
+     const o=pitAt(j*step),r=roadNearest(o,height);
+     if(!Number.isFinite(r.distance))return o.y;
+     const g=clamp((r.distance-app.halfWidthAt(r.d)-2)/9,0,1);
+     return o.y+(surfacePoint(r.d,r.n).y-o.y)*(1-g*g*(3-2*g))
+    });
+    for(let k=0;k<5;k++){
+     const prev=values.slice();
+     for(let j=1;j<count;j++)values[j]=(prev[j-1]+prev[j]*2+prev[j+1])/4;
+     for(let j=1;j<count;j++)values[j]=clamp(values[j],values[j-1]-.15*step,values[j-1]+.15*step);
+     for(let j=count-1;j>0;j--)values[j]=clamp(values[j],values[j+1]-.15*step,values[j+1]+.15*step)
+    }
+    pit.profile={step,values,count}
+   }
+   const {step,values,count}=pit.profile,u=clamp(q/step,0,count),j=Math.min(count-1,Math.floor(u));
+   v.y=values[j]+(values[j+1]-values[j])*(u-j);v.bank=0;
+   const hit=roadNearest(v,height);
+   if(Number.isFinite(hit.distance)){
+     const f=clamp((hit.distance-app.halfWidthAt(hit.d)-.4)/3,0,1);
+     const surface=surfacePoint(hit.d,hit.n),blend=1-f*f*(3-2*f);
+     v.y+=blend*(surface.y-v.y);
+     v.bank=blend*((surface.bank||0)*Math.cos(p.psi-surface.psi)+surface.grade*Math.sin(surface.psi-p.psi));
+   }
+   v.y+=lift;return v
+  }
+  const near=roadNearest(v,state.route.name==='Nordschleife'?30:3);v.bank=0;
   if(Number.isFinite(near.distance)){const H=app.halfWidthAt(near.d),blend=clamp((H+1.4-Math.abs(near.n))/1.4,0,1),road=surfacePoint(near.d,near.n);v.y+=(road.y-v.y)*blend;v.bank=blend*((road.bank||0)*Math.cos(p.psi-road.psi)+road.grade*Math.sin(road.psi-p.psi));}
   v.y+=lift;return v;
  }

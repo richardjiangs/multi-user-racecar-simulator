@@ -17,7 +17,7 @@ function installOfflineRecipes(bundle){
    const digest=hex(await crypto.subtle.digest('SHA-256',mesh.buffer));
    const batchDigest=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(mesh.batches))));
    if(mesh.vertices!==expected.vertices||digest!==expected.sha256||batchDigest!==expected.batchesSha256)throw Error('The complete route did not pass its integrity check.');
-   self.postMessage({id,buffer:mesh.buffer,vertices:mesh.vertices,batches:mesh.batches},[mesh.buffer]);
+   if(mesh.furnish)mesh.furnish();self.postMessage({id,buffer:mesh.buffer,vertices:mesh.vertices,batches:mesh.batches},[mesh.buffer]);
   }catch(error){self.postMessage({id,error:error.message});}});};`;
   const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));worker=new Worker(url);
   // Firefox may still be reading a file-origin Blob when the constructor returns.

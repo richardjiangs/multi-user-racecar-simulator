@@ -81,7 +81,7 @@ export function fastPages(out){
   const bytes=gzipSync(encodeTables(obj),{level:9}),key=createHash('sha256').update(bytes).digest('hex').slice(0,20);
   fs.writeFileSync(path.join(dir,key+'.bin'),bytes);return key;
  }
- const index={cars:{},stages:{},engine:put({recipe:recipeSource(),museum:json('tools/tracks2/museum-cars.json')})};
+ const index={cars:{},stages:{},engine:put({recipe:read('tools/offline/venue-recipe.js'),museum:json('tools/tracks2/museum-cars.json')})};
  function group(names,maps=false){
   const key=JSON.stringify([maps,names]);
   if(!cache.has(key)){

@@ -4191,6 +4191,110 @@ const curvatureAt = (...args) => app.curvatureAt(...args);
       drawScenery(w, h, pal);
       drawRoad(w, h, pal);
       drawRoadside(w, h, pal);
+      // These four journeys predate the city network and use their own road projection.
+      const trip=state.route.name;
+      if(state.route.active&&['Airport','The Marina','Opera House','Private Club'].includes(trip)){
+        const air=trip==='Airport',harbour=trip==='The Marina',club=trip==='Private Club',limit=state.route.totalM;
+        const step=air?26:harbour?21:16;
+        const gold='#c6a26b',stone='#d5c4a6',iron='#30383d',glass=pal.night?'#927457':'#445763';
+        ctx.save();
+        for(let j=Math.floor(Math.min(state.distanceM+490,limit)/step);j>=0;j--){
+          const d=j*step-state.distanceM;
+          if(d+step<1.5)break;
+          const v=(x,y,z)=>{
+            const q=projectAhead(Math.max(1.3,d+z),x);
+            return q.scale<=0?null:{x:q.x,y:q.y-q.scale*y,k:q.scale}
+          };
+          const path=(col,...vertices)=>{
+            if(vertices.some(p=>!p)||vertices.every(p=>p.x<-4)||vertices.every(p=>p.x>w+4))return;
+            ctx.fillStyle=col;ctx.beginPath();
+            for(const p of vertices)ctx.lineTo(p.x,p.y);
+            ctx.closePath();ctx.fill()
+          };
+          const wall=(x,y,z,H,len,col)=>path(col,v(x,y,z),v(x,y,z+len),v(x,y+H,z+len),v(x,y+H,z));
+          const front=(x,y,z,W,H,col)=>{if(d+z<1.3)return;path(col,v(x,y,z),v(x+W,y,z),v(x+W,y+H,z),v(x,y+H,z))};
+          const sign=(x,Y,z,W,H,text,col)=>{
+            front(x-W/2,Y,z,W,H,col);
+            const q=v(x,Y+H*.35,z);
+            if(!q||q.k<2||d+z<2)return;
+            ctx.fillStyle='#fff5da';ctx.textAlign='center';ctx.font='600 '+Math.min(48,q.k*H*.38)+'px Arial';ctx.fillText(text,q.x,q.y,W*q.k*.93)
+          };
+          const end=limit-j*step;
+          ctx.globalAlpha=Math.max(0,Math.min(1,(490-d)/280));
+          if(air){
+            const terminal=end<540;
+            if(j%6<4||terminal){
+              const x=terminal?17:39,H=terminal?9.5:6.2;
+              wall(x,0,0,H,step,'#827f79');
+              wall(x-.05,1,0,H-2.2,step,glass);
+              for(let i=0;i<8;i++)wall(x-.15,.95,i*3.25,H-1.85,.15,'#b0b9b7');
+              wall(x-1.3,H-.6,0,.64,step,'#d8d8ce');
+              if(j%6===0||terminal){
+                front(x-1.3,H-.6,0,16,.64,'#e2e4e1');
+                front(x,0,0,15,H-.6,'#89989b');
+                for(let k=0;k<4;k++)front(x+1+k*3.4,1.3,0,3,H-3,'#324550');
+              }
+            }
+            if(j%18===4){
+              front(-42,0,0,5.8,26,'#8d8a82');
+              front(-46,24,0,14,1.65,'#666d6d');
+              front(-45,25.65,0,12,3.4,glass);
+              for(let k=0;k<5;k++)front(-45+k*3,25.65,0,.18,3.4,iron);
+              front(-46,29,0,14,.62,'#c2b8a3');front(-39,29.5,0,.19,6,iron);front(-39.15,35.5,0,.49,.43,'#f5463b')
+            }
+            for(const s of [-1,1]){
+              wall(s*10,.45,0,.24,step,'#8e9795');
+              for(const k of [1,9,17]){front(s*10,0,k,.1,1.14,iron);front(s*10-.095,1.1,k,.29,.13,'#ffdb8b')}
+            }
+            if(j%10===1){
+             for(const x of [-8,8])front(x,0,0,.22,7.25,iron);
+             sign(0,5.4,0,16,2,end<620?'DEPARTURES':'PRIVATE AVIATION   ↑','#164554');
+            }
+          }else if(harbour){
+            if(j%3!==1){
+              const base=15+(j%4)*3.2,H=8+j%5;
+              path(j%2?'#eddfce':'#435463',v(base,-.4,1),v(base+7,-.4,1),v(base+8,1.1,1),v(base-1,1.1,1));
+              front(base+1,1.1,1,5.3,1.6,stone);
+              front(base+1.2,1.72,1,4.9,.68,'#334a59');
+              front(base+3,2.7,1,.13,H,iron);
+              path('#efebe0',v(base+3.2,H+2.35,1),v(base+3.2,3.3,1),v(base+7.7,3.55,1));
+              path('#d0c8b5',v(base+2.8,H+1,1),v(base+2.8,3.24,1),v(base-1.3,3.1,1))
+            }
+            wall(8.65,0,0,.46,step,'#8f816b');
+            for(let i=0;i<7;i++)front(8.46,.19,i*3,.25,1.19,'#ded8c9');
+            for(const y of [.78,1.3])wall(8.4,y,0,.061,step,iron);
+            if(j%4===2)sign(-12.1,2.5,0,4.5,1.1,'MARINA','#1c4c65')
+          }else{
+            for(const side of [-1,1]){
+             const x=side*(club?9.8:13.2);
+             if(club){
+              wall(x,0,0,1.23,step,'#464c38');
+              wall(x,.23,0,.74,step,'#7a7467');
+              for(let i=0;i<8;i++)front(x,1.22,i*2,.054,1.01,iron);
+              wall(x,2,0,.073,step,iron);
+             }else{
+              wall(x,0,0,9,step,'#af9f90');wall(x,8,0,.6,step,stone);
+              for(let i=0;i<5;i++){
+               wall(x-.04*side,1,i*3.2,5.2,2.3,'#393131');
+               wall(x-.1*side,6.34,i*3.2,.29,2.3,gold);
+               wall(x-.26*side,.7,i*3.2+2.42,6.91,.43,stone)
+              }
+             }
+             front(x-.39,0,0,.78,3.2,stone);
+             front(x-.47,3.2,0,.94,.18,gold);front(x-.19,3.4,0,.38,.59,'#ffe7af');
+             if(end<130&&!club){
+               wall(side*9,4.96,0,.58,step,'#762435');
+               front(side*9-.12,0,0,.24,5,gold);
+               sign(side*12,5.15,0,6.7,1.19,'OPERA','#641b2c')
+             }
+            }
+            if(club&&end<190&&j%5===0)sign(12,1.34,0,5,1.27,'PRIVATE CLUB','#172c26')
+          }
+        }
+        ctx.restore()
+      }
+
+
       drawTraffic(w, h, pal);
       if (state.route.active && state.route.env === "palace") drawPalace(w, h);
     }
@@ -4881,6 +4985,47 @@ const curvatureAt = (...args) => app.curvatureAt(...args);
     const C = state.city; if (!C) return;
     const kit = C.kit, night = pal.night;
     cityHazeCol = kit.sky[night ? 0 : 2];
+// Permanent pavement details on the linear sightseeing routes.
+    if(phase==='front'&&!state.ldn){
+      const title=state.route.kit||state.route.name;
+      const paris=title.includes('Paris'),tokyo=title.includes('Tokyo'),bund=title.includes('Shanghai'),ny=title.includes('New York'),mall=title.includes('Mall'),estate=/Hotel|Palace/.test(title)&&!title.includes('Bridge');
+      const interval=estate?17:paris?21:bund?26:mall?25:ny?33:29;
+      const limit=state.route.totalM||1e6;
+      ctx.save();
+      for(let i=Math.floor(Math.min(state.distanceM+340,limit)/interval);i>0&&i*interval>state.distanceM+1.8;i--){
+       const dist=i*interval-state.distanceM,half=halfAt(dist);
+       for(const side of [-1,1]){
+         const a=projectAhead(dist,side*(half+1.35)),k=a.scale;
+         if(k<.45||a.x<-k*2||a.x>w+k*2)continue;
+         const rect=(x,y,u,v,color)=>{ctx.fillStyle=color;ctx.fillRect(a.x+x*k,a.y-(y+v)*k,u*k,v*k)};
+         if(tokyo||bund||ny){
+          rect(-.22,0,.44,.91,'#515961');rect(-.054,.91,.108,3.46,'#727e83');
+          if(ny){rect(-.86,3.79,1.72,.44,'#356246');rect(-.78,4.11,1.56,.04,'#e9e8dd');rect(-.76,3.86,1.52,.03,'#e9e8dd');
+           if(k>5){ctx.fillStyle='#fffef3';ctx.textAlign='center';ctx.font='bold '+(.22*k)+'px Arial';ctx.fillText('PARK AVE',a.x,a.y-3.94*k)}
+          }else{
+           const x=side>0?-.55:.1;rect(x,1.92,.45,2.4,bund?'#a3312b':i%2?'#244a76':'#91385c');
+           for(let j=0;j<5;j++)rect(x+.09,2.11+j*.41,.27,.19,j%2?'#edca76':'#edeee6')
+          }
+          rect(-.31,4.19,.62,.19,night?'#f9edc7':'#cbd6d6')
+         }else{
+           const enamel=paris?'#334e49':estate?'#262324':'#212a2f',gold=estate||mall?'#cfac64':'#c2c4c0';
+           rect(-.21,0,.42,.16,enamel);rect(-.12,.16,.24,.53,enamel);rect(-.06,.69,.12,.51,enamel);
+           rect(-.12,1.12,.24,.11,gold);rect(-.1,1.24,.2,.09,enamel);
+           if(paris||estate){
+             const b=projectAhead(dist+interval,side*(halfAt(dist+interval)+1.35));
+             ctx.beginPath();ctx.moveTo(a.x,a.y-1.06*k);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-.13*(k+b.scale),b.x,b.y-b.scale*1.06);ctx.strokeStyle=enamel;ctx.lineWidth=Math.max(.35,k*.022);ctx.stroke()
+           }
+           if(mall||estate||i%4===0){
+            rect(-.048,1.33,.096,3.31,enamel);rect(-.37,4.46,.74,.065,gold);
+            rect(-.31,4.6,.62,.11,enamel);rect(-.21,4.74,.42,.51,night?'#ffe5aa':'#efeadc');rect(-.31,5.25,.62,.14,enamel);rect(-.16,5.39,.32,.11,gold)
+           }
+         }
+       }
+      }
+      ctx.restore()
+    }
+
+
     const seen = [];
     for (const p of C.props) {
       const rel = p.at - state.distanceM;

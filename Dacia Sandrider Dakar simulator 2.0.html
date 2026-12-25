@@ -1742,7 +1742,7 @@ const AERO0 = { aeroClA: SPEC.aeroClA, dragCd: SPEC.dragCd, massKg: SPEC.massKg 
         dnfAtT: state.time + 90 + Math.random() * 1500,               // ...and when it would strike (spread across the race)
         failCause: SYS_KEYS[Math.floor(Math.random() * 4)], dns, out: false, retLap: 0, gone: dns,
         wear: 0, wantPit: false, pitState: "", pitT: 0, needsFix: false, limp: false, hurtT: 0,
-        distM: dns ? state.distanceM - 60 - i * 5 : state.distanceM + (loop ? 30 + i * 22 : 50 + (i - 2) * 95),
+        distM: dns ? state.distanceM - 60 - i * 5 : state.distanceM + (loop ? 30 + i * 22 : 50 + (i - (app.trackModel?.()?.terrain === "rally" ? 0 : 2)) * 95),
         lane: (i % 2 ? 1 : -1) * 2.4, speedMps: dns ? 0 : 45, brake: 0
       });
     });

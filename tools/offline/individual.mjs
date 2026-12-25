@@ -14,7 +14,7 @@ const proof=json('tools/offline/recipe-proof.json'),corrections=json('tools/offl
 if(recipeFingerprint(catalog)!==proof.fingerprint||corrections.fingerprint!==proof.fingerprint)throw Error('World recipe integrity proof is stale.');
 const driving=['runtime','traffic-art','db5-art','profile-art','road-art','city-network','london-data','london-map','london-sedans','prepare'].map(n=>read('tools/vehicle-refinements/'+n+'.js')).join('\n')+'\n'+read('tools/driving/recovery.js')+'\n'+read('tools/driving/controls.js');
 const navigation=read('tools/gps/navigation.js'),context={window:{}};vm.runInNewContext(driving+'\n'+navigation,context);
-const runtime=read('tools/offline/recipe-runtime.js'),recipe=recipeSource(),museum=json('tools/tracks2/museum-cars.json');
+const runtime=read('tools/offline/recipe-runtime.js'),recipe=read('tools/offline/venue-recipe.js'),museum=json('tools/tracks2/museum-cars.json');
 const decoder=gzipSync(Buffer.from(JSON.stringify({js:read('vendor/brotli-dec-wasm/pkg/brotli_dec_wasm.js'),wasm:fs.readFileSync('vendor/brotli-dec-wasm/pkg/brotli_dec_wasm_bg.wasm').toString('base64')})),{level:9}).toString('base64');
 const decoderLicense=read('vendor/brotli-dec-wasm/LICENSE-MIT.txt');
 const output='offline-cars',cache='tools/offline/.cache/individual';fs.mkdirSync(cache,{recursive:true});
@@ -33,7 +33,28 @@ try{
  // Keep exact prepared simulator text available for integrity verification.
  window.OFFLINE_SIM_TEXT=b.html;
  await import(module(b.navigation));const frame=document.getElementById('simFrame');
- frame.onload=()=>{const began=performance.now(),wait=()=>{const app=frame.contentWindow[b.app];if(app?.updatePhysics&&(app.drawWorld||app.drawCity)){window.MUCSNavigation.install(frame.contentWindow,app,b.key);window.__offlineApp=app;document.getElementById('loading').remove();frame.contentWindow.focus();}else if(performance.now()-began<120000)setTimeout(wait,50);else document.getElementById('loading').textContent='Could not open this simulator. Please reload the file.';};wait();};frame.srcdoc=b.html;
+ frame.onload=()=>{const began=performance.now(),wait=()=>{const app=frame.contentWindow[b.app];if(app?.updatePhysics&&(app.drawWorld||app.drawCity)){window.MUCSNavigation.install(frame.contentWindow,app,b.key);window.__offlineApp=app;(function readyToDrive(win,app){
+ if(!app||win.__driveReadyBound)return;
+ win.__driveReadyBound=true;
+ const d=win.document,s=app.state;
+ function release(){
+  for (const code of ['KeyW','KeyS','KeyA','KeyD','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])s.keys[code]=false;
+  s.padBrake=s.padThrottle=0;
+  for(const id of ['brakeSlider','throttleSlider','sscBrake','sscThrottle']){const slider=d.getElementById(id);if(slider)slider.value=0}
+ }
+ win.addEventListener('blur',release);
+ d.addEventListener('visibilitychange',()=>{if(d.hidden)release()});
+ // Wait until the original ignition, belt, jet and race-grid handlers have run.
+ d.addEventListener('click',e=>{
+  if(!e.target.closest?.('#startBtn,#resetBtn'))return;
+  if(!s.started||!s.ignition||s.testDriver||s.chauffeur)return;
+  if(s.gearMode!=='N'&&s.gearMode!=='P')return;
+  const automatic='beltLatched' in s;
+  app.setGear(automatic?'D':'G',1);
+  app.showToast?.(automatic?'Drive selected. W or ↑ to accelerate.':'First gear engaged. W or ↑ to accelerate, N for neutral.');
+ });
+}
+)(frame.contentWindow,app);document.getElementById('loading').remove();frame.contentWindow.focus();}else if(performance.now()-began<120000)setTimeout(wait,50);else document.getElementById('loading').textContent='Could not open this simulator. Please reload the file.';};wait();};frame.srcdoc=b.html;
 }catch(error){document.getElementById('loading').textContent='Could not open this offline file: '+error.message;throw error;}
 </script></body></html>`;
 }
@@ -47,7 +68,7 @@ async function build({key,version,file}){
  if(version==='2')Object.assign(bundle,{catalog:select(catalog.catalog,routes),data:select(catalog.data,routes),proof:Object.fromEntries(Object.entries(select(proof.routes,routes)).map(([n,p])=>[n,{...p,...corrections.routes[n]}])),recipe,runtime,museum:routes.has('Museo Ferrari, Maranello')?museum:[]});
  const originalBytes=Buffer.from(JSON.stringify(bundle)),candidates=[];
  for(const [format,raw]of [['json',originalBytes],['tables',encodeTables(bundle)]]){
-  const digest=sha(raw),cached=path.join(cache,digest+'.br'),packed=fs.existsSync(cached)?fs.readFileSync(cached):await br(raw,{params:{[constants.BROTLI_PARAM_QUALITY]:11,[constants.BROTLI_PARAM_LGWIN]:24}});
+  const digest=sha(raw),cached=path.join(cache,digest+'-q7'+'.br'),packed=fs.existsSync(cached)?fs.readFileSync(cached):await br(raw,{params:{[constants.BROTLI_PARAM_QUALITY]:7,[constants.BROTLI_PARAM_LGWIN]:24}});
   if(!brotliDecompressSync(packed).equals(raw))throw Error('Brotli changed simulator bytes: '+key);fs.writeFileSync(cached,packed);
   const gzip=gzipSync(raw,{level:9});if(!gunzipSync(gzip).equals(raw))throw Error('Gzip changed simulator bytes: '+key);
   candidates.push({format,codec:'br',html:page(bundle,packed,'br',format)},{format,codec:'gzip',html:page(bundle,gzip,'gzip',format)});

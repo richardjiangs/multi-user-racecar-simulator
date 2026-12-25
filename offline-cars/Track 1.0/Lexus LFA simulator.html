@@ -10,6 +10,27 @@ try{
  // Keep exact prepared simulator text available for integrity verification.
  window.OFFLINE_SIM_TEXT=b.html;
  await import(module(b.navigation));const frame=document.getElementById('simFrame');
- frame.onload=()=>{const began=performance.now(),wait=()=>{const app=frame.contentWindow[b.app];if(app?.updatePhysics&&(app.drawWorld||app.drawCity)){window.MUCSNavigation.install(frame.contentWindow,app,b.key);window.__offlineApp=app;document.getElementById('loading').remove();frame.contentWindow.focus();}else if(performance.now()-began<120000)setTimeout(wait,50);else document.getElementById('loading').textContent='Could not open this simulator. Please reload the file.';};wait();};frame.srcdoc=b.html;
+ frame.onload=()=>{const began=performance.now(),wait=()=>{const app=frame.contentWindow[b.app];if(app?.updatePhysics&&(app.drawWorld||app.drawCity)){window.MUCSNavigation.install(frame.contentWindow,app,b.key);window.__offlineApp=app;(function readyToDrive(win,app){
+ if(!app||win.__driveReadyBound)return;
+ win.__driveReadyBound=true;
+ const d=win.document,s=app.state;
+ function release(){
+  for (const code of ['KeyW','KeyS','KeyA','KeyD','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])s.keys[code]=false;
+  s.padBrake=s.padThrottle=0;
+  for(const id of ['brakeSlider','throttleSlider','sscBrake','sscThrottle']){const slider=d.getElementById(id);if(slider)slider.value=0}
+ }
+ win.addEventListener('blur',release);
+ d.addEventListener('visibilitychange',()=>{if(d.hidden)release()});
+ // Wait until the original ignition, belt, jet and race-grid handlers have run.
+ d.addEventListener('click',e=>{
+  if(!e.target.closest?.('#startBtn,#resetBtn'))return;
+  if(!s.started||!s.ignition||s.testDriver||s.chauffeur)return;
+  if(s.gearMode!=='N'&&s.gearMode!=='P')return;
+  const automatic='beltLatched' in s;
+  app.setGear(automatic?'D':'G',1);
+  app.showToast?.(automatic?'Drive selected. W or ↑ to accelerate.':'First gear engaged. W or ↑ to accelerate, N for neutral.');
+ });
+}
+)(frame.contentWindow,app);document.getElementById('loading').remove();frame.contentWindow.focus();}else if(performance.now()-began<120000)setTimeout(wait,50);else document.getElementById('loading').textContent='Could not open this simulator. Please reload the file.';};wait();};frame.srcdoc=b.html;
 }catch(error){document.getElementById('loading').textContent='Could not open this offline file: '+error.message;throw error;}
 </script></body></html>
