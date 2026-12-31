@@ -111,11 +111,18 @@
     const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
     const lateral=(p,n=0)=>({...p,x:p.x+Math.cos(p.psi||0)*n,z:p.z-Math.sin(p.psi||0)*n});
     function modelForRoute(){
-      const t=app.trackModel?.(),ldn=state.ldn,route=state.route||{},free=!route.active&&!t,start=free?Math.floor(state.distanceM/4000)*4000-1000:0,id=[route.name,route.totalM,!!t,ldn?.road.name||'',ldn?.dir||0,start].join('|');
+      const t=app.trackModel?.(),ldn=state.ldn,route=state.route||{},unlimited=!!route.unlimited,free=unlimited||(!route.active&&!t),
+        start=unlimited?Math.max(0,Math.floor(state.distanceM/1000)*1000-10000):free?Math.floor(state.distanceM/4000)*4000-1000:0,id=[route.name,route.totalM,unlimited,!!t,ldn?.road.name||'',ldn?.dir||0,start].join('|');
       if(id===signature&&model)return model;signature=id;
       const L=t?.L||route.totalM||6000,closed=t?t.closed!==false:!!route.loop;
       let points=[],at,net=[],labels=t?.labels||((route.trackCorners||[]).map(c=>[c.at+c.len*.5,c.name||'Corner']));
-      if(ldn&&app.LDN){
+      if(unlimited){
+        // Absolute metres keep the pin and AR guidance continuous as scenery rolls past.
+        at=d=>({x:0,z:d,d,psi:0,y:0,H:app.halfWidthAt(d)});
+        for(let d=start;d<=start+22000;d+=50)points.push(at(d));
+        labels=[];
+        for(let d=start;d<=start+22000;d+=1000)labels.push([d,(d/1000)+' km']);
+      }else if(ldn&&app.LDN){
         for(const r of app.LDN.roads)net.push({name:r.name,points:[{x:r.A.e*1000,z:r.A.n*1000},{x:r.B.e*1000,z:r.B.n*1000}]});
         const r=ldn.road,a=ldn.dir>0?r.A:r.B,psi=r.brg+(ldn.dir>0?0:Math.PI);
         at=d=>app.cityNetwork?.at(d)||({x:a.e*1000+Math.sin(psi)*d,z:a.n*1000+Math.cos(psi)*d,psi,y:0});points=[{...at(0),d:0,H:app.halfWidthAt(0)},{...at(r.len),d:r.len,H:app.halfWidthAt(r.len)}];
@@ -134,7 +141,7 @@
       const pit=t?app.pitModel?.():null;
       const context=(t?window.MUCS_GPS_CONTEXT?.routes?.[route.name]:null)||[];
       const features=context.map(f=>{const points=f.points.map(([x,z])=>({x,z}));let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;for(const p of points){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);}return {...f,points,x0,x1,z0,z1};});
-      model={id,t,L,closed,free,start,points,at,net,labels,features,minX,maxX,minZ,maxZ,pit,buildings:t?.buildings||[],rally:t?.terrain==='rally'||/desert|dune|canyon/.test(route.env),name:ldn?'London road network':route.active?route.name:'Free drive'};
+      model={id,t,L,closed,free,unlimited,start,points,at,net,labels,features,minX,maxX,minZ,maxZ,pit,buildings:t?.buildings||[],rally:t?.terrain==='rally'||/desert|dune|canyon/.test(route.env),name:ldn?'London road network':route.active?route.name:'Free drive'};
       return model;
     }
     function playerPoint(){
@@ -191,8 +198,8 @@
         snapshot={mode,preset,zoom:zooms[preset],route:'London road network',lengthM:state.ldn.road.len,track2:false,scalePixelsPerM:v.scale,bearing:v.bearing,player:v.player,markers:v.markers,carCount:1+v.policeCount,policeCount:v.policeCount,buildings:v.buildingCount,mapFeatures:v.buildingCount+v.parkCount,destination:n?.destination||null,navigation:n,roadHalfWidth:app.halfWidthAt(state.distanceM),pit:false};return;
       }
       const player=playerPoint(),all=cars(),m=model;
-      const fit=Math.min((w-42)/Math.max(50,m.maxX-m.minX),(h-36)/Math.max(50,m.maxZ-m.minZ));
-      const scale=clamp((preset===1?fit:Math.min(w,h)/85)*zooms[preset],fit/3,12),follow=preset===2||zooms[preset]>1.05,cx=follow?player.x:(m.minX+m.maxX)/2,cz=follow?player.z:(m.minZ+m.maxZ)/2;
+      const fit=Math.min((w-42)/Math.max(50,m.maxX-m.minX),(h-36)/(m.unlimited?m.L:Math.max(50,m.maxZ-m.minZ)));
+      const scale=clamp((preset===1?fit:Math.min(w,h)/85)*zooms[preset],fit/3,12),follow=m.unlimited||preset===2||zooms[preset]>1.05,cx=follow?player.x:(m.minX+m.maxX)/2,cz=follow?player.z:(m.minZ+m.maxZ)/2;
       // North-up is stable through hairpins; positions use the same metres as physics.
       const X=x=>(x-cx)*scale+w/2,Y=z=>h/2-(z-cz)*scale,P=p=>({x:X(p.x),y:Y(p.z)});
       transform={scale,cx,cz,w,h};
@@ -252,13 +259,13 @@
         if(scale>.9&&!outside&&!own){g.beginPath();g.roundRect(-.95*scale,-2.3*scale,1.9*scale,4.6*scale,.5*scale);g.fill();g.stroke();g.fillStyle='#263e56';g.fillRect(-.65*scale,-1.3*scale,1.3*scale,.7*scale);}
         else{const r=own?7:m.net.length&&scale<.1?1.5:outside?3:4;g.beginPath();if(own){g.moveTo(0,-r*1.3);g.lineTo(r,r);g.lineTo(0,r*.5);g.lineTo(-r,r);g.closePath();}else g.arc(0,0,r,0,TAU);g.fill();g.stroke();}g.restore();return{x:c.x,y:c.y,edge:outside,worldX:p.x,worldZ:p.z,name:p.name};}
       const markers=all.map(c=>marker(c,c.color));const own=marker(player,'#087cff',true);
-      if(!m.closed&&!m.net.length){const a=P(m.at(m.L));if(a.x>0&&a.x<w&&a.y>0&&a.y<h)textLabel('⚑',a.x,a.y,'#323e45',16);}
+      if(!m.unlimited&&!m.closed&&!m.net.length){const a=P(m.at(m.L));if(a.x>0&&a.x<w&&a.y>0&&a.y<h)textLabel('⚑',a.x,a.y,'#323e45',16);}
       // Useful map furniture: orientation, real scale, and all-car count.
       g.fillStyle='#fffffff0';g.beginPath();g.arc(w-14,14,10,0,TAU);g.fill();g.fillStyle='#c04a40';g.beginPath();g.moveTo(w-14,6);g.lineTo(w-17,15);g.lineTo(w-11,15);g.closePath();g.fill();g.font='bold 7px system-ui';g.textAlign='center';g.fillStyle='#31494f';g.fillText('N',w-14,22);
       const target=45/scale,power=10**Math.floor(Math.log10(target)),unitM=[1,2,5,10].map(v=>v*power).filter(v=>v<=target).at(-1)||power,bar=unitM*scale;
       g.strokeStyle='#34515b';g.lineWidth=2;g.beginPath();g.moveTo(8,h-12);g.lineTo(8,h-8);g.lineTo(8+bar,h-8);g.lineTo(8+bar,h-12);g.stroke();
       g.font='9px system-ui';g.textAlign='left';g.fillStyle='#26404b';g.fillText(unitM>=1000?(unitM/1000)+' km':unitM+' m',8,h-16);
-      title.textContent=(app.cityNetwork?.destinationPoint&&state.ldn?'To '+app.cityNetwork.destinationPoint.name:m.name)+' · '+(all.length+1)+' cars';toggle.textContent=(preset===1?'1 · Whole route':'2 · Road position')+' ⇄';scaleLabel.textContent=zooms[preset]===1?'':zooms[preset].toFixed(zooms[preset]<10?1:0)+'×';
+      title.textContent=(app.cityNetwork?.destinationPoint&&state.ldn?'To '+app.cityNetwork.destinationPoint.name:m.name)+' · '+(all.length+1)+' cars';toggle.textContent=(preset===1?(m.unlimited?'1 · Unlimited':'1 · Whole route'):'2 · Road position')+' ⇄';scaleLabel.textContent=zooms[preset]===1?'':zooms[preset].toFixed(zooms[preset]<10?1:0)+'×';
       snapshot={mode,preset,zoom:zooms[preset],route:m.name,lengthM:m.L,track2:!!m.t,scalePixelsPerM:scale,player:own,markers,carCount:all.length+1,pit:!!m.pit,roadHalfWidth:app.halfWidthAt?.(state.distanceM)||7,buildings:m.buildings.length,mapFeatures:m.features.length,destination:state.ldn?app.cityNetwork?.destinationPoint?.name:null};
     }
     function renderRear(){

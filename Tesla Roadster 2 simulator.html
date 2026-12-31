@@ -412,7 +412,7 @@
       <section class="mode-panel panel-exterior">
         <div class="panel-title">
           <h2>Exterior — 2026 Roadster side elevation</h2>
-          <span class="small"><span class="indicator"></span><span id="paintStatus">Ano White · gold glazing · titanium · flush active aero</span></span>
+          <span class="small"><span class="indicator"></span><span id="paintStatus">Ano White · smoked glazing · satin alloy · flush active aero</span></span>
         </div>
         <div class="car-art-wrap" id="exteriorArt">
           <div class="car-side">
@@ -441,7 +441,7 @@
         <div class="readout-grid">
           <div class="readout"><b id="doorState">Closed</b><span>hinged doors</span></div>
           <div class="readout"><b id="rideHeightRead">Standard</b><span>ride height</span></div>
-          <div class="readout"><b>Roadster</b><span>Thin-spoke wheels · modeled tyres</span></div>
+          <div class="readout"><b>Roadster</b><span>Satin aero blades · low-profile tyres</span></div>
           <div class="readout"><b id="lightState">Auto</b><span>LED headlamps</span></div>
         </div>
       </section>
@@ -2934,7 +2934,7 @@ function installRoadsterArt(app){
  const Cnum=v=>Math.max(0,Math.min(1,v||0));
  const s=app.state,doc=app.canvas.ownerDocument;
  const defs=`<defs><linearGradient id="rsPearl" x2=".25" y2="1"><stop stop-color="#fbfcfa"/><stop offset=".32" stop-color="#cdd3d6"/><stop offset=".55" stop-color="#f1f3ef"/><stop offset="1" stop-color="#747e85"/></linearGradient><linearGradient id="rsGlass" x2=".4" y2="1"><stop stop-color="#987d4e"/><stop offset=".28" stop-color="#413c32"/><stop offset="1" stop-color="#10191d"/></linearGradient><linearGradient id="rsMetal" x2="1" y2="1"><stop stop-color="#edf3ee"/><stop offset=".4" stop-color="#757f83"/><stop offset=".55" stop-color="#e8eeeb"/><stop offset="1" stop-color="#535b62"/></linearGradient><linearGradient id="rsSeat" x2=".7" y2="1"><stop stop-color="#fafaf4"/><stop offset="1" stop-color="#aeb5b4"/></linearGradient><pattern id="rsWeave" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#171c20"/><path d="M0 1L6 7M3 0L7 4" stroke="#323a40" stroke-width="1"/></pattern><pattern id="rsSuede" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#4b5053"/><circle cx="1" cy="1" r=".4" fill="#888d8c"/></pattern><linearGradient id="rsLeather" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#5a6266"/><stop offset=".25" stop-color="#30383e"/><stop offset=".7" stop-color="#1b242a"/><stop offset="1" stop-color="#0b1319"/></linearGradient><linearGradient id="rsEdge" x2="0" y2="1"><stop stop-color="#f5f8f2"/><stop offset=".18" stop-color="#89969d"/><stop offset=".45" stop-color="#d8deda"/><stop offset=".55" stop-color="#46555d"/><stop offset="1" stop-color="#bbc7c7"/></linearGradient><linearGradient id="rsShade" x2="0" y2="1"><stop stop-color="#46535d" stop-opacity=".2"/><stop offset=".3" stop-color="#03090e" stop-opacity=".05"/><stop offset="1" stop-color="#020609" stop-opacity=".75"/></linearGradient><linearGradient id="rsWhite" x2="1" y2=".4"><stop stop-color="#7e898e"/><stop offset=".16" stop-color="#dee2df"/><stop offset=".44" stop-color="#faf9f1"/><stop offset=".85" stop-color="#d2d7d3"/><stop offset="1" stop-color="#929c9c"/></linearGradient><pattern id="rsPerforation" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".6" fill="#080e13" opacity=".55"/></pattern><pattern id="rsSpeaker" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#19232a"/><circle cx="1.5" cy="1.5" r=".65" fill="#596469"/></pattern><radialGradient id="rsTyre"><stop offset=".76" stop-color="#11181d"/><stop offset=".86" stop-color="#30383c"/><stop offset=".94" stop-color="#141c21"/><stop offset="1" stop-color="#080c10"/></radialGradient></defs>`;
- const wheel=x=>`<g transform="translate(${x} 306)" aria-label="titanium thin-spoke wheel, ventilated rotor and fixed caliper">
+ const wheel=x=>`<g transform="translate(${x} 306)" aria-label="satin aero blade wheel, ventilated rotor and fixed caliper">
  <circle r="70" fill="url(#rsTyre)"/><circle r="66.8" fill="none" stroke="#454e52" stroke-width=".8"/><circle r="63.5" fill="none" stroke="#4d5659" stroke-width=".6"/>
  ${Array.from({length:96},(_,i)=>`<path transform="rotate(${i*3.75})" d="M-.5 -69L1 -67.2M-1 -65.5L.8 -64" stroke="#51595c" stroke-width=".65" opacity=".65"/>`).join('')}
  <circle r="58.1" fill="#11191e" stroke="#a1afb4" stroke-width="1.3"/><circle r="55.7" fill="#0d151a" stroke="#3a4950" stroke-width="1.6"/>
@@ -2943,82 +2943,74 @@ function installRoadsterArt(app){
  <circle r="22" fill="#343e43" stroke="#c2cbca" stroke-width=".6"/>
  <path d="M31 -30Q45 -22 48 -9L46 17 37 29 28 21 30 3 26 -18Z" fill="#8b3030" stroke="#4e2025" stroke-width=".8"/><path d="M37 -25L43 -15 42 16 36 23" fill="none" stroke="#e28b7d" stroke-width=".7"/><text transform="translate(40 12) rotate(-90)" fill="#ead9ca" font-size="4.2" letter-spacing="1.2">TESLA</text>
  <g class="wSpin" style="transform-origin:0 0;transform:rotate(var(--wheel-rot,0deg))">
- ${Array.from({length:20},(_,i)=>`<g transform="rotate(${i*18})"><path d="M-2.3 -10L-3.8 -27 -2.1 -52.8 -.2 -56.3 1.3 -55.8 1.3 -29 2.2 -11Z" fill="url(#rsMetal)" stroke="#64757e" stroke-width=".4"/><path d="M-.6 -13L-.8 -52.5" stroke="#e1e7e4" stroke-width=".65"/></g>`).join('')}
+ ${Array.from({length:5},(_,i)=>`<g transform="rotate(${i*72+15})">
+  <path d="M-7 -8L-7 -27 -19 -51Q-10 -56 12 -55L9 -34 4 -11Z" fill="url(#rsFin)" stroke="#08090f" stroke-width="1.4"/>
+  <path d="M-5 -10L-4 -29 -15 -51 6 -54 7 -34Z" fill="#111116" stroke="#55525a" stroke-width=".56"/>
+  <path d="M-4 -10L-3 -29 -14 -51 6 -54Z" fill="url(#rsFin)"/>
+  <path d="M4 -10L19 -47 26 -48 26 -42 10 -20Z" fill="#08090d" stroke="#424346" stroke-width=".75"/>
+  <path d="M6 -13L21 -44 25 -46" stroke="#82848b" fill="none" stroke-width=".66"/>
+  <path d="M-5 -10L-7 -26 -18 -51" stroke="#b8b7b0" opacity=".55" fill="none" stroke-width=".9"/>
+  </g>`).join('')}
  <circle r="13" fill="url(#rsMetal)" stroke="#53626a"/><circle r="8.5" fill="#252e33" stroke="#879799" stroke-width=".6"/><path d="M-5.8 -4.4Q0 -7.1 5.8 -4.4L4.3 -2.7 1.3 -3.4 .7 5.3H-.7L-1.3 -3.4 -4.3 -2.7Z" fill="#c9d1d0"/>
  ${Array.from({length:5},(_,i)=>`<g transform="rotate(${i*72})"><circle cy="-18" r="2.2" fill="#131d23"/><path d="M-1.2 -19.2H1.2V-16.8H-1.2Z" fill="#c6cecc"/></g>`).join('')}<path d="M-36 43l-1.5 3" stroke="#bec9c9" stroke-width="2"/>
  </g><path id="rsTyreText${x}" d="M-61 0A61 61 0 0 1 61 0" fill="none"/><text fill="#8b9698" font-size="3.7" letter-spacing="1.1"><textPath href="#rsTyreText${x}" startOffset="50%" text-anchor="middle">MICHELIN · PILOT SPORT</textPath></text><text y="63" text-anchor="middle" fill="#6c787b" font-size="3.2" letter-spacing=".9">RADIAL · PERFORMANCE</text></g>`;
  const nozzle=(x,y,rot=0)=>`<g class="rs-nozzle" data-nozzle="${rot===90?'lift':'rear'}" transform="translate(${x} ${y}) rotate(${rot})"><path d="M-10 -7L12 -10 16 -7 16 7 12 10 -10 7Z" fill="url(#rsMetal)" stroke="#11191c"/><ellipse cx="15" rx="3" ry="7" fill="#11171b"/><ellipse cx="15" rx="1.4" ry="4.8" fill="#525f64"/><path class="rs-plume" d="M18 -5Q40 -16 66 0Q40 16 18 5Z" fill="#d9f3f5" opacity="0"/></g>`;
- const exterior=`<svg viewBox="0 0 1100 395" role="img" aria-label="Detailed Tesla Roadster 2 side elevation: Ano White faceted body, gold canopy, titanium wheels and perimeter thrusters">${defs}
+ const exterior=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 395" role="img" aria-label="Roadster 2 · pearl silver, satin aero blades and panoramic glass">
+ ${defs}
  <defs>
- <linearGradient id="rsBodyPaint" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".32" stop-color="#e2e7e8"/><stop offset=".49" stop-color="#fbfcf7"/><stop offset=".66" stop-color="#c8d1d5"/><stop offset=".83" stop-color="#778995"/><stop offset="1" stop-color="#b5c2c7"/></linearGradient>
- <linearGradient id="rsDoorPaint" x1=".2" y1="0" x2=".6" y2="1"><stop stop-color="#f1f4f1"/><stop offset=".3" stop-color="#e8eeec"/><stop offset=".52" stop-color="#becbd0"/><stop offset=".8" stop-color="#8396a2"/><stop offset="1" stop-color="#dae2df"/></linearGradient>
- <linearGradient id="rsCanopyGlass" x1=".1" y1="0" x2=".7" y2="1"><stop stop-color="#ccb780"/><stop offset=".21" stop-color="#756c52"/><stop offset=".53" stop-color="#373e3b"/><stop offset="1" stop-color="#101f27"/></linearGradient>
- <linearGradient id="rsRotor" x2="1" y2=".6"><stop stop-color="#b5b7aa"/><stop offset=".33" stop-color="#5e696b"/><stop offset=".68" stop-color="#9ba6a3"/><stop offset="1" stop-color="#4e5c60"/></linearGradient>
- <linearGradient id="rsSill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7a8b93"/><stop offset=".18" stop-color="#202d35"/><stop offset=".55" stop-color="#080f15"/><stop offset=".85" stop-color="#364954"/><stop offset="1" stop-color="#111a22"/></linearGradient>
- <linearGradient id="rsBonnet" x2=".9" y2="1"><stop stop-color="#fafbf6"/><stop offset=".58" stop-color="#e6ece9"/><stop offset="1" stop-color="#7e939f"/></linearGradient>
- <clipPath id="rsSideGlass"><path d="M382 213L476 144Q490 135 509 134L643 136Q670 137 689 151L762 209 687 218Z"/></clipPath>
- <radialGradient id="rsShadow"><stop stop-color="#03080d" stop-opacity=".9"/><stop offset="1" stop-color="#03080d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="rsFlank" x1=".21" x2=".28" y2="1"><stop stop-color="#ffffff"/><stop offset=".28" stop-color="#d8d8da"/><stop offset=".5" stop-color="#abaeb9"/><stop offset=".69" stop-color="#717482"/><stop offset=".93" stop-color="#383844"/><stop offset="1" stop-color="#15161f"/></linearGradient>
+ <linearGradient id="rsFacet" x1="0" x2=".34" y2=".93"><stop stop-color="#f9faf7"/><stop offset=".28" stop-color="#e1e2e6"/><stop offset=".52" stop-color="#b4b5bf"/><stop offset=".8" stop-color="#777787"/><stop offset="1" stop-color="#444557"/></linearGradient>
+ <linearGradient id="rsRoof" x2=".32" y2="1"><stop stop-color="#171518"/><stop offset=".27" stop-color="#675553"/><stop offset=".41" stop-color="#392e2f"/><stop offset=".88" stop-color="#151416"/><stop offset="1" stop-color="#060709"/></linearGradient>
+ <linearGradient id="rsFin" x1="0" x2=".6" y2=".9"><stop stop-color="#d4ced1"/><stop offset=".14" stop-color="#525360"/><stop offset=".41" stop-color="#252630"/><stop offset="1" stop-color="#0a0c10"/></linearGradient>
+ <radialGradient id="rsUnder"><stop stop-color="#05060b" stop-opacity=".97"/><stop offset=".76" stop-color="#030409" stop-opacity=".56"/><stop offset="1" stop-color="#070916" stop-opacity="0"/></radialGradient>
  </defs>
- <ellipse cx="551" cy="365" rx="505" ry="19" fill="url(#rsShadow)"/>
+ <ellipse cx="552" cy="367" rx="538" ry="27" fill="url(#rsUnder)"/>
+ <path d="M55 315L89 275 241 248 843 205 1027 245 1018 326 962 344 151 351Z" fill="#06080d"/>
  <g id="bcBody">
- <!-- The silhouette includes the raised haunches and both actual wheel openings. -->
- <path d="M61 278Q65 264 80 256L180 230Q238 214 292 218L351 219 461 133Q482 119 510 120L646 122Q674 123 696 140L786 210 954 228Q1010 234 1030 252L1041 285 1034 331 1014 341 937 344V306A77 77 0 0 0 783 306V347H329V306A77 77 0 0 0 175 306V343L80 339 57 324Z" fill="url(#rsBodyPaint)" stroke="#6b7e89" stroke-width="1.2"/>
- <path d="M65 272L185 236Q244 218 293 224L351 226 461 139Q482 124 510 125L646 127Q671 127 692 144L775 211 757 215 681 153Q665 139 640 138L507 136Q491 135 478 144L374 222 301 229 176 247Z" fill="#fbfcf7" opacity=".8"/>
- <!-- Narrow painted roof rails around the gold solar-control glazing. -->
- <path d="M369 216L472 139Q489 129 510 129L644 131Q669 132 692 148L773 211 689 223Z" fill="#18262d" stroke="#748287" stroke-width="1"/>
- <path d="M382 213L476 144Q490 135 509 134L643 136Q670 137 689 151L762 209 687 218Z" fill="url(#rsCanopyGlass)" stroke="#c4bb99" stroke-width=".85"/>
- <g clip-path="url(#rsSideGlass)">
- <path d="M444 207L457 188 479 186 489 197 484 224H439Z" fill="#1c2c32"/><path d="M461 190l-12 -11 3 -5 18 15" fill="none" stroke="#738080" stroke-width="3"/>
- <path d="M541 212L539 170Q540 161 548 161H559Q569 162 570 174L577 202 600 218Z" fill="#b4b8aa" opacity=".5"/><path d="M550 170L558 170 563 202 550 202Z" fill="#edf0db" opacity=".35"/><path d="M596 212L597 174Q599 165 608 166L621 169 632 212Z" fill="#929e98" opacity=".28"/>
- <path d="M431 191L524 133H579L480 213H408Z" fill="#fff4cf" opacity=".10"/><path d="M588 135L616 136 531 215H505Z" fill="#f8eac4" opacity=".06"/><path d="M632 137L669 145 727 202 694 208Z" fill="#e6d6a9" opacity=".14"/>
- <path d="M390 212L745 212" stroke="#b8c6c0" stroke-width=".75" opacity=".4"/>
+ <path d="M49 295L82 266 155 244 342 216 489 151Q533 132 566 131Q643 127 692 139L829 191 934 209 1039 223 1041 264 1017 321 963 344 938 344Q947 221 861 222Q775 221 780 345H332Q342 225 252 221Q166 223 171 345L53 330Z" fill="url(#rsFlank)" stroke="#363542" stroke-width="1.4"/>
+ <path d="M50 295L155 244 342 216 445 213 212 226 112 254 81 266Z" fill="#f9f9f4"/>
+ <path d="M61 285L153 245 342 216 494 151Q551 122 642 132L711 143 835 192 937 208 1039 222 868 217 742 224 455 231 299 222 188 234Z" fill="url(#rsPearl)"/>
+ <path d="M365 213L488 151Q552 119 683 137L728 151 813 190 807 201 708 219Z" fill="#07080b" stroke="#555567" stroke-width=".9"/>
+ <path d="M382 211L496 153Q551 125 678 139L717 150 798 190 791 198 703 215Z" fill="url(#rsRoof)"/>
+ <path d="M358 212L487 151Q535 126 626 130Q676 130 707 143L712 147Q568 114 490 156L389 215Z" fill="#242328"/>
+ <path d="M384 203L491 150Q555 121 683 136" fill="none" stroke="#ddd8d5" stroke-width="1.3"/>
+ <path d="M690 139L711 147 730 212 721 214Z" fill="#09090c"/><path d="M711 149L727 213" stroke="#726459" stroke-width=".8"/>
+ <path d="M497 153L478 213 473 214 491 157Z" fill="#0b0b0d"/><path d="M497 153L478 213" stroke="#c2b6b1" stroke-width=".45"/>
+ <path d="M496 160Q523 144 580 141L677 141 534 168 399 209Z" fill="#e7d3c5" opacity=".072"/>
+ <path d="M440 219L477 176 501 168 608 174 677 159 702 180 732 235 707 328H352L345 265Z" fill="#0e1017" stroke="#38394b"/>
+ <path d="M626 315Q641 271 653 211L655 181Q664 168 677 184L675 214 650 321 520 327 492 301 577 300Z" fill="url(#rsSeat)" stroke="#9fa3a8"/>
+ <path d="M628 294L652 219 660 228 643 304 615 317 536 318 511 307H595Z" fill="#33363e" stroke="#171a20" stroke-width="2"/><path d="M663 217L635 294 591 307 521 304" fill="none" stroke="#e5e4dc" stroke-width=".8" stroke-dasharray="2 2"/>
+ <path d="M648 236L596 300" stroke="#11151d" stroke-width="7"/><path d="M593 294l7 4-2 7-8-5Z" fill="#a34333"/>
+ <path d="M348 239L451 213 482 220 476 237 421 250 435 309H381Z" fill="#1c1f25" stroke="#898888"/>
+ <path d="M414 245L487 225M482 211L497 244" stroke="#111317" stroke-width="8"/><path d="M487 213L499 242" stroke="#767580" stroke-width="1.6"/>
+ <path d="M338 318H711L696 338 329 342Z" fill="url(#rsWeave)"/>
+ <path d="M49 296L82 266 164 240 235 225 318 219 405 208 325 252 288 233Q248 212 207 240Q170 268 171 322L165 335 65 324Z" fill="url(#rsFacet)"/>
+ <path d="M52 296L180 249 273 223 398 209 324 250 303 240Q274 216 227 225L188 247Z" fill="#3c3f50" opacity=".38"/>
+ <path d="M102 275L202 240L275 223L340 216" stroke="#eae6df" stroke-width="1" fill="none"/>
+ <path d="M56 293L107 274 67 297 50 299Z" fill="#0c1016"/><path data-rs="headlamp" d="M49 294L96 280 62 294 49 297Z" fill="#eef9fc"/>
+ <path d="M51 298L103 290 135 328 173 310 170 342 94 337 53 329Z" fill="url(#rsFin)"/><path d="M52 307L71 313 88 328 55 324Z" fill="#060609"/>
+ <path d="M42 333L61 326 172 337 170 346 57 340Z" fill="url(#rsWeave)" stroke="#8b8793" stroke-width=".7"/>
+ <path d="M711 218L875 195 1039 223 1038 264 1016 322 946 337 940 299Q935 229 864 224Q797 222 783 298L748 333 707 330Z" fill="url(#rsFacet)"/>
+ <path d="M742 220L874 195 1033 222 956 220 902 218 871 216 802 237Z" fill="#f4f1ee" opacity=".84"/>
+ <path d="M1038 241L915 238 937 257 948 303 1015 309Z" fill="#1c1e29" opacity=".34"/>
+ <path d="M938 330L953 315 1017 301 1001 331 940 344Z" fill="#101116"/><path d="M953 322L1014 313M956 327L1008 321" stroke="#565866" stroke-width=".8"/>
+ <path data-rs="taillamp" d="M1039 233L986 226 1039 229 1041 238Z" fill="#ae2831"/>
+ <path id="rearWingArt" d="M913 204L1042 219 1040 224 994 219Z" fill="url(#rsMetal)" stroke="#282932" stroke-width=".9"/>
+ <g id="doorArt">
+ <path d="M340 243L408 208 577 214 704 213 743 213 730 301 708 328 348 333 335 313Z" fill="url(#rsFacet)" stroke="#333440" stroke-width="1.1"/>
+ <path d="M341 244L407 208 601 214 741 213 552 237Z" fill="#e9e9e9"/>
+ <path d="M340 244L614 231 742 214 731 298 696 309 345 320Z" fill="#343445" opacity=".25"/>
+ <path d="M343 244L550 236 739 215" stroke="#f8f8f6" stroke-width=".9" opacity=".68" fill="none"/>
+ <path d="M346 319L728 295 709 330 348 333Z" fill="url(#rsFin)"/><path d="M351 323L713 304" stroke="#9b9eaa" stroke-width=".56"/>
+ <path d="M340 242L403 226 420 226 413 235 365 243Z" fill="#1a1b22"/><path d="M378 236L414 230" stroke="#d68c39" stroke-width="1.1"/>
+ <path d="M703 219L720 217 719 220 702 222Z" fill="#70707b"/>
  </g>
- <path d="M499 137L480 214M642 138L674 217" stroke="#13232c" stroke-width="4.5"/><path d="M501 138L483 213M640 139L671 215" stroke="#9c9e8b" stroke-width=".65"/>
- <path d="M376 216L472 141Q490 132 510 132L643 134Q669 136 689 150" fill="none" stroke="#dbd5b5" stroke-width=".7"/>
- <path d="M772 211L787 213 883 229 814 239 754 221Z" fill="#9eadb3"/><path d="M779 216L850 230 818 234Z" fill="#e5eae4"/>
- <!-- Faceted bonnet, closed headlight pocket and front aero duct. -->
- <path d="M78 257L183 232Q245 219 294 223L350 223 332 235 182 248Z" fill="url(#rsBonnet)"/>
- <path d="M89 257L178 237 209 235M292 227L337 228" fill="none" stroke="#6f838f" stroke-width=".65"/>
- <path d="M71 269L162 249 156 257 70 277Z" fill="#17252e" stroke="#7c8f97" stroke-width=".6"/>
- <path data-rs="headlamp" d="M74 269.3L156 251.5 152 254.8 73.2 272.5Z" fill="#e1f4f3"/>
- ${Array.from({length:11},(_,i)=>`<path d="M${80+i*6.3} ${269.1-i*1.36}l.6 2.3" stroke="#8eb0c2" stroke-width=".6"/>`).join('')}
- <path d="M63 289L145 277 157 295 145 318 65 324Z" fill="#111d26" stroke="#71808a" stroke-width=".7"/><path d="M69 294L139 284 146 295 136 313 69 319Z" fill="url(#rsWeave)"/>
- <path d="M69 299L140 289M69 308L140 298M74 315L134 307" stroke="#445c69" stroke-width="1"/>
- <path d="M151 284L164 276 164 317 149 324 146 312Z" fill="#81969f"/><path d="M151 286L161 281V313" fill="none" stroke="#d4ddda" stroke-width=".6"/>
- <!-- Wheel-arch lips have their own metal edge, shadow and small air outlet. -->
- <path d="M173 337V305A79 79 0 0 1 158 273Q180 221 236 220Q294 213 322 256L336 281 332 331" fill="none" stroke="#dbe2de" stroke-width="2"/>
- <path d="M175 337V306A77 77 0 0 1 329 306V342M783 342V306A77 77 0 0 1 937 306V340" fill="none" stroke="#1b2b35" stroke-width="5.5"/>
- <path d="M173 330V305A79 79 0 0 1 331 305V335M781 335V305A79 79 0 0 1 939 305V332" fill="none" stroke="#aebfc4" stroke-width=".9"/>
- <path d="M309 240L335 246 347 257 332 258Z" fill="#273d48"/><path d="M314 244L334 249M319 248L339 253" stroke="#83959c" stroke-width=".7"/>
- <!-- Independent door skin, flush handle, inset sill and reflected shoulder. -->
- <g id="doorArt"><path d="M370 225L677 226 732 238 739 276 718 329 358 333 341 311 343 267Z" fill="url(#rsDoorPaint)" stroke="#536f7d" stroke-width="1"/>
- <path d="M371 228L673 230 724 241 714 250 356 255Z" fill="#f2f5ee" opacity=".55"/>
- <path d="M348 270L729 250 723 282 708 319 362 323Z" fill="#7b929e" opacity=".17"/><path d="M348 270L725 251" stroke="#f4f6ec" stroke-width=".8"/>
- <path d="M355 314L711 312 706 327 362 328Z" fill="#d5dfdd" opacity=".45"/><path d="M354 315L710 313" stroke="#e4ece7" stroke-width=".65"/>
- <path d="M654 233L693 234 692 239 654 238Z" fill="#536a76" stroke="#c4d0ce" stroke-width=".55"/><path d="M658 234.2L688 235" stroke="#e4ece4" stroke-width=".7"/>
- <path d="M364 232L349 267 348 306 362 327M722 245L730 276 713 324" fill="none" stroke="#eef2e9" stroke-width=".6" opacity=".8"/>
- </g>
- <!-- Tiny camera housing, rear quarter shoulder and flush charge flap. -->
- <path d="M388 213L365 211 352 215 354 222 382 224 392 219Z" fill="url(#rsMetal)" stroke="#526b79" stroke-width=".8"/><path d="M356 218L381 220" stroke="#13232d" stroke-width="2.4"/><ellipse cx="378" cy="219.2" rx="2.8" ry="1.5" fill="#527484"/><path d="M383 222L391 230" stroke="#263c47" stroke-width="3"/>
- <path d="M741 241L788 234 777 257 759 311 733 321 742 277Z" fill="url(#rsSill)" stroke="#83969f" stroke-width=".8"/><path d="M751 250L776 244 766 270 751 294Z" fill="#111f28"/><path d="M755 254L769 250M753 261L766 257M751 268L763 264M749 275L760 271" stroke="#48616f" stroke-width=".8"/>
- <path d="M789 230Q850 217 907 229L997 244 1005 254 942 252Q877 214 808 247Z" fill="url(#rsBonnet)"/>
- <path d="M800 239Q861 215 917 236L1004 250" fill="none" stroke="#f6f8f0" stroke-width="1"/>
- <path d="M938 260L979 265 979 281 944 277Z" fill="none" stroke="#77909b" stroke-width=".7"/><path d="M943 262L976 266" stroke="#edf1e8" stroke-width=".5"/><circle cx="975" cy="274" r="1.1" fill="#768e99"/>
- <!-- The rear lamp wraps around the tail; thin flush aero and separate diffuser. -->
- <path id="rearWingArt" d="M919 226L1007 239 1021 247 1019 250 1003 244 919 230Z" fill="#293f4c" stroke="#9dabad" stroke-width=".65"/>
- <path d="M1000 252L1034 261 1037 270 1000 260Z" fill="#401d26" stroke="#a19c9c" stroke-width=".6"/>
- <path data-rs="taillamp" d="M1001 254L1033 263 1034 267 1001 258Z" fill="#b72e35"/><path d="M1002 254.8L1032 263.5" stroke="#ff9c81" stroke-width=".65"/>
- <path d="M998 280L1040 289 1033 324 1011 337 948 338 949 323 996 315Z" fill="url(#rsSill)" stroke="#627c8c" stroke-width=".8"/>
- <path d="M1004 287L1034 294 1029 314 1005 324Z" fill="url(#rsWeave)"/>
- ${Array.from({length:5},(_,i)=>`<path d="M${954+i*14} ${326-i*1.2}l-2 11 5 -2 1 -10" fill="#2e4654" stroke="#7b909a" stroke-width=".5"/>`).join('')}
- <path d="M59 326L80 333 173 336 173 344 78 345 56 337ZM331 332L357 339H718L780 331 782 347 353 350 331 345ZM941 338L1013 334 1035 322 1031 334 1013 345H940Z" fill="url(#rsSill)" stroke="#607b8a" stroke-width=".7"/>
- <path d="M61 334L79 341H172M335 342L357 345H717L779 338M945 341H1011L1028 331" fill="none" stroke="#afbfbd" stroke-width=".7"/>
+ <path d="M330 333L784 315 782 346 330 347Z" fill="#07090e"/><path d="M336 339L785 320 783 332 335 345Z" fill="url(#rsWeave)"/>
+ <path d="M341 339L771 321" stroke="#727885" stroke-width=".95"/>
+ ${[252,860].map(x=>`<g transform="translate(${x} 306)"><path d="M-82 26Q-89 -82 0 -85Q83 -86 82 18L73 37Q76 -71 0 -74Q-76 -71 -72 36Z" fill="#090a0f"/><path d="M-82 -4Q-72 -83 0 -85Q61 -85 79 -27" fill="none" stroke="#ffffff" opacity=".52" stroke-width="1.8"/></g>`).join('')}
  ${nozzle(1022,297)}${nozzle(353,344,90)}${nozzle(747,341,90)}
- <path d="M335 281l4 1-1 7-4-1Z" fill="#c9a45d"/><path d="M990 275l8 2v4l-8-2Z" fill="#b84736"/>
- <text x="616" y="320" fill="#627b88" font-size="5.4" letter-spacing="3.1">R O A D S T E R</text>
  </g>${wheel(252)}${wheel(860)}
- <text x="550" y="389" text-anchor="middle" fill="#7d909b" font-size="8" letter-spacing="2.2">ROADSTER · ANO WHITE / TITANIUM / GOLD GLAZING</text></svg>`;
-
+ </svg>`;
  const screw=(x,y,r=2.4)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="url(#rsEdge)"/><path d="M-1.2 0h2.4M0 -1.2v2.4" stroke="#101a20" stroke-width=".65"/></g>`;
  const stitch=(d,col='#c0c5bf')=>`<path d="${d}" fill="none" stroke="${col}" stroke-width=".7" stroke-dasharray="2 2.5" opacity=".65"/>`;
  const button=(id,text,x,y,w=112)=>`<g data-rs-action="${id}" role="button" tabindex="0" aria-label="${text}"><rect x="${x}" y="${y}" width="${w}" height="25" rx="4" fill="#20343e" stroke="#5b747b" stroke-width=".7"/><path d="M${x+5} ${y+1.5}h${w-10}" stroke="#aec2c5" opacity=".25"/><text x="${x+w/2}" y="${y+16}" text-anchor="middle" fill="#e5eeeb" font-size="9" letter-spacing=".4">${text}</text></g>`;
@@ -3070,7 +3062,7 @@ function installRoadsterArt(app){
  `}${[['drive','D · READY'],['neutral','N'],['reverse','R'],['belt','BELT'],['ignition','POWER'],['door','DOOR']].map(([id,label],i)=>button(id,label,(compact?-180:591)+(i%2)*82,(compact?137:426)+Math.floor(i/2)*29,76)).join('')}</svg>`;}
  const engine=`<svg viewBox="0 0 1100 460" role="img" aria-label="Roadster electric drive and cold-gas installation, schematic">${defs}<rect x="25" y="35" width="1050" height="390" rx="48" fill="url(#rsWeave)" stroke="#697b83" stroke-width="5"/><path d="M115 60L60 110V350L115 400M985 60L1040 110V350L985 400" fill="none" stroke="url(#rsMetal)" stroke-width="10"/><rect x="290" y="105" width="510" height="250" rx="18" fill="#37444a" stroke="#aebbbb" stroke-width="3"/>${Array.from({length:15},(_,i)=>`<path d="M${305+i*32} 116V344" stroke="#141e24" stroke-width="4"/>`).join('')}<text x="540" y="244" text-anchor="middle" fill="#bdcccc" font-size="22" letter-spacing="7">BATTERY</text><path d="M253 150H286M253 307H286M805 150H842M805 307H842" stroke="#e18332" stroke-width="10"/><g transform="translate(170 230)"><rect x="-56" y="-112" width="112" height="224" rx="50" fill="url(#rsMetal)"/>${Array.from({length:19},(_,i)=>`<path d="M-49 ${-91+i*10}H49" stroke="#5b6b71" stroke-width="3"/>`).join('')}<circle r="42" fill="#162329" stroke="#aebdbc" stroke-width="7"/><circle r="22" fill="#5c6b71"/></g><g transform="translate(910 230)"><rect x="-57" y="-134" width="114" height="268" rx="55" fill="url(#rsWeave)" stroke="#a3b0b4" stroke-width="3"/><path d="M-57 -75H57M-57 75H57" stroke="url(#rsMetal)" stroke-width="10"/><text transform="rotate(90)" text-anchor="middle" fill="#d5e1dd" font-size="14">COLD GAS · COPV</text></g><path d="M965 150H1010V310H966" fill="none" stroke="#adbac0" stroke-width="5"/>${nozzle(1020,150)}${nozzle(1020,310)}<text x="550" y="65" text-anchor="middle" fill="#e1ebe7" font-size="16" letter-spacing="4">ELECTRIC DRIVE + SPACEX AUGMENT</text><text x="550" y="397" text-anchor="middle" fill="#8caaaf" font-size="10">SCHEMATIC LAYOUT · MOTOR / BATTERY / PRESSURE VESSELS / VALVES</text></svg>`;
  const css=doc.createElement('style');css.textContent=`
- #doorArt{transform-origin:350px 233px;transition:transform .5s}#doorArt.open{transform:rotate(-35deg)}.engine-bay>svg{width:100%;height:100%;display:block}
+ #doorArt{transform-origin:350px 242px;transition:transform .55s ease}#doorArt.open{transform:rotate(-28deg)}.engine-bay>svg{width:100%;height:100%;display:block}
  body.view-drive #gpsUnit[data-mode=dashboard]{left:var(--rs-gps-x)!important;top:var(--rs-gps-y)!important;width:var(--rs-gps-w)!important;height:var(--rs-gps-h)!important}
  .app{z-index:25}#rsDash{position:fixed;top:var(--rs-dash-top,60vh);left:0;width:100%;height:var(--rs-dash-height,330px);z-index:19;pointer-events:none}#rsDash svg{width:100%;height:100%;overflow:visible}
  #rsDash [data-rs-action]{pointer-events:auto;cursor:pointer}[data-rs-action]:hover rect,[data-rs-action]:focus rect{stroke:#d7fffa;fill:#345765}[data-rs-action]:focus-visible{outline:2px solid #9bebdf;outline-offset:3px}

@@ -4,142 +4,142 @@ Download a car’s HTML file, then open that file in a current browser. Each dow
 
 All simulator source, controls, maps, artwork, audio synthesis and route geometry are retained. The builder selects the smaller complete file from maximum-level Brotli and gzip, including decoder overhead. Large coordinate tables also use exact integer deltas where every original value is reproduced exactly. No image downsampling, geometry simplification or reduced-quality settings are used. Track 2.0 worlds are reconstructed in a worker and checked against the original vertex and batch SHA-256 hashes before driving.
 
-- [Koenigsegg Agera RS simulator](Track%201.0/Koenigsegg%20Agera%20RS%20simulator.html) — 0.28 MB
-- [Koenigsegg Agera RS simulator 2.0](Track%202.0/Koenigsegg%20Agera%20RS%20simulator%202.0.html) — 1.09 MB
-- [Alfa Romeo 33 Stradale simulator](Track%201.0/Alfa%20Romeo%2033%20Stradale%20simulator.html) — 0.28 MB
-- [Alfa Romeo 33 Stradale simulator 2.0](Track%202.0/Alfa%20Romeo%2033%20Stradale%20simulator%202.0.html) — 4.28 MB
-- [Mercedes-AMG GT Black Series simulator](Track%201.0/Mercedes-AMG%20GT%20Black%20Series%20simulator.html) — 0.28 MB
-- [Mercedes-AMG GT Black Series simulator 2.0](Track%202.0/Mercedes-AMG%20GT%20Black%20Series%20simulator%202.0.html) — 1.02 MB
-- [Mercedes-AMG One simulator](Track%201.0/Mercedes-AMG%20One%20simulator.html) — 0.30 MB
-- [Mercedes-AMG One simulator 2.0](Track%202.0/Mercedes-AMG%20One%20simulator%202.0.html) — 1.04 MB
-- [Aston Martin Valkyrie simulator](Track%201.0/Aston%20Martin%20Valkyrie%20simulator.html) — 0.30 MB
-- [Aston Martin Valkyrie simulator 2.0](Track%202.0/Aston%20Martin%20Valkyrie%20simulator%202.0.html) — 1.04 MB
-- [Zenvo Aurora Agil simulator](Track%201.0/Zenvo%20Aurora%20Agil%20simulator.html) — 0.28 MB
-- [Zenvo Aurora Agil simulator 2.0](Track%202.0/Zenvo%20Aurora%20Agil%20simulator%202.0.html) — 0.97 MB
-- [Bugatti Chiron Super Sport 300+ simulator](Track%201.0/Bugatti%20Chiron%20Super%20Sport%20300+%20simulator.html) — 0.30 MB
-- [Bugatti Chiron Super Sport 300+ simulator 2.0](Track%202.0/Bugatti%20Chiron%20Super%20Sport%20300+%20simulator%202.0.html) — 4.44 MB
-- [Czinger 21C simulator](Track%201.0/Czinger%2021C%20simulator.html) — 0.27 MB
-- [Czinger 21C simulator 2.0](Track%202.0/Czinger%2021C%20simulator%202.0.html) — 0.97 MB
-- [Dacia Sandrider Dakar simulator](Track%201.0/Dacia%20Sandrider%20Dakar%20simulator.html) — 0.17 MB
-- [Dacia Sandrider Dakar simulator 2.0](Track%202.0/Dacia%20Sandrider%20Dakar%20simulator%202.0.html) — 4.37 MB
-- [Aston Martin DB5 simulator](Track%201.0/Aston%20Martin%20DB5%20simulator.html) — 0.46 MB
-- [Aston Martin DB5 simulator 2.0](Track%202.0/Aston%20Martin%20DB5%20simulator%202.0.html) — 1.48 MB
-- [Lotus Evija simulator](Track%201.0/Lotus%20Evija%20simulator.html) — 0.29 MB
-- [Lotus Evija simulator 2.0](Track%202.0/Lotus%20Evija%20simulator%202.0.html) — 4.29 MB
-- [Mitsubishi Lancer Evo X FQ-440 simulator](Track%201.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator.html) — 0.34 MB
-- [Mitsubishi Lancer Evo X FQ-440 simulator 2.0](Track%202.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator%202.0.html) — 4.31 MB
-- [Ferrari F12tdf simulator](Track%201.0/Ferrari%20F12tdf%20simulator.html) — 0.30 MB
-- [Ferrari F12tdf simulator 2.0](Track%202.0/Ferrari%20F12tdf%20simulator%202.0.html) — 4.20 MB
-- [Alpine F1 2026 simulator](Track%201.0/Alpine%20F1%202026%20simulator.html) — 0.30 MB
-- [Alpine F1 2026 simulator 2.0](Track%202.0/Alpine%20F1%202026%20simulator%202.0.html) — 1.05 MB
-- [Aston Martin F1 2026 simulator](Track%201.0/Aston%20Martin%20F1%202026%20simulator.html) — 0.28 MB
-- [Aston Martin F1 2026 simulator 2.0](Track%202.0/Aston%20Martin%20F1%202026%20simulator%202.0.html) — 1.04 MB
-- [Audi F1 2026 simulator](Track%201.0/Audi%20F1%202026%20simulator.html) — 0.27 MB
-- [Audi F1 2026 simulator 2.0](Track%202.0/Audi%20F1%202026%20simulator%202.0.html) — 1.01 MB
-- [Cadillac F1 2026 simulator](Track%201.0/Cadillac%20F1%202026%20simulator.html) — 0.37 MB
-- [Cadillac F1 2026 simulator 2.0](Track%202.0/Cadillac%20F1%202026%20simulator%202.0.html) — 1.18 MB
-- [Ferrari F1 2026 simulator](Track%201.0/Ferrari%20F1%202026%20simulator.html) — 0.29 MB
-- [Ferrari F1 2026 simulator 2.0](Track%202.0/Ferrari%20F1%202026%20simulator%202.0.html) — 1.04 MB
-- [Haas F1 2026 simulator](Track%201.0/Haas%20F1%202026%20simulator.html) — 0.28 MB
-- [Haas F1 2026 simulator 2.0](Track%202.0/Haas%20F1%202026%20simulator%202.0.html) — 1.03 MB
-- [McLaren F1 2026 simulator](Track%201.0/McLaren%20F1%202026%20simulator.html) — 0.29 MB
-- [McLaren F1 2026 simulator 2.0](Track%202.0/McLaren%20F1%202026%20simulator%202.0.html) — 1.04 MB
-- [Mercedes F1 2026 simulator](Track%201.0/Mercedes%20F1%202026%20simulator.html) — 0.35 MB
-- [Mercedes F1 2026 simulator 2.0](Track%202.0/Mercedes%20F1%202026%20simulator%202.0.html) — 0.98 MB
-- [Racing Bulls F1 2026 simulator](Track%201.0/Racing%20Bulls%20F1%202026%20simulator.html) — 0.39 MB
-- [Racing Bulls F1 2026 simulator 2.0](Track%202.0/Racing%20Bulls%20F1%202026%20simulator%202.0.html) — 1.22 MB
-- [Red Bull F1 2026 simulator](Track%201.0/Red%20Bull%20F1%202026%20simulator.html) — 0.28 MB
-- [Red Bull F1 2026 simulator 2.0](Track%202.0/Red%20Bull%20F1%202026%20simulator%202.0.html) — 1.02 MB
-- [Williams F1 2026 simulator](Track%201.0/Williams%20F1%202026%20simulator.html) — 0.31 MB
-- [Williams F1 2026 simulator 2.0](Track%202.0/Williams%20F1%202026%20simulator%202.0.html) — 1.10 MB
-- [Ferrari F40 simulator](Track%201.0/Ferrari%20F40%20simulator.html) — 0.28 MB
-- [Ferrari F40 simulator 2.0](Track%202.0/Ferrari%20F40%20simulator%202.0.html) — 1.00 MB
-- [Ferrari F80 simulator](Track%201.0/Ferrari%20F80%20simulator.html) — 0.29 MB
-- [Ferrari F80 simulator 2.0](Track%202.0/Ferrari%20F80%20simulator%202.0.html) — 1.01 MB
-- [Ferrari 499P simulator](Track%201.0/Ferrari%20499P%20simulator.html) — 0.31 MB
-- [Ferrari 499P simulator 2.0](Track%202.0/Ferrari%20499P%20simulator%202.0.html) — 1.06 MB
-- [Ford Raptor T1+ Dakar simulator](Track%201.0/Ford%20Raptor%20T1+%20Dakar%20simulator.html) — 0.17 MB
-- [Ford Raptor T1+ Dakar simulator 2.0](Track%202.0/Ford%20Raptor%20T1+%20Dakar%20simulator%202.0.html) — 4.23 MB
-- [Toyota GR DKR Hilux simulator](Track%201.0/Toyota%20GR%20DKR%20Hilux%20simulator.html) — 0.18 MB
-- [Toyota GR DKR Hilux simulator 2.0](Track%202.0/Toyota%20GR%20DKR%20Hilux%20simulator%202.0.html) — 4.29 MB
-- [Ferrari 250 GTO simulator](Track%201.0/Ferrari%20250%20GTO%20simulator.html) — 0.42 MB
-- [Ferrari 250 GTO simulator 2.0](Track%202.0/Ferrari%20250%20GTO%20simulator%202.0.html) — 1.31 MB
-- [Nissan GT-R Nismo simulator](Track%201.0/Nissan%20GT-R%20Nismo%20simulator.html) — 0.29 MB
-- [Nissan GT-R Nismo simulator 2.0](Track%202.0/Nissan%20GT-R%20Nismo%20simulator%202.0.html) — 4.32 MB
-- [Prodrive Hunter Dakar simulator](Track%201.0/Prodrive%20Hunter%20Dakar%20simulator.html) — 0.18 MB
-- [Prodrive Hunter Dakar simulator 2.0](Track%202.0/Prodrive%20Hunter%20Dakar%20simulator%202.0.html) — 4.24 MB
-- [Koenigsegg Jesko simulator](Track%201.0/Koenigsegg%20Jesko%20simulator.html) — 0.27 MB
-- [Koenigsegg Jesko simulator 2.0](Track%202.0/Koenigsegg%20Jesko%20simulator%202.0.html) — 0.97 MB
-- [Lexus LFA simulator](Track%201.0/Lexus%20LFA%20simulator.html) — 0.29 MB
-- [Lexus LFA simulator 2.0](Track%202.0/Lexus%20LFA%20simulator%202.0.html) — 4.32 MB
-- [BMW M5 simulator](Track%201.0/BMW%20M5%20simulator.html) — 0.34 MB
-- [BMW M5 simulator 2.0](Track%202.0/BMW%20M5%20simulator%202.0.html) — 4.29 MB
-- [McLaren F1 1993 simulator](Track%201.0/McLaren%20F1%201993%20simulator.html) — 0.31 MB
-- [McLaren F1 1993 simulator 2.0](Track%202.0/McLaren%20F1%201993%20simulator%202.0.html) — 4.33 MB
-- [McLaren Speedtail simulator](Track%201.0/McLaren%20Speedtail%20simulator.html) — 0.28 MB
-- [McLaren Speedtail simulator 2.0](Track%202.0/McLaren%20Speedtail%20simulator%202.0.html) — 1.01 MB
-- [Maserati MCXtrema simulator](Track%201.0/Maserati%20MCXtrema%20simulator.html) — 0.28 MB
-- [Maserati MCXtrema simulator 2.0](Track%202.0/Maserati%20MCXtrema%20simulator%202.0.html) — 0.97 MB
-- [Ford Mustang GTD simulator](Track%201.0/Ford%20Mustang%20GTD%20simulator.html) — 0.29 MB
-- [Ford Mustang GTD simulator 2.0](Track%202.0/Ford%20Mustang%20GTD%20simulator%202.0.html) — 1.02 MB
-- [Rimac Nevera simulator](Track%201.0/Rimac%20Nevera%20simulator.html) — 0.29 MB
-- [Rimac Nevera simulator 2.0](Track%202.0/Rimac%20Nevera%20simulator%202.0.html) — 4.30 MB
-- [McLaren P1 simulator](Track%201.0/McLaren%20P1%20simulator.html) — 0.29 MB
-- [McLaren P1 simulator 2.0](Track%202.0/McLaren%20P1%20simulator%202.0.html) — 1.02 MB
-- [Porsche 917 simulator](Track%201.0/Porsche%20917%20simulator.html) — 0.29 MB
-- [Porsche 917 simulator 2.0](Track%202.0/Porsche%20917%20simulator%202.0.html) — 1.02 MB
-- [Pagani Huayra BC Simulator](Track%201.0/Pagani%20Huayra%20BC%20Simulator.html) — 0.27 MB
-- [Pagani Huayra BC Simulator 2.0](Track%202.0/Pagani%20Huayra%20BC%20Simulator%202.0.html) — 0.97 MB
-- [Peugeot 9X8 simulator](Track%201.0/Peugeot%209X8%20simulator.html) — 0.30 MB
-- [Peugeot 9X8 simulator 2.0](Track%202.0/Peugeot%209X8%20simulator%202.0.html) — 1.02 MB
-- [Rolls-Royce Phantom simulator](Track%201.0/Rolls-Royce%20Phantom%20simulator.html) — 0.26 MB
-- [Porsche 918 Spyder simulator](Track%201.0/Porsche%20918%20Spyder%20simulator.html) — 0.29 MB
-- [Porsche 918 Spyder simulator 2.0](Track%202.0/Porsche%20918%20Spyder%20simulator%202.0.html) — 4.31 MB
-- [Porsche 919 Hybrid simulator](Track%201.0/Porsche%20919%20Hybrid%20simulator.html) — 0.43 MB
-- [Porsche 919 Hybrid simulator 2.0](Track%202.0/Porsche%20919%20Hybrid%20simulator%202.0.html) — 1.31 MB
-- [Jaguar XE SV Project 8 simulator](Track%201.0/Jaguar%20XE%20SV%20Project%208%20simulator.html) — 0.37 MB
-- [Jaguar XE SV Project 8 simulator 2.0](Track%202.0/Jaguar%20XE%20SV%20Project%208%20simulator%202.0.html) — 4.39 MB
-- [Audi R8 V10 Performance simulator](Track%201.0/Audi%20R8%20V10%20Performance%20simulator.html) — 0.31 MB
-- [Audi R8 V10 Performance simulator 2.0](Track%202.0/Audi%20R8%20V10%20Performance%20simulator%202.0.html) — 4.36 MB
-- [Lamborghini Revuelto simulator](Track%201.0/Lamborghini%20Revuelto%20simulator.html) — 0.31 MB
-- [Lamborghini Revuelto simulator 2.0](Track%202.0/Lamborghini%20Revuelto%20simulator%202.0.html) — 4.35 MB
-- [Tesla Roadster 2 simulator](Track%201.0/Tesla%20Roadster%202%20simulator.html) — 0.31 MB
-- [Tesla Roadster 2 simulator 2.0](Track%202.0/Tesla%20Roadster%202%20simulator%202.0.html) — 4.31 MB
-- [Mazda RX-7 simulator](Track%201.0/Mazda%20RX-7%20simulator.html) — 0.29 MB
-- [Mazda RX-7 simulator 2.0](Track%202.0/Mazda%20RX-7%20simulator%202.0.html) — 1.00 MB
-- [Honda S2000 simulator](Track%201.0/Honda%20S2000%20simulator.html) — 0.29 MB
-- [Honda S2000 simulator 2.0](Track%202.0/Honda%20S2000%20simulator%202.0.html) — 1.01 MB
-- [Mercedes-Benz 300 SLR Uhlenhaut simulator](Track%201.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator.html) — 0.28 MB
-- [Mercedes-Benz 300 SLR Uhlenhaut simulator 2.0](Track%202.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator%202.0.html) — 1.01 MB
-- [McLaren Solus GT simulator](Track%201.0/McLaren%20Solus%20GT%20simulator.html) — 0.28 MB
-- [McLaren Solus GT simulator 2.0](Track%202.0/McLaren%20Solus%20GT%20simulator%202.0.html) — 0.99 MB
-- [Rolls-Royce Spectre Black Badge simulator](Track%201.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator.html) — 0.42 MB
-- [Rolls-Royce Spectre Black Badge simulator 2.0](Track%202.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator%202.0.html) — 1.03 MB
-- [Toyota Supra MK4 simulator](Track%201.0/Toyota%20Supra%20MK4%20simulator.html) — 0.29 MB
-- [Toyota Supra MK4 simulator 2.0](Track%202.0/Toyota%20Supra%20MK4%20simulator%202.0.html) — 4.33 MB
-- [Gordon Murray T.33 simulator](Track%201.0/Gordon%20Murray%20T.33%20simulator.html) — 0.28 MB
-- [Gordon Murray T.33 simulator 2.0](Track%202.0/Gordon%20Murray%20T.33%20simulator%202.0.html) — 4.27 MB
-- [Gordon Murray T50s Niki Lauda simulator](Track%201.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator.html) — 0.28 MB
-- [Gordon Murray T50s Niki Lauda simulator 2.0](Track%202.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator%202.0.html) — 4.27 MB
-- [Porsche Taycan Turbo GT simulator](Track%201.0/Porsche%20Taycan%20Turbo%20GT%20simulator.html) — 0.36 MB
-- [Porsche Taycan Turbo GT simulator 2.0](Track%202.0/Porsche%20Taycan%20Turbo%20GT%20simulator%202.0.html) — 4.37 MB
-- [Tesla Model S Plaid simulator](Track%201.0/Tesla%20Model%20S%20Plaid%20simulator.html) — 0.33 MB
-- [Tesla Model S Plaid simulator 2.0](Track%202.0/Tesla%20Model%20S%20Plaid%20simulator%202.0.html) — 4.33 MB
-- [Thrust SSC simulator](Track%201.0/Thrust%20SSC%20simulator.html) — 0.37 MB
-- [Thrust SSC simulator 2.0](Track%202.0/Thrust%20SSC%20simulator%202.0.html) — 4.38 MB
-- [SSC Tuatara simulator](Track%201.0/SSC%20Tuatara%20simulator.html) — 0.33 MB
-- [SSC Tuatara simulator 2.0](Track%202.0/SSC%20Tuatara%20simulator%202.0.html) — 1.02 MB
-- [Yangwang U9 simulator](Track%201.0/Yangwang%20U9%20simulator.html) — 0.30 MB
-- [Yangwang U9 simulator 2.0](Track%202.0/Yangwang%20U9%20simulator%202.0.html) — 4.33 MB
-- [Hennessey Venom F5 simulator](Track%201.0/Hennessey%20Venom%20F5%20simulator.html) — 0.28 MB
-- [Hennessey Venom F5 simulator 2.0](Track%202.0/Hennessey%20Venom%20F5%20simulator%202.0.html) — 1.02 MB
-- [Dodge Viper ACR Extreme Aero simulator](Track%201.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator.html) — 0.28 MB
-- [Dodge Viper ACR Extreme Aero simulator 2.0](Track%202.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator%202.0.html) — 1.01 MB
-- [Jaguar XJ220 simulator](Track%201.0/Jaguar%20XJ220%20simulator.html) — 0.28 MB
-- [Jaguar XJ220 simulator 2.0](Track%202.0/Jaguar%20XJ220%20simulator%202.0.html) — 4.32 MB
-- [BMW Z4 M40i simulator](Track%201.0/BMW%20Z4%20M40i%20simulator.html) — 0.29 MB
-- [BMW Z4 M40i simulator 2.0](Track%202.0/BMW%20Z4%20M40i%20simulator%202.0.html) — 4.27 MB
-- [Chevrolet Corvette ZR1 simulator](Track%201.0/Chevrolet%20Corvette%20ZR1%20simulator.html) — 0.27 MB
-- [Chevrolet Corvette ZR1 simulator 2.0](Track%202.0/Chevrolet%20Corvette%20ZR1%20simulator%202.0.html) — 1.01 MB
+- [Koenigsegg Agera RS simulator](Track%201.0/Koenigsegg%20Agera%20RS%20simulator.html) — 0.34 MB
+- [Koenigsegg Agera RS simulator 2.0](Track%202.0/Koenigsegg%20Agera%20RS%20simulator%202.0.html) — 1.15 MB
+- [Alfa Romeo 33 Stradale simulator](Track%201.0/Alfa%20Romeo%2033%20Stradale%20simulator.html) — 0.34 MB
+- [Alfa Romeo 33 Stradale simulator 2.0](Track%202.0/Alfa%20Romeo%2033%20Stradale%20simulator%202.0.html) — 4.34 MB
+- [Mercedes-AMG GT Black Series simulator](Track%201.0/Mercedes-AMG%20GT%20Black%20Series%20simulator.html) — 0.34 MB
+- [Mercedes-AMG GT Black Series simulator 2.0](Track%202.0/Mercedes-AMG%20GT%20Black%20Series%20simulator%202.0.html) — 1.11 MB
+- [Mercedes-AMG One simulator](Track%201.0/Mercedes-AMG%20One%20simulator.html) — 0.36 MB
+- [Mercedes-AMG One simulator 2.0](Track%202.0/Mercedes-AMG%20One%20simulator%202.0.html) — 1.13 MB
+- [Aston Martin Valkyrie simulator](Track%201.0/Aston%20Martin%20Valkyrie%20simulator.html) — 0.36 MB
+- [Aston Martin Valkyrie simulator 2.0](Track%202.0/Aston%20Martin%20Valkyrie%20simulator%202.0.html) — 1.12 MB
+- [Zenvo Aurora Agil simulator](Track%201.0/Zenvo%20Aurora%20Agil%20simulator.html) — 0.35 MB
+- [Zenvo Aurora Agil simulator 2.0](Track%202.0/Zenvo%20Aurora%20Agil%20simulator%202.0.html) — 1.04 MB
+- [Bugatti Chiron Super Sport 300+ simulator](Track%201.0/Bugatti%20Chiron%20Super%20Sport%20300+%20simulator.html) — 0.36 MB
+- [Bugatti Chiron Super Sport 300+ simulator 2.0](Track%202.0/Bugatti%20Chiron%20Super%20Sport%20300+%20simulator%202.0.html) — 4.51 MB
+- [Czinger 21C simulator](Track%201.0/Czinger%2021C%20simulator.html) — 0.34 MB
+- [Czinger 21C simulator 2.0](Track%202.0/Czinger%2021C%20simulator%202.0.html) — 1.07 MB
+- [Dacia Sandrider Dakar simulator](Track%201.0/Dacia%20Sandrider%20Dakar%20simulator.html) — 0.24 MB
+- [Dacia Sandrider Dakar simulator 2.0](Track%202.0/Dacia%20Sandrider%20Dakar%20simulator%202.0.html) — 4.47 MB
+- [Aston Martin DB5 simulator](Track%201.0/Aston%20Martin%20DB5%20simulator.html) — 0.52 MB
+- [Aston Martin DB5 simulator 2.0](Track%202.0/Aston%20Martin%20DB5%20simulator%202.0.html) — 1.58 MB
+- [Lotus Evija simulator](Track%201.0/Lotus%20Evija%20simulator.html) — 0.35 MB
+- [Lotus Evija simulator 2.0](Track%202.0/Lotus%20Evija%20simulator%202.0.html) — 4.36 MB
+- [Mitsubishi Lancer Evo X FQ-440 simulator](Track%201.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator.html) — 0.40 MB
+- [Mitsubishi Lancer Evo X FQ-440 simulator 2.0](Track%202.0/Mitsubishi%20Lancer%20Evo%20X%20FQ-440%20simulator%202.0.html) — 4.41 MB
+- [Ferrari F12tdf simulator](Track%201.0/Ferrari%20F12tdf%20simulator.html) — 0.36 MB
+- [Ferrari F12tdf simulator 2.0](Track%202.0/Ferrari%20F12tdf%20simulator%202.0.html) — 4.28 MB
+- [Alpine F1 2026 simulator](Track%201.0/Alpine%20F1%202026%20simulator.html) — 0.36 MB
+- [Alpine F1 2026 simulator 2.0](Track%202.0/Alpine%20F1%202026%20simulator%202.0.html) — 1.12 MB
+- [Aston Martin F1 2026 simulator](Track%201.0/Aston%20Martin%20F1%202026%20simulator.html) — 0.35 MB
+- [Aston Martin F1 2026 simulator 2.0](Track%202.0/Aston%20Martin%20F1%202026%20simulator%202.0.html) — 1.10 MB
+- [Audi F1 2026 simulator](Track%201.0/Audi%20F1%202026%20simulator.html) — 0.34 MB
+- [Audi F1 2026 simulator 2.0](Track%202.0/Audi%20F1%202026%20simulator%202.0.html) — 1.08 MB
+- [Cadillac F1 2026 simulator](Track%201.0/Cadillac%20F1%202026%20simulator.html) — 0.43 MB
+- [Cadillac F1 2026 simulator 2.0](Track%202.0/Cadillac%20F1%202026%20simulator%202.0.html) — 1.24 MB
+- [Ferrari F1 2026 simulator](Track%201.0/Ferrari%20F1%202026%20simulator.html) — 0.35 MB
+- [Ferrari F1 2026 simulator 2.0](Track%202.0/Ferrari%20F1%202026%20simulator%202.0.html) — 1.11 MB
+- [Haas F1 2026 simulator](Track%201.0/Haas%20F1%202026%20simulator.html) — 0.34 MB
+- [Haas F1 2026 simulator 2.0](Track%202.0/Haas%20F1%202026%20simulator%202.0.html) — 1.09 MB
+- [McLaren F1 2026 simulator](Track%201.0/McLaren%20F1%202026%20simulator.html) — 0.35 MB
+- [McLaren F1 2026 simulator 2.0](Track%202.0/McLaren%20F1%202026%20simulator%202.0.html) — 1.10 MB
+- [Mercedes F1 2026 simulator](Track%201.0/Mercedes%20F1%202026%20simulator.html) — 0.41 MB
+- [Mercedes F1 2026 simulator 2.0](Track%202.0/Mercedes%20F1%202026%20simulator%202.0.html) — 1.05 MB
+- [Racing Bulls F1 2026 simulator](Track%201.0/Racing%20Bulls%20F1%202026%20simulator.html) — 0.45 MB
+- [Racing Bulls F1 2026 simulator 2.0](Track%202.0/Racing%20Bulls%20F1%202026%20simulator%202.0.html) — 1.28 MB
+- [Red Bull F1 2026 simulator](Track%201.0/Red%20Bull%20F1%202026%20simulator.html) — 0.34 MB
+- [Red Bull F1 2026 simulator 2.0](Track%202.0/Red%20Bull%20F1%202026%20simulator%202.0.html) — 1.08 MB
+- [Williams F1 2026 simulator](Track%201.0/Williams%20F1%202026%20simulator.html) — 0.37 MB
+- [Williams F1 2026 simulator 2.0](Track%202.0/Williams%20F1%202026%20simulator%202.0.html) — 1.17 MB
+- [Ferrari F40 simulator](Track%201.0/Ferrari%20F40%20simulator.html) — 0.34 MB
+- [Ferrari F40 simulator 2.0](Track%202.0/Ferrari%20F40%20simulator%202.0.html) — 1.08 MB
+- [Ferrari F80 simulator](Track%201.0/Ferrari%20F80%20simulator.html) — 0.35 MB
+- [Ferrari F80 simulator 2.0](Track%202.0/Ferrari%20F80%20simulator%202.0.html) — 1.11 MB
+- [Ferrari 499P simulator](Track%201.0/Ferrari%20499P%20simulator.html) — 0.37 MB
+- [Ferrari 499P simulator 2.0](Track%202.0/Ferrari%20499P%20simulator%202.0.html) — 1.13 MB
+- [Ford Raptor T1+ Dakar simulator](Track%201.0/Ford%20Raptor%20T1+%20Dakar%20simulator.html) — 0.24 MB
+- [Ford Raptor T1+ Dakar simulator 2.0](Track%202.0/Ford%20Raptor%20T1+%20Dakar%20simulator%202.0.html) — 4.34 MB
+- [Toyota GR DKR Hilux simulator](Track%201.0/Toyota%20GR%20DKR%20Hilux%20simulator.html) — 0.24 MB
+- [Toyota GR DKR Hilux simulator 2.0](Track%202.0/Toyota%20GR%20DKR%20Hilux%20simulator%202.0.html) — 4.40 MB
+- [Ferrari 250 GTO simulator](Track%201.0/Ferrari%20250%20GTO%20simulator.html) — 0.49 MB
+- [Ferrari 250 GTO simulator 2.0](Track%202.0/Ferrari%20250%20GTO%20simulator%202.0.html) — 1.38 MB
+- [Nissan GT-R Nismo simulator](Track%201.0/Nissan%20GT-R%20Nismo%20simulator.html) — 0.35 MB
+- [Nissan GT-R Nismo simulator 2.0](Track%202.0/Nissan%20GT-R%20Nismo%20simulator%202.0.html) — 4.37 MB
+- [Prodrive Hunter Dakar simulator](Track%201.0/Prodrive%20Hunter%20Dakar%20simulator.html) — 0.24 MB
+- [Prodrive Hunter Dakar simulator 2.0](Track%202.0/Prodrive%20Hunter%20Dakar%20simulator%202.0.html) — 4.34 MB
+- [Koenigsegg Jesko simulator](Track%201.0/Koenigsegg%20Jesko%20simulator.html) — 0.33 MB
+- [Koenigsegg Jesko simulator 2.0](Track%202.0/Koenigsegg%20Jesko%20simulator%202.0.html) — 1.07 MB
+- [Lexus LFA simulator](Track%201.0/Lexus%20LFA%20simulator.html) — 0.35 MB
+- [Lexus LFA simulator 2.0](Track%202.0/Lexus%20LFA%20simulator%202.0.html) — 4.40 MB
+- [BMW M5 simulator](Track%201.0/BMW%20M5%20simulator.html) — 0.40 MB
+- [BMW M5 simulator 2.0](Track%202.0/BMW%20M5%20simulator%202.0.html) — 4.36 MB
+- [McLaren F1 1993 simulator](Track%201.0/McLaren%20F1%201993%20simulator.html) — 0.37 MB
+- [McLaren F1 1993 simulator 2.0](Track%202.0/McLaren%20F1%201993%20simulator%202.0.html) — 4.43 MB
+- [McLaren Speedtail simulator](Track%201.0/McLaren%20Speedtail%20simulator.html) — 0.34 MB
+- [McLaren Speedtail simulator 2.0](Track%202.0/McLaren%20Speedtail%20simulator%202.0.html) — 1.11 MB
+- [Maserati MCXtrema simulator](Track%201.0/Maserati%20MCXtrema%20simulator.html) — 0.34 MB
+- [Maserati MCXtrema simulator 2.0](Track%202.0/Maserati%20MCXtrema%20simulator%202.0.html) — 1.05 MB
+- [Ford Mustang GTD simulator](Track%201.0/Ford%20Mustang%20GTD%20simulator.html) — 0.35 MB
+- [Ford Mustang GTD simulator 2.0](Track%202.0/Ford%20Mustang%20GTD%20simulator%202.0.html) — 1.09 MB
+- [Rimac Nevera simulator](Track%201.0/Rimac%20Nevera%20simulator.html) — 0.35 MB
+- [Rimac Nevera simulator 2.0](Track%202.0/Rimac%20Nevera%20simulator%202.0.html) — 4.36 MB
+- [McLaren P1 simulator](Track%201.0/McLaren%20P1%20simulator.html) — 0.35 MB
+- [McLaren P1 simulator 2.0](Track%202.0/McLaren%20P1%20simulator%202.0.html) — 1.10 MB
+- [Porsche 917 simulator](Track%201.0/Porsche%20917%20simulator.html) — 0.35 MB
+- [Porsche 917 simulator 2.0](Track%202.0/Porsche%20917%20simulator%202.0.html) — 1.10 MB
+- [Pagani Huayra BC Simulator](Track%201.0/Pagani%20Huayra%20BC%20Simulator.html) — 0.34 MB
+- [Pagani Huayra BC Simulator 2.0](Track%202.0/Pagani%20Huayra%20BC%20Simulator%202.0.html) — 1.07 MB
+- [Peugeot 9X8 simulator](Track%201.0/Peugeot%209X8%20simulator.html) — 0.36 MB
+- [Peugeot 9X8 simulator 2.0](Track%202.0/Peugeot%209X8%20simulator%202.0.html) — 1.09 MB
+- [Rolls-Royce Phantom simulator](Track%201.0/Rolls-Royce%20Phantom%20simulator.html) — 0.34 MB
+- [Porsche 918 Spyder simulator](Track%201.0/Porsche%20918%20Spyder%20simulator.html) — 0.35 MB
+- [Porsche 918 Spyder simulator 2.0](Track%202.0/Porsche%20918%20Spyder%20simulator%202.0.html) — 4.38 MB
+- [Porsche 919 Hybrid simulator](Track%201.0/Porsche%20919%20Hybrid%20simulator.html) — 0.49 MB
+- [Porsche 919 Hybrid simulator 2.0](Track%202.0/Porsche%20919%20Hybrid%20simulator%202.0.html) — 1.39 MB
+- [Jaguar XE SV Project 8 simulator](Track%201.0/Jaguar%20XE%20SV%20Project%208%20simulator.html) — 0.43 MB
+- [Jaguar XE SV Project 8 simulator 2.0](Track%202.0/Jaguar%20XE%20SV%20Project%208%20simulator%202.0.html) — 4.44 MB
+- [Audi R8 V10 Performance simulator](Track%201.0/Audi%20R8%20V10%20Performance%20simulator.html) — 0.37 MB
+- [Audi R8 V10 Performance simulator 2.0](Track%202.0/Audi%20R8%20V10%20Performance%20simulator%202.0.html) — 4.41 MB
+- [Lamborghini Revuelto simulator](Track%201.0/Lamborghini%20Revuelto%20simulator.html) — 0.37 MB
+- [Lamborghini Revuelto simulator 2.0](Track%202.0/Lamborghini%20Revuelto%20simulator%202.0.html) — 4.43 MB
+- [Tesla Roadster 2 simulator](Track%201.0/Tesla%20Roadster%202%20simulator.html) — 0.37 MB
+- [Tesla Roadster 2 simulator 2.0](Track%202.0/Tesla%20Roadster%202%20simulator%202.0.html) — 4.40 MB
+- [Mazda RX-7 simulator](Track%201.0/Mazda%20RX-7%20simulator.html) — 0.35 MB
+- [Mazda RX-7 simulator 2.0](Track%202.0/Mazda%20RX-7%20simulator%202.0.html) — 1.07 MB
+- [Honda S2000 simulator](Track%201.0/Honda%20S2000%20simulator.html) — 0.35 MB
+- [Honda S2000 simulator 2.0](Track%202.0/Honda%20S2000%20simulator%202.0.html) — 1.09 MB
+- [Mercedes-Benz 300 SLR Uhlenhaut simulator](Track%201.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator.html) — 0.34 MB
+- [Mercedes-Benz 300 SLR Uhlenhaut simulator 2.0](Track%202.0/Mercedes-Benz%20300%20SLR%20Uhlenhaut%20simulator%202.0.html) — 1.07 MB
+- [McLaren Solus GT simulator](Track%201.0/McLaren%20Solus%20GT%20simulator.html) — 0.34 MB
+- [McLaren Solus GT simulator 2.0](Track%202.0/McLaren%20Solus%20GT%20simulator%202.0.html) — 1.06 MB
+- [Rolls-Royce Spectre Black Badge simulator](Track%201.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator.html) — 0.48 MB
+- [Rolls-Royce Spectre Black Badge simulator 2.0](Track%202.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator%202.0.html) — 1.10 MB
+- [Toyota Supra MK4 simulator](Track%201.0/Toyota%20Supra%20MK4%20simulator.html) — 0.35 MB
+- [Toyota Supra MK4 simulator 2.0](Track%202.0/Toyota%20Supra%20MK4%20simulator%202.0.html) — 4.41 MB
+- [Gordon Murray T.33 simulator](Track%201.0/Gordon%20Murray%20T.33%20simulator.html) — 0.34 MB
+- [Gordon Murray T.33 simulator 2.0](Track%202.0/Gordon%20Murray%20T.33%20simulator%202.0.html) — 4.37 MB
+- [Gordon Murray T50s Niki Lauda simulator](Track%201.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator.html) — 0.34 MB
+- [Gordon Murray T50s Niki Lauda simulator 2.0](Track%202.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator%202.0.html) — 4.40 MB
+- [Porsche Taycan Turbo GT simulator](Track%201.0/Porsche%20Taycan%20Turbo%20GT%20simulator.html) — 0.42 MB
+- [Porsche Taycan Turbo GT simulator 2.0](Track%202.0/Porsche%20Taycan%20Turbo%20GT%20simulator%202.0.html) — 4.43 MB
+- [Tesla Model S Plaid simulator](Track%201.0/Tesla%20Model%20S%20Plaid%20simulator.html) — 0.39 MB
+- [Tesla Model S Plaid simulator 2.0](Track%202.0/Tesla%20Model%20S%20Plaid%20simulator%202.0.html) — 4.42 MB
+- [Thrust SSC simulator](Track%201.0/Thrust%20SSC%20simulator.html) — 0.43 MB
+- [Thrust SSC simulator 2.0](Track%202.0/Thrust%20SSC%20simulator%202.0.html) — 4.45 MB
+- [SSC Tuatara simulator](Track%201.0/SSC%20Tuatara%20simulator.html) — 0.34 MB
+- [SSC Tuatara simulator 2.0](Track%202.0/SSC%20Tuatara%20simulator%202.0.html) — 1.04 MB
+- [Yangwang U9 simulator](Track%201.0/Yangwang%20U9%20simulator.html) — 0.36 MB
+- [Yangwang U9 simulator 2.0](Track%202.0/Yangwang%20U9%20simulator%202.0.html) — 4.37 MB
+- [Hennessey Venom F5 simulator](Track%201.0/Hennessey%20Venom%20F5%20simulator.html) — 0.35 MB
+- [Hennessey Venom F5 simulator 2.0](Track%202.0/Hennessey%20Venom%20F5%20simulator%202.0.html) — 1.10 MB
+- [Dodge Viper ACR Extreme Aero simulator](Track%201.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator.html) — 0.34 MB
+- [Dodge Viper ACR Extreme Aero simulator 2.0](Track%202.0/Dodge%20Viper%20ACR%20Extreme%20Aero%20simulator%202.0.html) — 1.09 MB
+- [Jaguar XJ220 simulator](Track%201.0/Jaguar%20XJ220%20simulator.html) — 0.34 MB
+- [Jaguar XJ220 simulator 2.0](Track%202.0/Jaguar%20XJ220%20simulator%202.0.html) — 4.40 MB
+- [BMW Z4 M40i simulator](Track%201.0/BMW%20Z4%20M40i%20simulator.html) — 0.35 MB
+- [BMW Z4 M40i simulator 2.0](Track%202.0/BMW%20Z4%20M40i%20simulator%202.0.html) — 4.33 MB
+- [Chevrolet Corvette ZR1 simulator](Track%201.0/Chevrolet%20Corvette%20ZR1%20simulator.html) — 0.34 MB
+- [Chevrolet Corvette ZR1 simulator 2.0](Track%202.0/Chevrolet%20Corvette%20ZR1%20simulator%202.0.html) — 1.10 MB
 
 Built with `node tools/offline/individual.mjs`. Brotli decoding uses the repository’s vendored MIT-licensed brotli-dec-wasm.
