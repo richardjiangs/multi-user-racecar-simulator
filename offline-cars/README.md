@@ -71,7 +71,7 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Koenigsegg Jesko simulator](Track%201.0/Koenigsegg%20Jesko%20simulator.html) — 0.33 MB
 - [Koenigsegg Jesko simulator 2.0](Track%202.0/Koenigsegg%20Jesko%20simulator%202.0.html) — 1.07 MB
 - [Lexus LFA simulator](Track%201.0/Lexus%20LFA%20simulator.html) — 0.35 MB
-- [Lexus LFA simulator 2.0](Track%202.0/Lexus%20LFA%20simulator%202.0.html) — 4.40 MB
+- [Lexus LFA simulator 2.0](Track%202.0/Lexus%20LFA%20simulator%202.0.html) — 4.43 MB
 - [BMW M5 simulator](Track%201.0/BMW%20M5%20simulator.html) — 0.40 MB
 - [BMW M5 simulator 2.0](Track%202.0/BMW%20M5%20simulator%202.0.html) — 4.36 MB
 - [McLaren F1 1993 simulator](Track%201.0/McLaren%20F1%201993%20simulator.html) — 0.37 MB
