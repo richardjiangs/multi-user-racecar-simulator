@@ -8,12 +8,12 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Koenigsegg Agera RS simulator 2.0](Track%202.0/Koenigsegg%20Agera%20RS%20simulator%202.0.html) — 1.15 MB
 - [Alfa Romeo 33 Stradale simulator](Track%201.0/Alfa%20Romeo%2033%20Stradale%20simulator.html) — 0.34 MB
 - [Alfa Romeo 33 Stradale simulator 2.0](Track%202.0/Alfa%20Romeo%2033%20Stradale%20simulator%202.0.html) — 4.34 MB
-- [Mercedes-AMG GT Black Series simulator](Track%201.0/Mercedes-AMG%20GT%20Black%20Series%20simulator.html) — 0.34 MB
-- [Mercedes-AMG GT Black Series simulator 2.0](Track%202.0/Mercedes-AMG%20GT%20Black%20Series%20simulator%202.0.html) — 1.11 MB
+- [Mercedes-AMG GT Black Series simulator](Track%201.0/Mercedes-AMG%20GT%20Black%20Series%20simulator.html) — 0.35 MB
+- [Mercedes-AMG GT Black Series simulator 2.0](Track%202.0/Mercedes-AMG%20GT%20Black%20Series%20simulator%202.0.html) — 1.12 MB
 - [Mercedes-AMG One simulator](Track%201.0/Mercedes-AMG%20One%20simulator.html) — 0.36 MB
 - [Mercedes-AMG One simulator 2.0](Track%202.0/Mercedes-AMG%20One%20simulator%202.0.html) — 1.13 MB
 - [Aston Martin Valkyrie simulator](Track%201.0/Aston%20Martin%20Valkyrie%20simulator.html) — 0.36 MB
-- [Aston Martin Valkyrie simulator 2.0](Track%202.0/Aston%20Martin%20Valkyrie%20simulator%202.0.html) — 1.12 MB
+- [Aston Martin Valkyrie simulator 2.0](Track%202.0/Aston%20Martin%20Valkyrie%20simulator%202.0.html) — 1.13 MB
 - [Zenvo Aurora Agil simulator](Track%201.0/Zenvo%20Aurora%20Agil%20simulator.html) — 0.35 MB
 - [Zenvo Aurora Agil simulator 2.0](Track%202.0/Zenvo%20Aurora%20Agil%20simulator%202.0.html) — 1.04 MB
 - [Bugatti Chiron Super Sport 300+ simulator](Track%201.0/Bugatti%20Chiron%20Super%20Sport%20300+%20simulator.html) — 0.36 MB
@@ -116,7 +116,7 @@ All simulator source, controls, maps, artwork, audio synthesis and route geometr
 - [Rolls-Royce Spectre Black Badge simulator](Track%201.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator.html) — 0.48 MB
 - [Rolls-Royce Spectre Black Badge simulator 2.0](Track%202.0/Rolls-Royce%20Spectre%20Black%20Badge%20simulator%202.0.html) — 1.10 MB
 - [Toyota Supra MK4 simulator](Track%201.0/Toyota%20Supra%20MK4%20simulator.html) — 0.35 MB
-- [Toyota Supra MK4 simulator 2.0](Track%202.0/Toyota%20Supra%20MK4%20simulator%202.0.html) — 4.41 MB
+- [Toyota Supra MK4 simulator 2.0](Track%202.0/Toyota%20Supra%20MK4%20simulator%202.0.html) — 4.42 MB
 - [Gordon Murray T.33 simulator](Track%201.0/Gordon%20Murray%20T.33%20simulator.html) — 0.34 MB
 - [Gordon Murray T.33 simulator 2.0](Track%202.0/Gordon%20Murray%20T.33%20simulator%202.0.html) — 4.37 MB
 - [Gordon Murray T50s Niki Lauda simulator](Track%201.0/Gordon%20Murray%20T50s%20Niki%20Lauda%20simulator.html) — 0.34 MB

@@ -3635,5 +3635,121 @@ function startingDefaults(){
 }
 startingDefaults();
 </script><!-- END MUCS starting defaults -->
+<script>(async()=>{
+if(window.TRACK2_READY)await window.TRACK2_READY;
+while(!window.AmgApp?.updateUi)await new Promise(r=>setTimeout(r,20));
+{
+const app=window.AmgApp,s=app.state,host=app.el.exteriorArt;
+const C=c=>c?.startsWith('@')?'url(#c29'+c.slice(1)+')':c||'none';
+const path=(u,c,e,w=1,other='')=>'<path d="'+u+'" fill="'+C(c)+'" stroke="'+C(e)+'" stroke-width="'+w+'" '+other+'/>';
+const line=(u,e,w=1)=>path(u,null,e,w);
+const o=(x,y,r,c,e,b=1,h=r)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'" fill="'+C(c)+'" stroke="'+C(e)+'" stroke-width="'+b+'"/>';
+const group=(trans,children,attrs='')=>'<g transform="'+trans+'" '+attrs+'>'+children+'</g>';
+const reps=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const label=(t,x,y,sz,ink)=>'<text x="'+x+'" y="'+y+'" font-family="Arial" font-weight="700" fill="'+ink+'" font-size="'+sz+'">'+t+'</text>';
+const L=(id,p,dir='x1="0" y1="0" x2="0" y2="1"')=>'<linearGradient id="c29'+id+'" '+dir+'>'+p.split(' ').map((a,i,v)=>'<stop offset="'+(i/(v.length-1))+'" stop-color="#'+a+'"/>').join('')+'</linearGradient>';
+const diag='x1="0" x2=".82" y1="0" y2=".69"';
+const general=L('glass','050709 1c2b37 537082 263845 06090e 16212a',diag)+L('spec','dbe8fa 76858c 41454b 111519 262930 050507')+L('alloy','2f3940 c5cace fffdf2 8c969c 525963 222732 a9aeb2',diag)+L('cut','030506 040607 36404a 81868a 181a21')+L('rim','fbfaf5 d9d8ce 9a9d9f 626568 bcc3ca 797c7d',diag)+L('rubber','3e4146 16191c 060708 000 131519')+L('shade','070a0f 151a1f 07080a 020304')+L('lens','e9fbff 8294a2 03070a 6b767b 0c1014')+L('lamp','ffc0a0 ff482c a10007 5e060b 200308')+L('seat','635e58 272628 100f13 06070a',diag)+L('carbon','343c3e 13191b 090b0e 292d33 060809',diag);
+function wheel(x,y,r,m,front=true){
+ const jap=m===0,bmw=m===1,pro=m===3,a=m>1,spoke=jap?path('M-15-14C-8-19-7-42-16-50L-17-56H17L16-50Q6-41 14-16Z','@rim')+line('M-6-24Q-6-48-15-51','#fff9',1.4):bmw?path('M-17-12Q-7-25-11-52L-15-57H15L11-52Q8-33 16-15Z','@rim','#585b5d',.65)+path('M-7-49Q-7-55-4-55L-3-37Q-5-33-6-37ZM7-49Q7-55 4-55L3-37Q5-33 6-37Z','#2b2d2e')+line('M-12-49L-11-26','#e5e3da',1.2):pro?path('M-6-11L-14-56L-10-61L-4-32L8-60H13L3-14Z','@spec','#82878a',.7):path('M-4-9L-7-28L-4-50L-11-63H-8L0-50L9-62H12L0-43L-3-28L5-10Z','@carbon','#999da0',1.35);
+ const rim=jap?60:bmw?59:pro?61:65,n=a?(pro?10:10):5;
+ return group('translate('+x+' '+y+') scale('+r/80+')',
+ o(0,0,80,'@rubber','#050608',2)+o(0,0,77,null,'#555a6040')+o(0,0,73,null,'#6b6d702a',2)+o(0,0,rim+2,'#07080a','#000',2)+
+ o(0,0,51,'@carbon','#2f3031',1)+o(0,0,43,'#404246','#6b6b6a')+
+ path('M-38-25Q-53-1-39 28L-26 18L-30-21Z',a?'#bd3316':jap?'#292729':'#72716e','#080709',1.2)+
+ '<g class="turning">'+reps(27,i=>group('rotate('+i*360/27+')',o(37,0,1.3,'#0e0e0f')+o(32,2,1.1,'#101014')))+
+ o(0,0,rim-2,null,a?'@carbon':'@rim',5)+o(0,0,rim,null,pro?'#dbee38':'@alloy',1.6)+
+ reps(n,i=>group('rotate('+i*360/n+')',spoke))+
+ o(0,0,jap?24:18,a?'@carbon':'@rim','#656767',.6)+
+ (jap?o(0,0,21,'@rim','#fafafa',.5)+o(0,0,7,null,'#777',1,4)+o(0,-1,2,null,'#777',1,3):o(0,0,11,'@alloy')+o(0,0,8,'#16191b')+o(0,0,5,'@carbon','#88898a')+line("M0-7V0L6 4M0 0L-6 4","#eceeef",1.4)+reps(5,i=>group('rotate('+72*i+')',o(14,0,1.55,'#111'))))+
+ reps(11,i=>group('rotate('+i*2.7+')',line('M-72 0H-69','#9b9da054',1.6)))+path('M59 33L63 35L61 39Z','#d8ac64')+(pro?line('M-62 34A71 71 0 0 1-51-48M56-43A71 71 0 0 1 58 41','#cfdf44',2.7):'')+'</g>')
+}
+function cabin(x,y,sz,cloth,belt,race=false){
+ return group('translate('+x+' '+y+') scale('+sz+')',
+ path('M-49 52L-26 4Q-21-9-30-31L-47-109Q-57-145-30-153Q-7-161 0-140L9-104Q31-87 28-66L49-13L136-20L142 13L101 32H36L11 47Z','@seat','#282727',3)+
+ path('M-26-145L-13-147L-5-106L-29-102Z',cloth,'#0a0b0f',2)+path('M-23-92Q11-92 22-53L39-13L124-11L123 11L11 13Z',cloth)+
+ reps(8,i=>line('M'+(-12+i*4)+' '+(-72+i*10)+'l22 -2','#0007',2))+
+ path('M-30-98Q-7-96 0-55L23 5Q41-17 88-6L111 15L-2 20L-34-43Z','@carbon','#575961',1.5)+
+ line('M-27-87Q-9-91-2-37L20 5Q50-15 83-1','#ddd6',1.15)+
+ path('M-24-91L-11-92L30 2L16 7Z',belt,'#111',1)+o(19,2,8,'@alloy')+o(19,2,5,'#b01d10')+
+ path('M148-78L199-93L258-87L244 17L196 19L181-47L147-57Z','@spec','#0c1116',2)+
+ path('M123-61L170-74L171-63L126-56Z','@alloy')+
+ group('rotate(-22 124 -58)',o(124,-58,6,'#33383c','#08090a',5,race?21:32)+line('M124-85V-31','#7b7878',1.2))+
+ (race?'':line('M104 18L95 -18','#83858a',4)+o(95,-19,6,'@alloy'))+
+ path('M-71 26L170 22L154 44H-65Z','@carbon')+line('M-50 29H142','#a6b3bf',2))
+}
+const door=(u,tr)=>'<g class="leaf" style="--opened:'+tr+'">'+u+'</g>';
+const beam=u=>'<g class="beam">'+u+'</g>';
+const aero=(p,x,y)=>'<g class="aero29" data-x="'+x+'" data-y="'+y+'">'+p+'</g>';
+let key='',root,rot,flap,body,sgn;
+function draw(pro){
+ let defs='',shape='',rims='',name='',vb='',direction=1;
+ vb='-20 -14 1360 630';name='Mercedes-AMG GT Black Series · Magma Beam';
+defs=L('magma','9b3209 ff9c38 ffc578 f57813 ff9127 cc4204 862703 f46711 8b2406')+L('side','ffc366 ff912a f66006 d74202 c63a04 892104 671600 b13505 f95a07')+L('arch','ffcca0 ff8f2c d03902 991905 fd7016',diag)+L('sun','fff7ee cde0ee 678192 222d35 0b131a')+L('lip','606c78 10161b 171f24 010408')+L('tail','48050b ff5c46 a20d0a 270609');
+rims=wheel(249,444,96,2,false)+wheel(1000,445,95,2);
+const cutout='M389 260Q397 188 463 172Q588 143 689 197L809 263L803 328L775 465L457 466Q414 459 403 426Z';
+defs+='<clipPath id="c29door"><path d="'+cutout+'"/></clipPath>';
+shape=path('M55 435L110 335L238 307L404 320L895 320L1034 309L1206 408L1224 477L59 478Z','#050608')+
+path('M113 256L53 176L64 170L144 242L182 250Z','@carbon','#121315',2)+path('M105 233L75 185L126 239Z','#77828d')+line('M95 221L114 225','#030508',3)+
+path('M36 208L120 198L147 200L121 206L43 215Z','@spec','#000',1.5)+
+aero(path('M23 164L117 157L129 161L117 167L25 175Z','@carbon','#14171b',2)+path('M18 152Q61 147 119 151L97 186L35 191Z','@carbon','#090e11',1.5)+line('M21 155L105 152L97 168','#b6c2cb',1)+label('AMG',49,173,12,'#b5bbbf')+reps(4,i=>line('M'+(38+3*i)+' 173l3 -8','#c9d0d4',1.7)),88,173)+
+path('M37 454L30 403L40 360L38 310L57 245L136 238C217 222 331 163 457 147Q567 132 664 162Q707 175 848 250L998 261Q1163 278 1230 320L1259 358L1263 422L1284 478L1104 487C1125 305 892 300 896 482L352 483C363 300 133 295 144 475Z','@magma','#331708',2.3)+
+path('M40 307Q171 251 309 271L386 282Q618 301 837 284Q1002 254 1229 323L1248 370L1201 450L1110 477Q1118 340 1001 341Q887 341 890 476H360Q362 334 250 335Q128 337 137 459L33 414Z','@side')+
+path('M53 249Q192 231 314 186L443 153Q553 133 648 159L671 171Q543 148 448 174Q320 204 261 239L127 256Z','@carbon')+
+line('M141 241Q350 174 464 160Q558 145 646 161','#bfc7cd',1.8)+
+path('M220 248Q339 190 461 169L431 248L392 265Z','@arch')+
+path('M276 242Q371 199 435 187L390 247Z','@glass','#0c0b0b',4)+
+path('M294 238Q348 212 412 195L383 229Z','#99b5c24d')+
+path('M660 166L687 176L848 251L815 262Z','@sun')+line('M829 251L915 249L1010 262L966 270Z','#181c1d',5)+
+path('M834 254Q1013 246 1186 296L1097 282Q951 259 811 264Z','@carbon')+
+path('M933 258L1062 268L1115 281L1008 266L956 268Z','#929aa1')+
+path('M1081 275L1197 305L1181 307Z','@carbon')+
+path('M39 327L144 298Q237 276 363 300L387 330Q260 289 154 331L40 349Z','#ffca874c')+
+path('M51 282Q212 252 392 281L394 293Q264 269 163 291L65 316Z','@arch')+
+path('M41 287L165 279Q148 303 105 309L41 318Z','@tail','#45211d',1.4)+
+line('M45 292L152 284Q139 297 93 302L45 310','#ff8770',3.4)+reps(15,i=>line('M'+(50+i*5)+' '+(295-i*.35)+'l-2 9','#ffd3ac88',1.6))+
+path('M36 347L99 338Q60 376 98 416L34 400Z','@lip')+reps(6,i=>line('M40 '+(351+i*7)+'l27 -3','#434749',1.5))+
+path('M27 400L137 432L142 484L92 473L45 458L23 433Z','@carbon','#131218',2)+path('M32 414L112 434L105 455L35 434Z','@alloy')+path('M36 418L104 435L100 449L37 431Z','#040608')+line('M73 429L72 441','#666',2)+line('M42 451L125 477','#87929a',2)+
+[249,1000].map((x,i)=>group('translate('+x+' 445)',path('M-111 30Q-132-113-5-121Q121-119 111 32L101 39C119-147-119-147-101 39Z','@arch')+line('M-103 19C-114-143 113-143 103 19','#ffc679',1.2)+line('M-99 37C-122-141 121-141 99 37','#401d10',3))).join('')+
+o(338,299,24,null,'#913309',1.2,22)+line('M317 290Q332 267 357 285','#ffbe70',1.2)+
+path('M804 289L939 278L1098 290L1150 310L1083 308Q983 278 850 316Z','#ffe4b345')+
+reps(5,i=>group('translate('+(948+i*21)+' '+(287+i*.8)+') skewX(-38)',path('M0 0L20-1L17 12L2 11Z','@carbon')+line('M1 1L18 0','#fdbd7f',1)))+
+path('M807 321L905 319L864 398L803 411Z','@arch')+path('M809 330L901 324Q878 353 871 378L808 383Z','@carbon')+path('M814 343L902 336L896 342L825 351Z','@alloy')+label('V8 BITURBO',814,321,10,'#333')+reps(7,i=>line('M'+(818+i*7)+' 356l-3 18','#69737a',1))+
+path('M1090 298Q1191 305 1234 326L1246 355L1208 357L1128 336Z','@lens','#1d1b19',3)+
+path('M1106 305L1213 324L1238 343L1228 348L1141 329Z','@glass')+reps(3,i=>o(1164+i*20,327+i*5,8,'@alloy','#141a20',2,6))+
+line('M1107 302Q1166 307 1224 327L1239 347L1205 346','#e7efee',3.8)+beam(line('M1107 302Q1166 307 1224 327L1239 347L1205 346','#fff',6)+path('M1219 322L1340 305V377L1212 349Z','#fff7c738'))+
+path('M1243 340L1259 352L1266 421L1246 440L1221 429L1246 401Z','@carbon')+reps(3,i=>line('M'+(1245+i*5)+' 358l3 50','#777c83',1.6))+
+path('M1124 374L1221 370L1208 402L1231 453L1121 457L1179 431L1190 399Z','@carbon')+path('M1138 380L1207 376Q1176 392 1219 441L1195 434L1189 398Z','#020304')+line('M1134 375L1214 371L1206 381','#a9b2b6',1.5)+
+path('M1105 469L1206 460L1267 436L1271 470L1309 474L1299 487L1102 491Z','@lip')+line('M1123 484L1299 478','#aab5c0',2)+
+path('M351 452L718 443L879 420L894 491L352 491Z','@carbon')+path('M397 467L759 457L859 434L834 462L419 481Z','@spec')+line('M361 488L885 485','#a8aeb4',1.4)+
+path(cutout,'#090a0c','#7a2f17',4)+'<g clip-path="url(#c29door)">'+cabin(512,402,1.22,'#312f31','#f07324',false)+'</g>'+
+door(path('M390 261L413 196Q483 141 626 169Q688 178 810 260L803 343L776 460L466 465Q421 462 404 429Z','@side','#581e09',1.8)+
+path('M395 258L420 204Q463 159 589 169C663 173 742 226 797 263Z','@glass','#161419',7)+
+path('M409 246L427 206Q467 172 564 174L489 252Z','#bfd5e51f')+path('M595 176Q666 180 756 244L521 255Z','#c4e2f31c')+
+line('M407 239L423 202Q487 153 624 176Q674 183 775 251','#bcd2dc',1.5)+line('M446 196L434 256','#181818',6)+
+line('M400 275Q555 294 807 273','#ffcc8d',2.1)+path('M414 332Q474 308 795 318L790 326Q493 326 414 332Z','#ffe6c146')+path('M409 385Q462 407 785 380L775 421Q461 448 418 418Z','#400e0955')+line('M446 439Q587 444 778 417','#ff8c45',2)+
+o(472,297,29,'#892e0b',null,1,9)+path('M445 291H498L495 300L447 301Z','@spec')+o(490,296,2,'#0b0b0b')+
+path('M731 270L744 232L766 244L759 268Z','@carbon')+path('M690 230Q696 211 736 212Q768 215 762 236L713 244L692 238Z','@carbon','#201a1c',2)+line('M697 222Q714 208 751 218','#878d90',2.5)+line('M718 235L760 229','#dae2e3',2.4),'translate(495px,29px) skewY(-5deg) scale(.40,1.025)');
+
+ host.innerHTML='<svg role="img" xmlns="http://www.w3.org/2000/svg" aria-label="'+name+'" viewBox="'+vb+'" stroke-linejoin="round" stroke-linecap="round"><defs>'+general+defs+'</defs><style>#exteriorArt:before{display:none}.leaf{transition:transform .61s cubic-bezier(.31,.6,.3,1)}.unlatched .leaf{transform:var(--opened)}.beam{opacity:0}.lit .beam{opacity:1}</style><g id="shell29">'+shape+'</g>'+rims+'</svg>';
+ root=host.firstElementChild;sgn=direction;body=root.querySelector('#shell29');rot=root.querySelectorAll('.turning');flap=root.querySelector('.aero29');
+ root.querySelector('.leaf').style.cursor='pointer';root.querySelector('.leaf').onclick=()=>app.toggleDoor(s.doors.passenger&&!s.doors.driver?'passenger':'driver');
+ root.style.cursor='zoom-in';root.insertAdjacentHTML('afterbegin','<title>'+name+' · click body to enlarge or reduce</title>');root.onclick=e=>{if(e.target.closest('.leaf'))return;host.classList.toggle('detail29')};
+}
+document.head.insertAdjacentHTML('beforeend','<style>#exteriorArt.detail29{position:fixed;z-index:130;inset:5%;height:auto;max-height:none;background:radial-gradient(ellipse at 50% 30%,#495a69,#101923 91%);box-shadow:0 0 0 100vmax #030507cc;cursor:zoom-out}#exteriorArt.detail29 svg{cursor:zoom-out!important}body:has(#exteriorArt.detail29) .panel-exterior{transform:none!important;backdrop-filter:none!important;overflow:visible!important;z-index:130}</style>');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')host.classList.remove('detail29')});
+function renderBody(){
+ const pro=!!s.amrPro;
+ if(!root||root.parentElement!==host||key!==pro){key=pro;draw(pro)}
+ root.classList.toggle('unlatched',!!(s.doors.driver||s.doors.passenger));root.classList.toggle('lit',!!s.lights);
+ body.setAttribute('transform','rotate('+(-sgn*.61*(s.noseLiftVis||0))+' '+(sgn===1?266:976)+' 436)');
+ for(const x of rot)x.setAttribute('transform','rotate('+sgn*s.wheelRotation+')');
+ if(flap)flap.setAttribute('transform','rotate('+(-sgn*17*(s.aeroDeploy||0))+' '+flap.dataset.x+' '+flap.dataset.y+')')
+}
+const prev=app.updateUi;app.updateUi=function(...args){const r=prev.apply(this,args);if(document.body.classList.contains('view-exterior'))renderBody();else host.classList.remove('detail29');return r};
+renderBody()
+}
+
+})();</script>
 </body>
 </html>

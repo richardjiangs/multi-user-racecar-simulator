@@ -1259,8 +1259,19 @@ function makeMotor(P,sr){
  const turboA=osc(),turboB=osc(),electric=osc(),invert=osc(),gear=osc(),gearb=osc(),rotor=osc(),shaft=osc(),recover=osc(),wander=low(2.2),inertia=low(7.5),warm=low(gt?440:760),rumble=band(gt?88:evo?107:v12?154:136,.98);
  const ringA=new Float32Array(4096),ringB=new Float32Array(4096);
  // A rapid positive pressure front, followed by the expansion and rarefaction.
- const pulse=new Float32Array(Math.ceil(sr*P.pulse*.005));
- for(let j=0;j<pulse.length;j++){const x=j/(sr*.001*P.pulse);pulse[j]=(j>pulse.length-14?.5-.5*Math.cos(Math.PI*(pulse.length-1-j)/13):1)*(1-Math.exp(-14*x))*(Math.exp(-2.9*x)*1.74-.375*Math.exp(-.72*x))}
+ // Two valve openings per cycle, with a longer low-pressure tail. Taper both
+ // endpoints so the source remains continuous at arbitrary sample rates.
+ const breaths=new Float32Array(4096),pulse=new Float32Array(Math.ceil(sr*P.pulse*.0058)),delta=pulse.slice(),suction=pulse.slice();
+ for(let i=0;i<pulse.length;i++){
+  const x=i/(sr*.001*P.pulse);
+  const attack=1-Math.exp(-10*x),decay=1-Math.exp(-18*x);
+  const end=clamp((pulse.length-1-i)/(pulse.length*.24)),window=end*end*(3-2*end);
+  pulse[i]=window*attack*attack*(1.49*Math.exp(-2.12*x)-.365*Math.exp(-.59*x));
+  delta[i]=window*decay*decay*(1.99*Math.exp(-3.45*x)-.328*Math.exp(-.71*x))-pulse[i];
+  suction[i]=-Math.sin(3.14*x)*Math.exp(-1.34*x)*window*attack;
+ }
+ const tailBurn=band(325,1.56),burnDecay=sec(.023);
+ let tailBurst=0,imageWidth=0;
  let pointer=0,index=0,phase=0,jitter=0,visible=1,rpm=0,load=0,speed=0,blown=0,battery=0,regen=0,gas=0,brake=0,flap=0,lit=0,texture=0,cut=0,blip=0,start=2,lift=0,flutter=0,wheel=0,open=0,pro=0;
  const fast=sec(.008),ramp=sec(.021),slow=sec(.055),spool=sec(P.turbo[0]||.1),fade=sec(.17),decay=sec(.095);
  let fuelCut=0,afterFire=0,thermal=0,heat=0,lastLoad=0;let target={},master=0,driver=0,roadLevel=0,mechanical=0,effects=0,selected=1;
@@ -1399,34 +1410,36 @@ function makeMotor(P,sr){
    phase+=rev*n*.5*dt;
    if(phase>=1){
     phase-=1;jitter=noise();
-    if(afterFire>0&&noise()>.67){knock('gear',.023+.076*heat);afterFire*=.69}
+    if(afterFire>0&&noise()>.72){tailBurst=Math.min(.38,tailBurst+.11+.18*heat);afterFire*=.48}
     thermal=.83*thermal+.17*noise();
     const buffer=P.banks[index]?ringB:ringA,delay=P.headers[index]*.001*sr-phase/Math.max(.0001,rev*n*.5*dt),offset=Math.floor(delay),mix=delay-offset;
     // Taper the last 2% of the power band without losing individual firings.
     const atLimit=clamp((frac-.98)*50),limit=1-.046*atLimit*atLimit*(3-2*atLimit);
     const amplitude=P.cyl[index]*(1+jitter*(.018+.09*wavering))*limit*gas*(.415+.585*throttle+.19*frac)*(1-.63*fuelCut);
+    const edge=.12+.6*throttle+.25*frac;
+    const throatIndex=pointer+Math.round(sr*P.headers[(index+(n>>1))%n]*.00047);
+    const inletForce=(.14+.93*throttle)*(.39+.61*frac)*P.cyl[(index+(n>>1))%n]*(.72+.28*gas);
     for(let j=0;j<pulse.length;j++){
-     const k=(pointer+offset+j)&4095,v=amplitude*pulse[j];
+     breaths[(throatIndex+j)&4095]+=suction[j]*inletForce;
+     const k=(pointer+offset+j)&4095,v=amplitude*(pulse[j]+delta[j]*edge);
      buffer[k]+=v*(1-mix);buffer[(k+1)&4095]+=v*mix
     }
     if(++index===n)index=0
    }
-   const a=ringA[pointer],b=ringB[pointer];ringA[pointer]=ringB[pointer]=0;pointer=(pointer+1)&4095;
-   const outA=tailA(a),outB=tailB(b),pulseSum=a+b,flow=outA+outB;
+   const a=ringA[pointer],b=ringB[pointer];ringA[pointer]=ringB[pointer]=0;const draw=breaths[pointer];breaths[pointer]=0;pointer=(pointer+1)&4095;
+   tailBurst*=1-burnDecay;
+   const spit=tailBurst*tailBurn(white);
+   const outA=tailA(a+spit*.6),outB=tailB(b+spit*.4),pulseSum=a+b,flow=outA+outB;
    const collector=manifold(flow+.34*balance(flow)+(v12?.23:gt?.08:.21)*pulseSum);
    let note=0;for(let j=0;j<modes.length;j++)note+=modes[j](collector);
-   const induction=pulseSum*(.44+.78*throttle)+white*(.024+.073*throttle)*frac;
+   const induction=draw*.88+pulseSum*.24+white*(.02+.065*throttle)*frac;
    const intake=inlets[0](induction)*.24+inlets[1](induction)*(.17+.1*frac)+inlets[2](induction)*(.07+.11*frac);
    const mech=caseRattle(white)*(.006+.026*Math.abs(a-b)+.009*frac);
    const lowRev=clamp(1-(rpm-1150)/2200)*(1-.76*throttle);
-   const bank=(outA-outB)*(v12?.042:.072)*(1-.62*lowRev);
-   let engine=note*(.67+.35*flap+.11*pro)+intake*(v12?1.12+.45*pro:gt?.51:.72)+mech;
-   if(turbo){
-    flutter+=dt*(17+31*blown);if(flutter>=1)flutter-=1;
-    const whine=turboA(550+blown*P.turbo[1])+ (evo?.50*recover(610+frac*2310):(P.id==='2JZ'?clamp((rpm-3500)/850):1)*.68*turboB(533+blown*P.turbo[2]));
-    engine+=blown*(turbine(other)*.031+whine*.006)+lift*dump(white)*(.065+.034*Math.sin(TAU*flutter))
-   }
-   engine=voice(engine,rev,frac,flow,pulseSum,a,b,throttle,blown,white,other,t);
+   const bank=(outA-outB)*(v12?.025:.024)*(1-.62*lowRev);
+   const crank=(index+phase)*(2*TAU/n);
+   const engineOrder=crank*(n*.5);
+   let engine=powerUnit(note,intake,mech,flow,pulseSum,draw,a,b,throttle,frac,rev,crank,engineOrder,white,other);
    const shaftV=shaft(rev*(v12?2:1));engine+=shaftV*(v12?.003:.009)*(.43+.57*throttle);
    lastGearHz+=(rev*mesh-lastGearHz)*gearLag;
    const gearHz=lastGearHz,roll=clamp(speed/13);
@@ -1449,31 +1462,43 @@ function makeMotor(P,sr){
    }
    // Low-load exhaust pressure has a longer tail than a sharp valve pulse.
    const idleBody=warm(engine)*1.05+rumble(collector)*.84;
-   engine+=(idleBody-engine)*lowRev*.78;
+   engine+=(idleBody-engine)*lowRev*.5;
    trim+=((t.tune??1)-trim)*ramp;
    const engineOut=engine*(1-.16*(1-trim))*P.level*driver*lit*selected;
    const body=engineOut+(straight*lit+hv)*mechanical+floor+impacts*effects;
    const dry=body-dc(body),filtered=cabin(dry),inside=filtered+(dry-filtered)*(.23+.56*open+.15*pro)+boom(dry)*.16;
-   const reflection=rear(inside)*.13,side=bank*driver*lit*selected+pan*effects;
+   const reflection=rear(inside)*.13,side=(bank+imageWidth)*driver*lit*selected+pan*effects;
    const left=inside+side+reflection+.18*wallA(inside-side);
    const right=inside-side+reflection+.18*wallB(inside+side);
    const peak=Math.max(Math.abs(left),Math.abs(right));
-   const gain=peak<=.68?master:master*(.68+.19*Math.tanh((peak-.68)/.19))/peak;
+   const gain=peak<=.68?master:master*(.68+.17*Math.tanh((peak-.68)/.17))/peak;
    L[i]=left*gain;R[i]=right*gain
   }
  }
  const secCut=sec(.0035),thermalLag=sec(.62);
-  // The roof intake feeds twelve throttles. Model airbox pressure and the
- // higher-frequency intake reflections separately from the two exhaust banks.
- const throat=pipe(1.52,.48,5700),plenum=band(605,2.53),stack=band(1470,2.1),mouth=band(3060,1.85),cam=osc();
- function voice(dry,rev,f,out,src,a,b,q,boost,w,u,t){
-  const air=throat(src+w*q*.062),inhale=plenum(air)*.36+stack(air)*.32+mouth(src)*.13;
-  return .87*dry+inhale*(.29+.97*q*q)+cam(3*rev)*(.006+.011*q*f)
+ // S70/2: delayed induction from the central roof scoop, two banks and
+ // a broad metallic exhaust. Throttle butterflies change the airbox coupling.
+ const highDuct=pipe(3.91,-.31,4800),shortDuct=pipe(1.74,.38,5340),scoop=band(473,1.32),throats=band(1257,1.94),trumpets=band(2640,1.75),overhead=band(4080,1.4);
+ const leftTube=pipe(2.56,.28,4120),rightTube=pipe(2.74,.29,4230),silencer=band(375,1.46),crossover=band(850,1.64),caseTone=band(1710,2.25);
+ const roofBounce=pipe(1.13,-.19,4420),tap=band(5040,1.23),openTime=sec(.015),fallTime=sec(.046);
+ let butterflies=0;
+ function powerUnit(note,inlet,metal,flow,sum,intake,A,B,q,f,R,c,e,w,u){
+  butterflies+=(q-butterflies)*(q>butterflies?openTime:fallTime);
+  const throatPressure=shortDuct(intake)+.17*sum;
+  const rush=(.009+.039*f)*butterflies*u;
+  const roof=highDuct(throatPressure+rush);
+  const induction=(scoop(intake+roof)*.52+throats(throatPressure)*.57+trumpets(intake-.25*roof)*.41+overhead(roof)*.25)*(.34+.87*butterflies)*(.99-.35*open);
+  const l=leftTube(A),r=rightTube(B),twins=l+r;
+  const exhaust=silencer(twins)*.47+crossover(twins+flow*.44)*.49+caseTone(flow)*.161;
+  const lash=tap(w)*(.003+.028*Math.abs(A-B)+.011*f);
+  const core=(.041*Math.sin(3*c+.15)+.072*Math.sin(e-.49)+.023*Math.sin(2*e+.72)+.012*Math.sin(3*e+1.62))*(.53+.62*q)*(.34+.66*gas)*(1-.42*fuelCut);
+  imageWidth=(l-r)*.053+.09*roofBounce(induction);
+  return note*(.69+.31*flap)+inlet*.68+induction+exhaust+core+metal*.7+lash
  }
 
  return {control,event,render}
 }
-  const profile={"id":"S70-2","label":"F1","offset":89,"accent":"#f6ab5a","gearLevel":0.61,"pop":true,"quiet":false,"cyl":[1,0.995,1.02,0.981,1.007,0.982,1.021,0.99,0.974,1.018,0.99,1.022],"banks":[0,1,0,1,0,1,0,1,0,1,0,1],"headers":[2.64,2.73,2.57,2.49,2.6,2.81,2.67,2.78,2.52,2.61,2.72,2.55],"pipes":[3.08,3.37,1.68],"roundtrip":0.44,"modes":[[171,1.66,0.28],[356,1.94,0.33],[582,2.28,0.41],[949,2.04,0.36],[1728,2.56,0.29],[2900,2.12,0.21]],"intake":[514,1150,2620],"turbo":[0,0,0],"electric":[0,0],"pulse":0.386,"level":0.78,"trans":[17,21,24,28,32,35],"cut":0.145,"cabin":[2.8,3.02,5.6],"body":[131,282,536,1480],"shell":[73,162,514,2110,0.72,0.94],"brake":2440};
+  const profile={"id":"S70-2","label":"F1","offset":89,"accent":"#f6ab5a","gearLevel":0.61,"pop":true,"quiet":false,"cyl":[1,0.995,1.02,0.981,1.007,0.982,1.021,0.99,0.974,1.018,0.99,1.022],"banks":[0,1,0,1,0,1,0,1,0,1,0,1],"headers":[2.27,2.41,2.35,2.36,2.27,2.31,2.38,2.43,2.21,2.33,2.3,2.32],"pipes":[3.21,3.29,1.53],"roundtrip":0.255,"modes":[[180,1.48,0.36],[328,1.46,0.35],[503,1.34,0.38],[744,1.6,0.41],[1313,1.46,0.38],[2210,1.6,0.28],[3330,1.7,0.185]],"intake":[422,1107,2530],"turbo":[0,0,0],"electric":[0,0],"pulse":0.464,"level":0.83,"trans":[17,21,24,28,32,35],"cut":0.145,"cabin":[2.8,3.02,5.6],"body":[131,282,536,1480],"shell":[73,162,514,2110,0.72,0.94],"brake":2440};
   const defaults={master:78,power:100,trans:80,road:72,fx:85};
   const levels={...defaults},ref='sound2:'+profile.id;
   try{const o=JSON.parse(localStorage.getItem(ref));for(const k in levels)if(Number.isFinite(o?.[k]))levels[k]=clamp(o[k],0,100)}catch{}
@@ -5237,7 +5262,7 @@ function makeSilverAtlas(){
  }
  function glove(side,x,y,theta,size,style,reach,bend,squeeze){
   const saddle=style==='saddle',old=saddle||style==='string',white=style==='ice';
-  const dye=white?'#babec1':saddle?'#a2663c':old?'#68412a':'#28292e';
+  const dye=white?'#babec1':saddle?'#a2663c':old?'#68412a':'#302622';
   const shine=white?'#f6f7eb':saddle?'#dd995a':old?'#a47555':'#62636a';
   const shade=white?'#4d5257':old?'#29160e':'#0c0d12',tape=old?'#311e16':style==='red'?'#bb2126':accent;
   const ox=side*434,oy=Math.max(1220,y+305);
@@ -5465,111 +5490,153 @@ body.cleanD.view-drive #gpsUnit[data-mode=dashboard]{opacity:0;pointer-events:no
     box(-2200,-800,4400,1310,0,glass);
     for(let j=0;j<10;j++)stroke('M-1090 '+(467+j*2)+' Q-360 '+(169+j*2)+' 830 '+(431+j),'#e1f1f403',2)
   });
-    windscreen(9);
-  layer(1240,()=>{
-   both(j=>frameEdge(837,616,j,106,'#302e31'));
-   const scuttle='M-1900 502Q-936 525-513 456Q0 403 513 456Q936 525 1900 502V1380H-1900Z';
-   surface(scuttle,grad(0,432,0,656,'#817f78','#33353a','#101114','#08090b'));
-   stroke('M-881 531Q0 380 881 531','#bab5aa',3);
-   for(let j=-11;j<=11;j++)box(j*30-12,451+Math.abs(j)**2*.126,24,4,2,'#17181a')
+    // Curved, recessed dial furniture. Arc endpoints are measured clockwise from twelve.
+const paper='#f1eee0',red='#fa5125';
+function pointer(x,y,r,angle,col=red,hub=10){
+ turn(x,y,angle,()=>{
+  g.save();g.translate(2,3);path('M-3 14L-1 -'+r+'H1L4 14Z','#0009');g.restore();
+  path('M-3 '+hub+' L-1.25 -'+r+'H1L3 '+hub+'Z',col);
+  stroke('M-1 7L-.62 -'+(r-1),'#fffbcb88',1.1);
+  disc(0,0,hub+1,'#080a0a');disc(0,0,hub,hide(-hub,hub*2),'#111419',1);
+  arc(0,0,hub-1,-2.9,-1,'#fff4',1)
+ })
+}
+function marks(x,y,r,lo,hi,n,sub,step,ink,px,limit=2,skip=0){
+ for(let i=0;i<=n*sub;i++){
+  const th=lo+(hi-lo)*i/(n*sub),major=i%sub===0,mid=i%sub===sub/2,c=i>=limit*n*sub?'#f44724':ink;
+  turn(x,y,th,()=>{
+   box(major?-1.4:-.65,-r,major?2.8:1.3,major?10:mid?7:4,0,c)
   });
-  layer(963,()=>{
-   const suede='M-1700 605Q-814 556-597 517Q0 408 597 517Q814 556 1700 605V920H-1700Z';
-   surface(suede,grad(0,458,0,791,'#ae8767','#9f7859','#734c37','#30221a','#1c1615'));
-   stitch('M-1147 568Q-722 580-439 513Q0 445 439 513Q722 580 1147 568','#dfb493',2);
-   etched('saddleSides',-953,473,1906,164,()=>{
-    both(j=>{g.save();g.scale(j,1);
-     const reveal='M259 481Q480 495 765 539L964 549L903 620L398 598Z';
-     path(reveal,grad(357,500,352,617,'#e6c09a','#ad825f','#956844','#5b311b','#110a09'));
-     path(reveal,grain);padLines('M344 571Q519 497 873 564','#dfb17e','#4d260f',3);
-     seam('M283 495Q654 562 1032 560','#f9d0a9',1.08);
-     contact(420,601,184,114,.78);g.restore()
-    })
+  if(major&&i>=skip){
+   const off=r-px*.59-12;
+   place(x+Math.sin(th)*off,y-Math.cos(th)*off,.81,1,()=>txt(i*step/sub,0,0,px,c,600,'Arial'))
+  }
+ }
+}
+function faceGlass(x,y,r){
+ disc(x,y,r,grad(x,y-r,x+r*.5,y+r,'#cfeaff29','#7c9eac0b','#0000','#0000','#141e2455'));
+ arc(x,y,r-2,-2.9,-1.4,'#fffffb44',1.5);arc(x,y,r-3,.9,1.98,'#fff2',1)
+}
+function knurled(x,y,r,a,face='#0f1113'){
+ turn(x,y,a,()=>{
+ disc(0,2,r+3,'#080909','#797c7c',1);
+ disc(0,0,r,hide(-r,r*2));
+ for(let i=0;i<46;i++)turn(0,0,i*.13659,()=>box(-.85,-r,1.7,6,0,'#030408bb'));
+ disc(0,0,r*.8,radial(-5,-r*.8,r*1.7,'#585b5d',face,'#090a0b'),'#aaa6',1);
+ box(-1.7,-r+2,3.4,7,.7,paper)
+ })
+}
+const inkBlack='#080b0d';
+function halo(x,y,r,c){disc(x,y,r*2.55,radial(x,y,r*2.55,c+'92',c+'00'));disc(x,y,r,c);disc(x-1,y-1,r*.42,'#fff9')}
+function rimLeather(r,b,thread){
+ const u='M0-'+r+'A'+r+' '+r+' 0 1 1-.1-'+r+'Z';
+ fabric(0,0,r,u,b,thread);
+ etched('wrap',-r-b,-r-b,2*r+2*b,2*r+2*b,()=>{
+  for(let i=0;i<4;i++)turn(0,0,[-2.36,-.84,.84,2.36][i],()=>{box(-1,-r-b*.45,2,b*.9,0,'#080809');box(1,-r-b*.45,1,b*.9,0,'#ddd4')});
+  g.setLineDash([2.2,4.2]);
+  for(let j of [0,PI])for(let i=-2;i<=2;i++)arc(0,0,r+i*6,j-.71+(i%2)*.009,j+.72,'#0009',1.4);
+  g.setLineDash([4,4]);arc(0,0,r-b*.34,0,PI*2,thread,1.4);g.setLineDash([]);
+  arc(0,0,r+b*.4,-2.52,-.94,'#e2efff24',3)
+ })
+}
+windscreen(16);
+const cream='#ded9cc',graphite='#202229',brown='#a76c42';
+layer(1330,()=>etched('bulkhead',-1420,-20,2840,1100,()=>{
+ both(j=>frameEdge(747,526,j,81,'#33353b','#ada297'));
+ surface('M-1540 577Q-560 406 0 442Q560 406 1540 577V1138H-1540Z',grad(0,442,0,799,'#979994','#393a3c','#101113','#050505'));
+ path('M-1230 547Q-611 432 0 444Q611 432 1230 547L970 603Q0 459-970 603Z',brush);
+ pair(()=>{
+  for(let i=0;i<4;i++)stroke('M325 '+(454+i*4)+'Q625 '+(456+i*4)+' 897 '+(509+i*4),'#131419ab',2);
+  surface('M0 481Q355 443 818 518L1184 605L1380 998Q630 710 0 739Z',grad(0,465,14,843,'#e3c4a1','#ae825e','#724b33','#3c2519','#241810'),grain);
+  surface('M0 478Q572 452 1163 592L1209 760Q672 612 0 657Z',grad(0,479,0,667,'#c2a88b','#856850','#553a2b','#2a1e1a'),grain);
+  seam('M320 642Q737 638 1115 736','#dbab83',1.4);
+  for(const [x,y,a] of [[394,652,.053],[612,674,.16]]){
+   turn(x,y,a,()=>{g.transform(1,0,.31,1,0,0);box(0,0,164,42,9,'#0b0d0e','#52331b',4);
+    for(let i=0;i<4;i++)box(6,4+i*9,151,5,2,hide(5+i*9,6));
+    box(72,14,25,8,2,hide(13,8),'#7d7a74')})
+  }
+  surface('M254 747L542 750L757 1160H169Z',grad(245,760,327,919,'#35271f','#1d1410','#131216','#030407'),weave);
+  padLines('M274 786L526 780L655 978','#b6987969','#1a1616',5);
+  for(let i=0;i<9;i++)box(190,740+14*i,32,9,2,metal(186,738+14*i,19));
+ });
+ const hood='M-422 642Q-418 473-306 476Q-183 383 0 383Q183 383 306 476Q419 471 422 642L351 703Q0 748-351 703Z';
+ surface(hood,grad(0,401,0,610,'#e7d6bd','#ac8969','#513a2c','#08090a'),grain,'#37281e',2);
+ const inner='M-302 690Q-316 498-216 479Q0 353 216 479Q316 498 302 690Z';
+ surface(inner,grad(0,437,0,658,'#0d0f12','#313237','#121417'),weave,'#141316',9);
+ seam('M-310 480Q0 296 310 480','#f5c395',1.4);
+ pair(()=>{
+  surface('M278 495Q380 437 410 581L416 637L303 686Z',ebony(272,491,364,672),weave,'#08080b',5);
+  path('M282 496Q386 452 399 592',null,'#e4e5df74',2);
+  for(let i=0;i<5;i++)turn(337,535,-1+i*.5,()=>box(-1,-26,2,4,1,paper))
+ });
+}),1.38);
+layer(990,()=>{
+ for(const j of [-1,1]){
+  const lights=j===1;knurled(j*337,534,23,lights&&s.lights?.9:-.8);
+  txt(lights?'☼':'AUTO',j*337,535,lights?20:8);hit(j*337,534,53,52,lights?'lightsBtn':'modeBtn',lights?'Lights':'Drive mode');
+  keycap(j*365,582,22,lights?'△':'≋',lights?'hazardBtn':'heatBtn',lights?s.hazards:s.heat,lights?'#b62420':'#1f2224',19,lights?'Hazards':'Heater');
+  knurled(j*339,630,20,s.cool?1:-.44);txt(lights?'A/C':'FAN',j*339,631,9);hit(j*339,630,47,42,lights?'coolBtn':'fansBtn',lights?'Air conditioning':'Ventilation');
+  hit(j*486,683,144,45,'fansBtn','Ventilation')
+ }
+ g.save();g.translate(0,10);g.scale(.948,1);
+ etched('eggshell',-276,454,552,240,()=>{
+  for(const [x,y,r] of [[-153,578,65],[153,578,65],[0,554,83]]){
+    disc(x,y,r+6,metal(x,y,r),'#040507',4);
+    disc(x,y,r+2,radial(x,y+8,r+4,'#fffff6','#e3e0db','#c0bebb','#817e7b'),'#272628',2)
+  }
+  marks(0,554,79,-2.54,2.38,8,5,1000,graphite,12,.94,5);
+  marks(153,578,62,-2.4,2.35,10,4,40,graphite,10.7);
+  txt('rpm',0,574,10,graphite);txt('km/h',153,601,9,graphite);
+  turn(34,546,-.01,()=>{g.transform(1,0,-.4,1,0,0);txt('F1',0,0,18,'#111419',900)});
+  for(const [x,y,r,o] of [[-153,561,28,'fuel'],[-181,601,24,'°C'],[-128,601,24,'oil']]){
+    for(let i=-5;i<=5;i++)turn(x,y,i*.223,()=>box(-.68,-r,1.36,i%5?3:7,0,graphite));
+    txt(o,x,y+10,8,graphite);arc(x,y,r,-2.7,-.45,graphite,.8)
+  }
+  for(const j of [-1,1])stalk(j,127,696,j>0?'≋  INT   OFF':'☼   ◁   ▷')
+ });
+ for(const [x,y,r,f] of [[-153,561,28,E.tank],[-181,601,24,cl((water-40)/95)],[-128,601,24,cl((oil-42)/115)]])pointer(x,y,r-3,(f-.5)*2.2,'#17191a',3.5);
+ pointer(153,578,59,-2.4+4.75*cl(speed/400),'#121314',6);pointer(0,554,76,-2.54+4.92*cl(rpm/8000),'#121315',8);
+ for(const [x,y,r] of [[-153,578,65],[153,578,65],[0,554,83]])faceGlass(x,y,r);
+ for(const j of [-1,1]){
+  const x=155*j;inset(x-56,649,112,40,3,'#15191a');
+  box(x-49,655,98,29,1,live?grad(0,654,0,684,'#849342','#c3cb66','#9daa49'):'#3f4531');
+  txt(j<0?(E.trip?'TRIP  '+dist:'WATER  '+water+'°'):'GEAR  '+gear,x,663,11,'#253010',600,'monospace');
+  txt(j<0?'OIL    '+oil+'°':speed+' km/h',x,676,11,'#253010',600,'monospace');gloss(x-49,655,98,28);
+  hit(x,667,111,44,j<0?'trip':'gps',j<0?'Water / trip':'Navigation');
+  for(let i=0;i<3;i++){
+   const y=622-i*18;disc(86*j,y,6,'#330d0d','#111',1.5);
+   if((i===0&&(!live||s.brake>.55))||rev>.88+i*.037)halo(86*j,y,5,i===2?'#ff4a15':'#ffb735')
+  }
+ }
+ g.restore();
+});
+layer(644,()=>{
+ turn(461,738,-.064,()=>{
+   surface('M-80-37H84L146 244H-105Z',hide(-58,206),weave,'#07090b',4);
+   box(-64,-19,123,48,7,ebony(-60,-12,44,4),'#aaaaab',1.5);
+   box(-40,-12,64,32,3,metal(-11,-4,32));box(-33,-9,52,26,3,'#9e1811');txt('START',-7,5,11);
+   hit(-8,4,114,46,'startSwitchBtn','Ignition');bolt(-55,4);bolt(47,4)
+ });
+ stick(489,834,1,6,'chrome');
+ helm(0,748,303,1.008,-10,2.85,'street',()=>{
+  rimLeather(303,46,'#797674');
+  etched('momo',-319,-111,638,452,()=>{
+   for(const j of [0,PI/2,PI])turn(0,0,j,()=>{
+    surface('M49-45Q186-15 264-36L296-63L303 47Q237 14 161 24L60 44Z',grad(0,-41,5,43,'#1b1c20','#55545a','#2d2d31','#0f1011','#050506'),grain,'#111214',2);
+    stroke('M180-27L158 24','#070809',3);
+    if(j!==PI/2){stroke('M120 2H131L138 8V-8L131-2H120ZM144-6Q150 0 144 6','#a09e96',1.6)}
    });
-   pair(j=>{
-    const thigh='M298 705Q460 559 929 578L1570 551V1299H341Z';
-    surface(thigh,grad(432,580,486,946,'#d39765','#9e5d2c','#45291c','#181415'),grain);
-    stroke('M359 674Q571 566 975 597','#ffe8c779',4);
-    path('M286 685Q425 598 759 598L1094 739Q759 682 425 848L322 902Z',hide(598,170),'#171615',3);
-    turn(588,636,.044,()=>{
-     path('M-152-21Q-56-45 156-37L139 25L-138 31Z',grad(0,-39,0,32,'#0b0b0c','#272423','#09090b'),'#110f0e',4);
-     for(let i=0;i<8;i++)box(-115+i*33,-22,4,46,1,hide(-22,49));
-     for(let i=0;i<5;i++)box(-133,-24+i*11,269,5,2,grad(0,-24+i*11,0,-18+i*11,'#504d48','#0e0c0c'));
-     for(let i of [-1,1]){box(i*82-22,-6,44,13,3,'#0b0c0d','#847c73',1.3);box(i*82-15,-3,31,6,2,'#44403c')}
-    });
-    padLines('M418 680Q510 651 748 662L957 694','#b47e54','#21150f',3);
-    for(let i=0;i<2;i++)seam('M469 '+(753+i*7)+'Q660 '+(688+i*7)+' 937 815','#a97148');
-    path('M443 801Q569 700 827 734L746 1150H510Z',ebony(505,782,735,750),'#141517',5)
-   })
-  });
-  layer(829,()=>{
-   const housing='M-431 602Q-416 512-292 501C-178 414 168 410 287 501Q421 512 432 602L391 672L223 665H-223L-391 672Z';
-   surface(housing,grad(0,437,0,603,'#c7a88b','#97704e','#73523e','#171514'),grain);
-   const cluster='M-420 613Q-395 510-261 509Q0 393 261 509Q395 510 420 613L398 657H-398Z';
-   surface(cluster,hide(466,131),grain,'#382d24',6);
-   pipeEdge('M-263 513Q-140 446 0 451Q147 445 263 513',18,'#9c7653',false,'#dbbc97');
-   both(j=>{
-    g.save();g.scale(j,1);surface('M264 518Q355 483 405 552Q426 577 407 646L343 669L277 641Z',ebony(269,532,385,635),grain,'#160c09',2);
-    padLines('M295 522Q366 499 396 549L412 591','#bcaf97ac','#0f1012',2.7);
-    hexNut(400,616,4.6);hexNut(304,533,4.1);g.restore();
-   });
-   const ivory={light:true,face:'#e6e5e1',ink:'#1c1a1c',hand:'#26272a',start:-2.18,end:2.22,chrome:true};
-   scaleGauge(0,574,74,rpm,8000,8,1,'× 1000',{...ivory,red:.933,sub:'F1',size:.173});
-   scaleGauge(147,592,57,speed,400,8,50,'km/h',ivory);
-   disc(-148,592,67,metal(-148,592,61),'#060708',3);disc(-148,592,61,'#deddd8');
-   for(const [j,x,y,u] of [[0,-148,565,E.tank],[1,-175,606,cl(water/120)],[2,-123,606,cl(oil/160)]]){
-    arc(x,y,22,-2.91,-.23,'#141313',1.1);
-    for(let i=-4;i<=4;i++)turn(x,y,.32*i,()=>box(-.6,-23,1,i%2?2:5,0,'#242226'));
-    turn(x,y,(u-.5)*2.62,()=>path('M-1 3L0-21L1 3Z','#17171a'));disc(x,y,3,'#2a2826');txt(['FUEL','H₂O','OIL'][j],x,y+8,7,'#242224')
-   }
-   lens(-148,592,60);bezel(-148,592,62,5);
-   for(let i=0;i<4;i++)hexNut((i%2===0?-1:1)*(i<2?228:87),i<2?589:532,4.5);
-   arc(0,574,63,-.25,.66,'#c42e24',2);
-   for(let i=0;i<5;i++)disc(-36+18*i,665,5.1,rev>.68+i*.064?i<3?'#ffa844':'#ff3c22':'#260d0c','#080708',1.5);
-   both(j=>{
-    inset(j*151-61,654,122,34,4,'#10170d');box(j*151-56,658,112,24,3,'#a0ab55');
-    txt(j<0?(E.trip?oil+'°C':dist+' km'):speed+' km/h',j*151,670,16,'#283429',700,'monospace');hit(j*151,667,117,33,'trip','Journey display');
-    gloss(j*151-56,658,112,24);
-    for(let i=0;i<3;i++)disc(j*(75+i*23),636,6,i===1&&s.lights?'#ff370f':'#3d090a','#080809',2);
-    for(let i=0;i<3;i++){
-     let x=j*(337+i%2*37),y=548+44*i;
-     const id=(j<0?['lightsBtn','liftBtn','coolBtn']:['audioBtn','startSwitchBtn','raceAeroBtn'])[i];
-     keycap(x,y,20,(j<0?['☼','↥','❄']:['♪','△','XP5'])[i],id,$(id)?.classList.contains('active'),i===1&&j>0?'#b30c0a':'#171719',i===2?11:17,$(id)?.title||id)
-    }
-    stalk(j,92,706,j===1?'◀  ◉   ▶':'◌  ☼  ◌')
-   });
-   path('M-104 712L0 672L104 712V1080H-104Z',ebony(-100,644,89,705))
-  });
-  layer(642,()=>{
-   turn(484,830,-.092,()=>{
-    surface('M-94 89L-91-97L-56-119H93L138 143Z',ebony(-70,-59,120,6),weave,'#0a0808',3);
-    seam('M-84 86L-82-91L-49-113H88L108-7','#9b785a');
-    hexNut(-63,-88,6);hexNut(71,-92,6);
-    inset(-20,-105,59,20,4,'#1b1b1b');txt('6  SPEED',10,-95,8,'#dfd8bd');
-   });
-   stick(466,807,1,6,'chrome');
-   helm(0,770,315,1.00,-36,2.63,'string',()=>{
-    const circle='M0-315A315 315 0 1 1-.01-315Z';
-    fabric(0,0,315,circle,47,'#45464a');
-    pair(()=>{
-     const u='M45-55Q123-21 191-41C221-48 286-83 304-94L315-16L296 67Q235 24 167 27Q105 28 79 61Z';
-     surface(u,grad(0,-57,0,57,'#121317','#55575c','#35353b','#131418','#060607'));
-     padLines('M111-23Q226 7 272-56','#a29f9860','#050506',2);
-     stroke('M120 42Q192 10 232 41','#131112',4);
-     stroke('M92-42Q214-10 244-63','#fff2',3);stitch('M140 20Q214 13 247 38','#727278')
-    });
-    surface('M-69 55Q-28 109-38 182L-48 302Q0 318 48 302L38 169Q31 111 69 55Z',ebony(-64,144,65,144));
-    disc(0,0,110,'#080809',metal(0,0,110),3);disc(0,0,107,radial(-29,-53,153,'#727174','#383638','#08080b'));
-    disc(0,0,95,'#303136','#131315',5);disc(0,0,94,weave);
-    for(let i=-4;i<=4;i++)box(14*i-2,-69,4,138,1,'#141518a3','#ffffff30');
-    for(let i=0;i<6;i++)turn(0,0,i*PI/3,()=>bolt(0,-83,4));
-    disc(0,0,89,null,'#070709',2);
-    for(let i=-7;i<=7;i++)box(i*10-2,-Math.sqrt(74*74-i*i*100),4,Math.sqrt(74*74-i*i*100)*2,2,'#151418','#6b6b6e77',.6);
-    disc(0,0,42,'#08090a','#676971',2);g.save();g.transform(1,-.12,-.22,1,0,0);txt('F1',0,0,35,'#daddde',800);g.restore();
-    hit(0,0,156,152,'hornBtn','Horn')
-   })
-  })
+   disc(0,0,86,hide(-84,171),'#060809',3);
+   disc(0,0,76,metal(0,0,78));disc(0,0,73,'#2c2d32');disc(0,0,73,weave);
+   for(let i=0;i<6;i++)turn(0,0,PI*i/3,()=>{disc(63,0,9,'#08090a');hexNut(63,0,6)});
+   disc(0,0,35,radial(-6,-31,67,'#252730','#070809'),'#131718',2);
+   stroke('M-23-1L-10-14H15L10-10H-10L-13-7H6L2-4H-16L-18-1ZM6-1L23-15V-1M18-8V-1','#e4ded6',1.55);
+   txt('V 1 2',0,11,12,cream,500)
+  });hit(0,0,216,121,'hornBtn','Horn')
+ })
+});
 
+  E.inspect={key,gear,speed,rpm,hot,hands:E.handPose?.length,mode:E.mode,pro:!!s.amrPro};
   for(let i=hot;i<spots.length;i++)spots[i].hidden=true;
   g.restore()
  }
@@ -6686,5 +6753,112 @@ function startingDefaults(){
 }
 startingDefaults();
 </script><!-- END MUCS starting defaults -->
-</body>
-</html>
+<script type="module">
+if(window.TRACK2_READY)await window.TRACK2_READY;
+while(!window.__Track2App?.updateUi)await new Promise(r=>setTimeout(r,20));
+{
+const app=window.__Track2App,s=app.state,host=app.el.exteriorArt;
+const C=c=>c?.startsWith('@')?'url(#c29'+c.slice(1)+')':c||'none';
+const path=(u,c,e,w=1,other='')=>'<path d="'+u+'" fill="'+C(c)+'" stroke="'+C(e)+'" stroke-width="'+w+'" '+other+'/>';
+const line=(u,e,w=1)=>path(u,null,e,w);
+const o=(x,y,r,c,e,b=1,h=r)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'" fill="'+C(c)+'" stroke="'+C(e)+'" stroke-width="'+b+'"/>';
+const group=(trans,children,attrs='')=>'<g transform="'+trans+'" '+attrs+'>'+children+'</g>';
+const reps=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const label=(t,x,y,sz,ink)=>'<text x="'+x+'" y="'+y+'" font-family="Arial" font-weight="700" fill="'+ink+'" font-size="'+sz+'">'+t+'</text>';
+const L=(id,p,dir='x1="0" y1="0" x2="0" y2="1"')=>'<linearGradient id="c29'+id+'" '+dir+'>'+p.split(' ').map((a,i,v)=>'<stop offset="'+(i/(v.length-1))+'" stop-color="#'+a+'"/>').join('')+'</linearGradient>';
+const diag='x1="0" x2=".82" y1="0" y2=".69"';
+const general=L('glass','050709 1c2b37 537082 263845 06090e 16212a',diag)+L('spec','dbe8fa 76858c 41454b 111519 262930 050507')+L('alloy','2f3940 c5cace fffdf2 8c969c 525963 222732 a9aeb2',diag)+L('cut','030506 040607 36404a 81868a 181a21')+L('rim','fbfaf5 d9d8ce 9a9d9f 626568 bcc3ca 797c7d',diag)+L('rubber','3e4146 16191c 060708 000 131519')+L('shade','070a0f 151a1f 07080a 020304')+L('lens','e9fbff 8294a2 03070a 6b767b 0c1014')+L('lamp','ffc0a0 ff482c a10007 5e060b 200308')+L('seat','635e58 272628 100f13 06070a',diag)+L('carbon','343c3e 13191b 090b0e 292d33 060809',diag);
+function wheel(x,y,r,m,front=true){
+ const jap=m===0,bmw=m===1,pro=m===3,a=m>1,spoke=jap?path('M-15-14C-8-19-7-42-16-50L-17-56H17L16-50Q6-41 14-16Z','@rim')+line('M-6-24Q-6-48-15-51','#fff9',1.4):bmw?path('M-17-12Q-7-25-11-52L-15-57H15L11-52Q8-33 16-15Z','@rim','#585b5d',.65)+path('M-7-49Q-7-55-4-55L-3-37Q-5-33-6-37ZM7-49Q7-55 4-55L3-37Q5-33 6-37Z','#2b2d2e')+line('M-12-49L-11-26','#e5e3da',1.2):pro?path('M-6-11L-14-56L-10-61L-4-32L8-60H13L3-14Z','@spec','#82878a',.7):path('M-4-9L-7-28L-4-50L-11-63H-8L0-50L9-62H12L0-43L-3-28L5-10Z','@carbon','#aa9868',1.35);
+ const rim=jap?60:bmw?59:pro?61:65,n=a?(pro?10:14):5;
+ return group('translate('+x+' '+y+') scale('+r/80+')',
+ o(0,0,80,'@rubber','#050608',2)+o(0,0,77,null,'#555a6040')+o(0,0,73,null,'#6b6d702a',2)+o(0,0,rim+2,'#07080a','#000',2)+
+ o(0,0,51,'@carbon','#2f3031',1)+o(0,0,43,'#404246','#6b6b6a')+
+ path('M-38-25Q-53-1-39 28L-26 18L-30-21Z',a?'#c7cc41':jap?'#292729':'#72716e','#080709',1.2)+
+ '<g class="turning">'+reps(27,i=>group('rotate('+i*360/27+')',o(37,0,1.3,'#0e0e0f')+o(32,2,1.1,'#101014')))+
+ o(0,0,rim-2,null,a?'@carbon':'@rim',5)+o(0,0,rim,null,pro?'#dbee38':'@alloy',1.6)+
+ reps(n,i=>group('rotate('+i*360/n+')',spoke))+
+ o(0,0,jap?24:18,a?'@carbon':'@rim','#656767',.6)+
+ (jap?o(0,0,21,'@rim','#fafafa',.5)+o(0,0,7,null,'#777',1,4)+o(0,-1,2,null,'#777',1,3):o(0,0,11,'@alloy')+o(0,0,8,'#16191b')+o(0,0,5,'@carbon','#88898a')+reps(6,i=>group('rotate('+60*i+')',o(14,0,1.55,'#111'))))+
+ reps(11,i=>group('rotate('+i*2.7+')',line('M-72 0H-69','#9b9da054',1.6)))+path('M59 33L63 35L61 39Z','#d8ac64')+(pro?line('M-62 34A71 71 0 0 1-51-48M56-43A71 71 0 0 1 58 41','#cfdf44',2.7):'')+'</g>')
+}
+function cabin(x,y,sz,cloth,belt,race=false){
+ return group('translate('+x+' '+y+') scale('+sz+')',
+ path('M-49 52L-26 4Q-21-9-30-31L-47-109Q-57-145-30-153Q-7-161 0-140L9-104Q31-87 28-66L49-13L136-20L142 13L101 32H36L11 47Z','@seat','#282727',3)+
+ path('M-26-145L-13-147L-5-106L-29-102Z',cloth,'#0a0b0f',2)+path('M-23-92Q11-92 22-53L39-13L124-11L123 11L11 13Z',cloth)+
+ reps(8,i=>line('M'+(-12+i*4)+' '+(-72+i*10)+'l22 -2','#0007',2))+
+ path('M-30-98Q-7-96 0-55L23 5Q41-17 88-6L111 15L-2 20L-34-43Z','@carbon','#575961',1.5)+
+ line('M-27-87Q-9-91-2-37L20 5Q50-15 83-1','#ddd6',1.15)+
+ path('M-24-91L-11-92L30 2L16 7Z',belt,'#111',1)+o(19,2,8,'@alloy')+o(19,2,5,'#b01d10')+
+ path('M148-78L199-93L258-87L244 17L196 19L181-47L147-57Z','@spec','#0c1116',2)+
+ path('M123-61L170-74L171-63L126-56Z','@alloy')+
+ group('rotate(-22 124 -58)',o(124,-58,6,'#33383c','#08090a',5,race?21:32)+line('M124-85V-31','#7b7878',1.2))+
+ (race?'':line('M104 18L95 -18','#83858a',4)+o(95,-19,6,'@alloy'))+
+ path('M-71 26L170 22L154 44H-65Z','@carbon')+line('M-50 29H142','#a6b3bf',2))
+}
+const door=(u,tr)=>'<g class="leaf" style="--opened:'+tr+'">'+u+'</g>';
+const beam=u=>'<g class="beam">'+u+'</g>';
+const aero=(p,x,y)=>'<g class="aero29" data-x="'+x+'" data-y="'+y+'">'+p+'</g>';
+let key='',root,rot,flap,body,sgn;
+function draw(pro){
+ let defs='',shape='',rims='',name='',vb='',direction=1;
+ vb='73 -1 1135 568';name='McLaren F1 · magnesium centre-lock wheels and dihedral door';
+defs=L('silver','6b747e fafcfa fffdfb 9ba1a6 cdd1d5 eae9e6 9f9e9d f8f6ef 767b81')+L('flank','f6f7f6 d5d9da 707982 babec1 979c9f dcdedd bdbfc0 fafbf8 656970')+L('edge','525659 f5f8fc 949ca3 656970',diag)+L('fin','8b8e93 3b3e48 17191c 020203',diag);
+rims=wheel(266,431,87,1,false)+wheel(927,431,84,1);
+const aperture='M502 326L571 259Q669 249 737 278L847 332L851 358L799 390L660 456Q552 369 502 326Z';
+defs+='<clipPath id="c29ap"><path d="'+aperture+'"/></clipPath>';
+shape=o(633,511,501,'#0008',null,0,13)+o(620,515,440,'#000b',null,0,6)+
+path('M150 418L185 337H990L1118 473L1035 491H356L177 458Z','#08090b')+
+path('M135 408Q131 360 145 306L307 299L552 252Q671 228 739 266L870 336C954 329 992 340 1037 369L1114 421Q1147 434 1141 463L1132 485L1020 488C1024 397 993 350 925 350Q852 350 834 439L827 472L367 470L356 409C325 294 177 325 172 457L151 448Z','@silver','#25282b',1.8)+
+path('M136 397L151 444L173 455Q170 336 267 337Q347 339 362 425L367 466L819 470L830 436Q842 344 925 345Q1024 344 1025 483L1130 481L1136 489H1018C1021 400 988 355 925 355Q854 353 838 442L832 485L361 482Q358 355 271 343Q185 335 174 461L149 453Z','@rubber')+
+path('M327 357L389 332L507 343L785 391L662 458L361 405Q352 378 327 357Z','@flank')+
+path('M340 364L390 337Q483 350 600 375L753 418L656 451L382 388Z','#d6dadca6')+
+path('M136 343L147 308L209 347Q170 373 156 413L139 393Z','@edge')+
+line('M145 311L206 349M324 358L388 333Q396 330 427 334L524 345M362 392L665 458L661 479M810 394L842 399M1022 430L1094 456L1061 487','#393d42',1.45)+
+path('M301 301L531 261L426 307Z','@glass')+
+reps(5,i=>line('M'+(348+i*29)+' '+(292-i*5)+'l28 3','#949fa5',2))+
+path('M420 294Q474 270 557 266L518 319L427 306Q409 305 420 294Z','@glass','#282929',3)+
+line('M501 272L488 315M519 297L540 271','#dad9d65a',3)+
+line('M317 298Q509 251 582 248Q698 234 788 298','#ffffffe0',3)+
+aero(path('M145 306L289 300L314 306L152 316Z','@edge','#24272a'),283,302)+
+path('M143 321L148 319L146 372L135 386Z','@lamp')+
+path('M139 410L162 424L156 444L144 436Z','@fin')+
+path('M393 467L616 468V458L655 461L659 471L817 470L816 477L386 476Z','@edge')+
+path('M864 339Q980 322 1036 371Q955 326 854 367L809 387Z','@edge')+
+path('M1024 359Q1051 368 1084 401L1032 373Z','@lens','#5a6067')+line('M1030 361L1073 391','#f2f5eb',3)+beam(line('M1030 364L1081 397','#fffeff',6))+
+path('M1138 440L1107 443Q1084 464 1096 472L1139 468Z','@cut','#888b90',2)+
+line('M1105 455H1137M1098 462H1139M1093 481H1133','#040509',3)+o(1114,424,9,'@lamp','#3f3937',1,5)+
+o(841,382,5,'#e8a039','#3b3125',1.8)+
+path(aperture,'@shade')+group('',path('M493 231H884V326H493Z','@glass')+cabin(600,388,.84,'#814320','#242327')+line('M602 405L744 434','#c1bbbb',3),'clip-path="url(#c29ap)"')+
+door(path('M501 325L574 255Q689 230 768 289L864 335L805 394L660 459Q547 373 501 325Z','@flank','#4c4f52',1.7)+
+path('M527 317L578 264Q676 249 743 278L806 316Q824 333 805 338Z','@glass','#121417',2.2)+
+path('M570 267Q684 248 736 281L778 310Q652 279 546 300Z','#f7ffff42')+
+line('M540 294L611 291Q655 290 723 333M736 278L762 329','#020305',4)+
+line('M532 296L611 293Q657 291 717 333M542 316L805 339','#effcff94',2)+
+path('M514 335Q710 357 840 345L796 386L544 346Z','#ffffff69')+
+path('M532 346L807 389L748 423L583 395L770 399L741 384Z','@fin')+
+path('M560 382L767 422L777 429L606 403Z','@edge','#62676e')+
+path('M621 407L740 428L664 455L724 431Z','@fin')+
+line('M532 345L806 390L852 349M513 334L660 456','#4c4f53',1.4)+
+o(509,330,14,'@alloy','#747779',1,5)+o(505,329,4,'#151519')+
+path('M838 354L823 311L849 313L855 350Z','@alloy')+path('M817 301Q850 304 853 322L852 333L816 328Z','@edge','#35383e')+line('M817 305V327','#07090c',6),
+ 'translate(831px,341px) rotate(56deg) skewX(9deg) scale(.94,.77) translate(-831px,-341px)');
+ host.innerHTML='<svg role="img" xmlns="http://www.w3.org/2000/svg" aria-label="'+name+'" viewBox="'+vb+'" stroke-linejoin="round" stroke-linecap="round"><defs>'+general+defs+'</defs><style>#exteriorArt:before{display:none}.leaf{transition:transform .61s cubic-bezier(.31,.6,.3,1)}.unlatched .leaf{transform:var(--opened)}.beam{opacity:0}.lit .beam{opacity:1}</style><g id="shell29">'+shape+'</g>'+rims+'</svg>';
+ root=host.firstElementChild;sgn=direction;body=root.querySelector('#shell29');rot=root.querySelectorAll('.turning');flap=root.querySelector('.aero29');
+ root.querySelector('.leaf').style.cursor='pointer';root.querySelector('.leaf').onclick=()=>app.toggleDoor(s.doors.passenger&&!s.doors.driver?'passenger':'driver');
+ root.style.cursor='zoom-in';root.insertAdjacentHTML('afterbegin','<title>'+name+' · click body to enlarge or reduce</title>');root.onclick=e=>{if(e.target.closest('.leaf'))return;host.classList.toggle('detail29')};
+}
+document.head.insertAdjacentHTML('beforeend','<style>#exteriorArt.detail29{position:fixed;z-index:130;inset:5%;height:auto;max-height:none;background:radial-gradient(ellipse at 50% 30%,#495a69,#101923 91%);box-shadow:0 0 0 100vmax #030507cc;cursor:zoom-out}#exteriorArt.detail29 svg{cursor:zoom-out!important}body:has(#exteriorArt.detail29) .panel-exterior{transform:none!important;backdrop-filter:none!important;overflow:visible!important;z-index:130}</style>');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')host.classList.remove('detail29')});
+function renderBody(){
+ const pro=!!s.amrPro;
+ if(!root||root.parentElement!==host||key!==pro){key=pro;draw(pro)}
+ root.classList.toggle('unlatched',!!(s.doors.driver||s.doors.passenger));root.classList.toggle('lit',!!s.lights);
+ body.setAttribute('transform','rotate('+(-sgn*.61*(s.noseLiftVis||0))+' '+(sgn===1?266:976)+' 436)');
+ for(const x of rot)x.setAttribute('transform','rotate('+sgn*s.wheelRotation+')');
+ if(flap)flap.setAttribute('transform','rotate('+(-sgn*17*(s.aeroDeploy||0))+' '+flap.dataset.x+' '+flap.dataset.y+')')
+}
+const prev=app.updateUi;app.updateUi=function(...args){const r=prev.apply(this,args);if(document.body.classList.contains('view-exterior'))renderBody();else host.classList.remove('detail29');return r};
+renderBody()
+}
+</script></body></html>
